@@ -1062,7 +1062,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-10-04 (14) · 한 달 멘트</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-10-30 (15) · 등원 인원표 일요일</div>
     </div>
   </aside>
 
@@ -3131,7 +3131,7 @@ function renderTimetableHeadcount(targetId){
   const box = document.getElementById(targetId);
   if(!box) return;
 
-  const allDays = ['월','화','수','목','금','토'];
+  const allDays = ['월','화','수','목','금','토','일'];
   const weekDates = allDays.map((d,i) => addDaysStr(headcountWeekMonday, i));
   const secondary = students.filter(s => !(s.grade || '').startsWith('초')); // 중·고
   const elementary = students.filter(s => (s.grade || '').startsWith('초'));
@@ -3162,7 +3162,7 @@ function renderTimetableHeadcount(targetId){
     return !(rec && rec.status === '결석');
   }).length;
 
-  const weekLabel = `${headcountWeekMonday.slice(5).replace('-','/')} ~ ${addDaysStr(headcountWeekMonday,5).slice(5).replace('-','/')}`;
+  const weekLabel = `${headcountWeekMonday.slice(5).replace('-','/')} ~ ${addDaysStr(headcountWeekMonday,6).slice(5).replace('-','/')}`;
   const weekNav = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <button type="button" class="btn btn-ghost btn-sm" onclick="shiftHeadcountWeek(-1)">‹ 지난주</button>
@@ -3179,7 +3179,7 @@ function renderTimetableHeadcount(targetId){
     <tr>
       <td class="tt-elem-label">초등부</td>
       ${allDays.map((d,i) => {
-        if(d === '토') return `<td><span class="tc-empty">-</span></td>`;
+        if(d === '토' || d === '일') return `<td><span class="tc-empty">-</span></td>`;
         const n = countDay(elementary, d, weekDates[i]);
         return `<td>${n ? `<button type="button" class="tc-count tc-elem" onclick="showTimetableStudents('${d}','ELEM','${popupId}','${weekDates[i]}')">${n}</button>` : `<span class="tc-empty">-</span>`}</td>`;
       }).join('')}
