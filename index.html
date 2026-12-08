@@ -1062,7 +1062,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-08 (16) · 겨울방학 보강</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-08 (17) · 선택 수업 · 학생 신청</div>
     </div>
   </aside>
 
@@ -1460,6 +1460,9 @@
               <button type="button" class="exam-slot-btn" onclick="toggleExamSlotPanel()">
                 <span id="examSlotToggleIcon">▸</span> 시간대 설정
               </button>
+              <label class="exam-slot-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="켜면 학생페이지에 이 기간 시험보강 신청 카드가 보입니다">
+                <input type="checkbox" id="studentApplyExam" onchange="setStudentApplyExam(this.checked)" style="margin:0;"> 학생 신청 받기
+              </label>
               <span class="hint exam-mk-desc" style="margin-left:auto;">학교별 시험 기간에 미리 몰아서 배정</span>
             </div>
           </div>
@@ -6809,7 +6812,25 @@ function examMakeupTermKey(){
   }
   return examMakeupTerm;
 }
-function setExamMakeupTerm(k){ examMakeupTerm = k; examMakeupOpenStudentId = null; renderExamMakeupPanel(); }
+function setExamMakeupTerm(k){ examMakeupTerm = k; examMakeupOpenStudentId = null; renderExamMakeupPanel(); syncStudentApplyBox(); }
+
+/* ===== 학생페이지에서 시험보강 신청 받기 켜고 끄기 ===== */
+let studentApplyExamCfg = { on:false, term:'' };
+function examMakeupTermLabel(){ return (EXAM_MAKEUP_TERMS.find(t => t.key === examMakeupTermKey()) || {}).label || ''; }
+function syncStudentApplyBox(){
+  const el = document.getElementById('studentApplyExam');
+  if(el) el.checked = !!studentApplyExamCfg.on && studentApplyExamCfg.term === examMakeupTermKey();
+}
+function setStudentApplyExam(on){
+  const term = examMakeupTermKey();
+  db.ref('studentApply/exam').set({ on: !!on, term: term, at: Date.now() });
+  showToast(on ? (examMakeupTermLabel() + ' 신청을 학생페이지에서 받습니다.') : '학생페이지 시험보강 신청을 닫았습니다.');
+}
+db.ref('studentApply/exam').on('value', snap => {
+  const v = snap.val() || {};
+  studentApplyExamCfg = { on: !!v.on, term: v.term || '' };
+  syncStudentApplyBox();
+});
 // 기록에 시험이 안 적혀 있으면 날짜를 보고 어느 시험인지 판단 (예전 기록 그대로 살림)
 function makeupTermOf(m){
   if(m.term) return m.term;

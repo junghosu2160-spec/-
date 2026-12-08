@@ -240,6 +240,18 @@
       </div>
     </div>
 
+    <!-- 이번 달 선택 수업 (중3·고1) -->
+    <div class="card" id="pickCard" style="display:none;border:1.5px solid var(--color-primary);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+        <div class="card-title" style="margin:0;" id="pickTitle">선택 수업</div>
+        <span id="pickCountBadge" style="font-size:11px;font-weight:700;background:#DCEEFF;color:#123D73;padding:3px 9px;border-radius:999px;">-</span>
+      </div>
+      <p class="hint" style="margin:6px 0 10px;" id="pickHint"></p>
+      <div id="pickProgressBar" style="display:flex;gap:4px;margin-bottom:12px;"></div>
+      <div id="pickSlotList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+      <div id="pickFormWrap"></div>
+    </div>
+
     <!-- 시험보강 신청 (원장님이 "시험보강" 체크해둔 학생만 표시) -->
     <div class="card" id="examMakeupCard" style="display:none;border:1.5px solid var(--color-accent);">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
@@ -444,6 +456,14 @@ const EXAM_MAKEUP_MAX = 4;
 let examMakeupSlots = []; // 내가 신청한 시험보강 목록
 let examSlotOptions = []; // 원장님이 만들어둔 시간대
 let allExamBookings = []; // 전체 학생들의 시험보강 예약 (마감 여부 계산용)
+let myMakeups = [];       // 내 보강 기록 전부 (시험보강 + 선택수업)
+let allPickBookings = []; // 전체 학생들의 선택 수업 예약
+let applyExam = { on:false, term:'' };   // 원장님이 연 시험보강 신청
+const PICK_MAX = 2;
+const PICK_GRADES = ['중3','고1'];
+const PICK_NOTE = '선택수업';
+function ymNow(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function ymMonthLabel(){ return Number(ymNow().slice(5,7)) + '월'; }
 const EXAM_PERIODS = ['1학기 중간고사','1학기 기말고사','2학기 중간고사','2학기 기말고사'];
 
 let calYear = new Date().getFullYear();
@@ -593,8 +613,18 @@ function attachListeners(){
     renderAnnounceBanner();
   });
   db.ref('makeupSchedules').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
-    const all = snapshotToArray(snap.val());
-    examMakeupSlots = all.filter(m => m.note === '시험기간 보강').sort((a,b) => a.date.localeCompare(b.date));
+    myMakeups = snapshotToArray(snap.val());
+    renderExamMakeupCard();
+    renderPickCard();
+  });
+  db.ref('makeupSchedules').orderByChild('note').equalTo(PICK_NOTE).on('value', snap => {
+    allPickBookings = snapshotToArray(snap.val());
+    renderPickCard();
+    renderExamMakeupCard();
+  });
+  db.ref('studentApply/exam').on('value', snap => {
+    const v = snap.val() || {};
+    applyExam = { on: !!v.on, term: v.term || '' };
     renderExamMakeupCard();
   });
   db.ref('examSlotOptions').on('value', snap => {
@@ -1229,9 +1259,11 @@ function renderAnnounceBanner(){
 function renderExamMakeupCard(){
   const card = document.getElementById('examMakeupCard');
   if(!card || !currentStudent) return;
-  if(!currentStudent.examMakeup){ card.style.display = 'none'; return; }
+  if(!currentStudent.examMakeup || !applyExam.on){ card.style.display = 'none'; return; }
   card.style.display = 'block';
 
+  examMakeupSlots = myMakeups.filter(m => m.note === '시험기간 보강' && String(m.term || '') === applyExam.term)
+                             .sort((a,b) => a.date.localeCompare(b.date));
   const count = examMakeupSlots.length;
   document.getElementById('examMakeupCountBadge').textContent = `${count}/${EXAM_MAKEUP_MAX} 신청완료`;
 
@@ -1321,8 +1353,101 @@ function combinedExamSlots(){
 }
 function examSlotTaken(slot){
   let n = allExamBookings.filter(b => b.date === slot.date && b.time === slot.time).length;
+  n += allPickBookings.filter(b => b.date === slot.date && b.time === slot.time).length;
   if(slot.fromMakeupSlot) n += slotBookedCount(slot.srcId);
   return n;
+}
+
+/* ===== 이번 달 선택 수업 (중3·고1 · 월 2회) ===== */
+function pickEligible(){
+  return !!currentStudent && PICK_GRADES.indexOf(String(currentStudent.grade || '').trim()) >= 0;
+}
+function myPickSlots(){
+  const ym = ymNow();
+  return myMakeups.filter(m => m.note === PICK_NOTE && String(m.date || '').slice(0,7) === ym)
+                  .sort((a,b) => a.date.localeCompare(b.date));
+}
+function renderPickCard(){
+  const card = document.getElementById('pickCard');
+  if(!card || !currentStudent) return;
+  if(!pickEligible()){ card.style.display = 'none'; return; }
+  card.style.display = 'block';
+
+  const mine = myPickSlots();
+  const count = mine.length;
+  document.getElementById('pickTitle').textContent = ymMonthLabel() + ' 선택 수업';
+  document.getElementById('pickCountBadge').textContent = count + '/' + PICK_MAX + ' 신청완료';
+  document.getElementById('pickHint').innerHTML =
+    ymMonthLabel() + '은 <b>10회 수업</b>이에요. 8회는 시간표대로 오고, <b>2회는 직접 골라요.</b><br>달이 바뀌면 다시 2회가 생겨요.';
+  document.getElementById('pickProgressBar').innerHTML = Array.from({ length: PICK_MAX }).map((_, i) =>
+    `<div style="flex:1;height:5px;border-radius:99px;background:${i < count ? 'var(--color-primary)' : 'var(--color-surface-alt)'};"></div>`
+  ).join('');
+
+  const colors = [
+    { bg:'#DCEEFF', border:'#9ECFFA', text:'#123D73' },
+    { bg:'#DFF7E9', border:'#82D9A8', text:'#0F4A2E' },
+  ];
+  document.getElementById('pickSlotList').innerHTML = mine.map((m, i) => {
+    const c = colors[i] || colors[colors.length - 1];
+    return `
+    <div style="display:flex;align-items:center;justify-content:space-between;background:${c.bg};border:1px solid ${c.border};border-radius:10px;padding:9px 12px;">
+      <span style="font-size:13px;font-weight:700;color:${c.text};">${i + 1}회차 · ${formatDateWithWeekday(m.date)} ${escapeHtml(fmtSlotTime(m.time || ''))}</span>
+      <span style="font-size:11.5px;color:var(--color-danger);cursor:pointer;" onclick="cancelPick('${m.id}')">취소</span>
+    </div>`;
+  }).join('');
+
+  const formWrap = document.getElementById('pickFormWrap');
+  if(count >= PICK_MAX){
+    formWrap.innerHTML = `<p class="hint" style="text-align:center;">이번 달 2회 신청을 모두 완료했어요</p>`;
+    return;
+  }
+  const ym = ymNow();
+  const allSlots = combinedExamSlots().filter(sl => String(sl.date || '').slice(0,7) === ym);
+  if(!allSlots.length){
+    formWrap.innerHTML = `<p class="hint" style="text-align:center;">아직 고를 수 있는 날이 없어요. 선생님께 문의해주세요.</p>`;
+    return;
+  }
+  const used = new Set(mine.map(m => m.date + '_' + m.time));
+  formWrap.innerHTML = `
+    <div style="background:var(--color-surface-alt);border-radius:10px;padding:12px;">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">${count + 1}회차 신청하기</div>
+      <div id="pickChoices" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+      <button style="width:100%;" onclick="submitPick()">선택한 날로 신청</button>
+    </div>`;
+  document.getElementById('pickChoices').innerHTML = allSlots.map(slot => {
+    const key = slot.date + '_' + slot.time;
+    if(used.has(key)) return '';
+    const full = examSlotTaken(slot) >= slot.capacity;
+    return `
+      <div class="pick-choice" data-id="${slot.id}" style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--color-border);border-radius:8px;padding:9px 12px;${full ? 'opacity:0.5;' : 'cursor:pointer;'}" ${full ? '' : `onclick="selectPickSlot('${slot.id}')"`}>
+        <span style="font-size:12.5px;font-weight:700;${full ? 'color:var(--color-text-muted);' : ''}">${formatDateWithWeekday(slot.date)} ${escapeHtml(fmtSlotTime(slot.time))}</span>
+        <span style="font-size:11px;font-weight:600;color:${full ? 'var(--color-danger)' : 'var(--color-success)'};">${full ? '마감' : '신청 가능'}</span>
+      </div>`;
+  }).join('');
+}
+let selectedPickSlotId = null;
+function selectPickSlot(slotId){
+  selectedPickSlotId = slotId;
+  document.querySelectorAll('.pick-choice').forEach(el => {
+    el.style.borderColor = el.dataset.id === slotId ? 'var(--color-primary)' : 'var(--color-border)';
+    el.style.borderWidth = el.dataset.id === slotId ? '1.5px' : '1px';
+  });
+}
+function submitPick(){
+  if(myPickSlots().length >= PICK_MAX){ alert('이번 달 2회 신청을 이미 완료했어요.'); return; }
+  if(!selectedPickSlotId){ alert('신청할 날을 선택해 주세요.'); return; }
+  const slot = combinedExamSlots().find(s => s.id === selectedPickSlotId);
+  if(!slot){ alert('선택한 날을 찾을 수 없어요. 다시 시도해 주세요.'); return; }
+  if(examSlotTaken(slot) >= slot.capacity){ alert('죄송해요, 방금 그 자리가 마감됐어요. 다른 날을 골라주세요.'); selectedPickSlotId = null; renderPickCard(); return; }
+  db.ref('makeupSchedules').push({
+    studentId: currentStudent.id, date: slot.date, time: slot.time, note: PICK_NOTE,
+    ym: ymNow(), createdAt: Date.now()
+  });
+  selectedPickSlotId = null;
+}
+function cancelPick(id){
+  if(!confirm('이 선택 수업 신청을 취소하시겠습니까?')) return;
+  db.ref('makeupSchedules/' + id).remove();
 }
 
 function submitExamMakeup(){
@@ -1333,7 +1458,8 @@ function submitExamMakeup(){
   const booked = examSlotTaken(slot);
   if(booked >= slot.capacity){ alert('죄송해요, 방금 그 시간대가 마감됐어요. 다른 시간대를 골라주세요.'); selectedExamSlotId = null; renderExamMakeupCard(); return; }
   db.ref('makeupSchedules').push({
-    studentId: currentStudent.id, date: slot.date, time: slot.time, note: '시험기간 보강', createdAt: Date.now()
+    studentId: currentStudent.id, date: slot.date, time: slot.time, note: '시험기간 보강',
+    term: applyExam.term, createdAt: Date.now()
   });
   selectedExamSlotId = null;
 }
