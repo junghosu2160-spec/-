@@ -1062,7 +1062,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-08 (17) · 선택 수업 · 학생 신청</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-08 (18) · 출결 날짜 화살표</div>
     </div>
   </aside>
 
@@ -1411,9 +1411,12 @@
 
         <div class="card section-gap" style="padding:10px 14px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="shiftAttDate(-1)" title="하루 전" style="font-weight:800;padding:6px 10px;line-height:1;">‹</button>
             <button type="button" class="btn btn-ghost btn-sm" id="attDatePickerBtn" onclick="toggleAttDatePopup()" style="display:flex;align-items:center;gap:6px;font-weight:700;">
               📅 <span id="attDatePickerLabel">-</span>
             </button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="shiftAttDate(1)" title="하루 뒤" style="font-weight:800;padding:6px 10px;line-height:1;">›</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="attDateTodayBtn" onclick="goAttToday()" style="font-weight:700;">오늘</button>
             <button type="button" class="btn btn-sm" id="holidayToggleBtn" onclick="toggleHolidayForCurrentDate()" style="display:flex;align-items:center;gap:5px;font-weight:700;">
               🏖 <span id="holidayToggleLabel">공휴일 처리</span>
             </button>
@@ -6150,6 +6153,25 @@ function renderAttDatePopupCal(){
 function selectAttDate(dateStr){
   document.getElementById('attDate').value = dateStr;
   document.getElementById('attDatePopup').style.display = 'none';
+  renderAttendance();
+}
+
+/* 하루씩 넘기기 · 오늘로 */
+function shiftAttDate(delta){
+  const el = document.getElementById('attDate');
+  if(!el) return;
+  const cur = el.value || todayStr();
+  el.value = addDaysStr(cur, delta);
+  const pop = document.getElementById('attDatePopup');
+  if(pop) pop.style.display = 'none';
+  renderAttendance();
+}
+function goAttToday(){
+  const el = document.getElementById('attDate');
+  if(!el) return;
+  el.value = todayStr();
+  const pop = document.getElementById('attDatePopup');
+  if(pop) pop.style.display = 'none';
   renderAttendance();
 }
 
