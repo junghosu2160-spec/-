@@ -1062,7 +1062,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-08 (18) · 출결 날짜 화살표</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-11 (19) · 초등부 방학 시간표</div>
     </div>
   </aside>
 
@@ -1191,25 +1191,65 @@
 
       <!-- ================= 학생 관리 ================= -->
       <section class="view" id="view-students">
-        <div class="card" id="specialLectureCard" style="display:none;background:#FFF6DC;border-color:var(--color-accent);">
-          <div class="card-title" style="margin-bottom:4px;">🎒 초등부 특강 시간표</div>
-          <p class="cell-muted" style="font-size:12.5px;margin:0 0 10px;">오늘부터 <b id="specialLectureUntilLabel"></b>까지, 초등부 전원이 월·화·수·목 시간표로 일괄 적용돼요. 그 이후엔 자동으로 원래 시간표로 복구돼요.</p>
-          <button class="btn btn-ghost btn-sm" onclick="restoreSpecialScheduleNow()">지금 바로 원래대로 복구</button>
-        </div>
-        <div class="card" id="specialLectureSetupCard">
-          <div class="card-title" style="margin-bottom:4px;">🎒 초등부 특강 시간표 일괄 적용</div>
-          <p class="cell-muted" style="font-size:12.5px;margin:0 0 10px;">초등부 전원의 시간표를 지정한 종료일까지 월·화·수·목 같은 시간으로 임시 변경해요. 원래 시간표는 자동으로 백업되고, 종료일이 지나면 자동으로 복구돼요.</p>
-          <div class="form-row" style="align-items:flex-end;">
-            <div class="field">
-              <label>특강 시간</label>
-              <input type="time" id="specialLectureTime" value="13:30">
+        <div class="card" id="vacSchedCard">
+          <div class="card-title" style="margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+            <span>🎒 초등부 방학 시간표</span>
+            <button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="toggleVacBody()"><span id="vacCollapseIcon">▾</span> 접기</button>
+          </div>
+          <p class="cell-muted" style="font-size:12.5px;margin:0 0 10px;">방학 기간에만 쓰는 시간표예요. 학생마다 요일도 시간도 따로 넣을 수 있어요. 기간이 끝나면 <b>자동으로 원래 시간표로 돌아옵니다.</b></p>
+          <div id="vacStatusBox" style="display:none;"></div>
+          <div id="vacBody">
+            <div class="form-row" style="align-items:flex-end;">
+              <div class="field">
+                <label>시작일</label>
+                <input type="date" id="vacFromInput">
+              </div>
+              <div class="field">
+                <label>종료일 (이 날까지 방학 시간표)</label>
+                <input type="date" id="vacUntilInput">
+              </div>
             </div>
-            <div class="field">
-              <label>종료일 (이 날부터 원래대로 복구)</label>
-              <input type="date" id="specialLectureUntilInput" value="2026-08-31">
+            <div style="background:var(--color-surface-alt);border-radius:var(--radius-md);padding:12px 13px;margin:12px 0 14px;">
+              <div style="font-size:12px;font-weight:800;color:var(--color-text-muted);margin-bottom:8px;">빠른 채우기 — 왼쪽에 체크한 학생에게 한 번에 넣기</div>
+              <div class="form-row" style="align-items:flex-end;">
+                <div class="field">
+                  <label>요일</label>
+                  <div id="vacFillDays" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+                </div>
+                <div class="field">
+                  <label>시간</label>
+                  <input type="time" id="vacFillTime" value="13:30">
+                </div>
+                <div class="field" style="flex:0 0 auto;">
+                  <button class="btn btn-sm" onclick="vacFillChecked()">체크한 학생에게 넣기</button>
+                </div>
+                <div class="field" style="flex:0 0 auto;">
+                  <button class="btn btn-ghost btn-sm" onclick="vacClearChecked()">체크한 학생 비우기</button>
+                </div>
+              </div>
             </div>
-            <div class="field" style="flex:0 0 auto;">
-              <button class="btn btn-primary" onclick="applySpecialElemSchedule()">초등부 전원 적용</button>
+            <div class="table-wrap">
+              <table id="vacTable" style="min-width:720px;">
+                <thead>
+                  <tr>
+                    <th style="width:34px;text-align:center;padding:8px 4px;"><input type="checkbox" id="vacCheckAll" onclick="vacToggleAll(this.checked)"></th>
+                    <th style="width:92px;padding:8px;">이름</th>
+                    <th style="width:54px;padding:8px 4px;">학년</th>
+                    <th style="width:150px;padding:8px;">평소 시간표</th>
+                    <th style="text-align:center;padding:8px 4px;">월</th>
+                    <th style="text-align:center;padding:8px 4px;">화</th>
+                    <th style="text-align:center;padding:8px 4px;">수</th>
+                    <th style="text-align:center;padding:8px 4px;">목</th>
+                    <th style="text-align:center;padding:8px 4px;">금</th>
+                  </tr>
+                </thead>
+                <tbody id="vacTableBody"></tbody>
+              </table>
+            </div>
+            <p class="cell-muted" style="font-size:12px;margin:10px 0 0;">칸을 비우면 그 요일은 안 와요. 한 줄이 전부 비면 그 학생은 방학 동안 등원 예정에서 빠집니다.</p>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="vacApply()">방학 시간표 저장하고 적용</button>
+              <button class="btn btn-ghost btn-sm" id="vacRestoreBtn" style="display:none;" onclick="vacRestoreNow()">지금 바로 원래대로 되돌리기</button>
             </div>
           </div>
         </div>
@@ -2375,7 +2415,7 @@ db.ref('.info/connected').on('value', snap => {
 
 function refreshCurrentView(){
   if(currentView === 'dashboard') renderDashboard();
-  if(currentView === 'students'){ renderStudents(); renderSpecialLectureCard(); }
+  if(currentView === 'students'){ renderStudents(); renderVacCard(); }
   if(currentView === 'attendance'){ renderAttendance(); renderMakeupSlotList(); renderExamMakeupPanel(); }
   if(currentView === 'calendar') renderBigCalendar();
   if(currentView === 'sms'){ applySmsFilter(); renderTimetableHeadcount('smsHeadcountRef'); }
@@ -2949,7 +2989,7 @@ function switchView(view){
   if(view === 'dashboard') renderDashboard();
   if(view === 'attendance'){ renderAttendance(); renderExtraMakeupSection(); renderManualMakeupStudentList(); renderMakeupSlotList(); renderRefTeacherCal(); renderExamMakeupPanel(); renderExamSlotList(); }
   if(view === 'calendar'){ renderBigCalendar(); renderTeacherLegend(); renderTeacherList(); renderTeacherDaysPicker(); populateSchoolPeriodSchoolSelect(); renderSchoolPeriodList(); }
-  if(view === 'students'){ renderStudents(); renderScheduleGrid(); renderTrashBin(); renderSpecialLectureCard(); }
+  if(view === 'students'){ renderStudents(); renderScheduleGrid(); renderTrashBin(); renderVacCard(); }
   if(view === 'sms'){ renderSmsFilterPickers(); renderSmsTimePicker(); applySmsFilter(); renderTimetableHeadcount('smsHeadcountRef'); }
   if(view === 'scores'){ renderScoreTabs(); renderScoreGrid(); renderScores(); populateScoreHistorySelect(); }
   if(view === 'staff'){ renderStaffList(); renderStaffDaysPicker(); initStaffDayPicker(); renderStaffCal(); }
@@ -5403,73 +5443,244 @@ function compareBySchoolThenGrade(a, b){
   return compareByGradeThenName(a, b); // 학교가 같으면 초등→중등→고등, 그 안에서 학년·이름순
 }
 
-/* ===== 초등부 특강 시간표 일괄 적용 (임시 변경 후 자동 복구) ===== */
-function applySpecialElemSchedule(){
-  const time = document.getElementById('specialLectureTime').value;
-  const until = document.getElementById('specialLectureUntilInput').value;
-  if(!time){ alert('특강 시간을 입력해 주세요.'); return; }
-  if(!until){ alert('복구할 날짜를 선택해 주세요.'); return; }
+/* ===== 초등부 방학 시간표 (기간 동안만 바꾸고 끝나면 자동 복구) ===== */
+const VAC_DAYS = ['월','화','수','목','금'];
+let vacFillDays = ['월','화','수','목'];
+let vacDraft = {};              // { 학생 id : { 요일 : 'HH:MM' } }
+let vacDraftReady = false;
+let vacChecked = new Set();
+let vacCollapsed = false;
 
-  const elemStudents = students.filter(s => (s.grade || '').startsWith('초'));
-  if(!elemStudents.length){ alert('초등부 학생이 없습니다.'); return; }
-  if(!confirm(`초등부 전원(${elemStudents.length}명)의 시간표를 오늘부터 ${until} 전날까지 월·화·수·목 ${time}으로 일괄 변경할까요?\n원래 시간표는 자동으로 백업되고, ${until}이 되면 자동으로 복구돼요.`)) return;
-
-  elemStudents.forEach(s => {
-    // 이미 특강 적용 중이 아닐 때만 원래 시간표를 백업 (중복 적용해도 원본이 덮어써지지 않게)
-    const scheduleBackup = s.specialUntil ? s.scheduleBackup : (s.schedule || {});
-    db.ref('students/' + s.id).update({
-      scheduleBackup,
-      schedule: { 월: time, 화: time, 수: time, 목: time },
-      specialUntil: until
-    });
-  });
-
-  showToast(`초등부 ${elemStudents.length}명에게 특강 시간표를 적용했어요.`);
+function vacElemStudents(){
+  return students.filter(s => (s.grade || '').startsWith('초')).slice().sort(compareByGradeThenName);
+}
+function vacActiveStudents(){
+  return students.filter(s => s.vacUntil);
+}
+function vacDayCount(row){
+  return VAC_DAYS.filter(d => row && row[d]).length;
 }
 
-// 오늘 날짜가 복구 예정일 이후면, 백업해둔 원래 시간표로 자동 복구
-function checkAndRestoreSpecialSchedule(){
+// 오늘 날짜에 맞춰 방학 시간표를 켜거나(시작일 도달) 끌다(종료일 지남)
+function syncVacationSchedule(){
   const today = todayStr();
   students.forEach(s => {
-    if(s.specialUntil && today >= s.specialUntil){
+    // 지난 버전의 '특강 시간표' 기록이 남아 있으면 정리
+    if(s.specialUntil){
+      if(today >= s.specialUntil){
+        db.ref('students/' + s.id).update({ schedule: s.scheduleBackup || {}, scheduleBackup: null, specialUntil: null });
+      }
+      return;
+    }
+    if(!s.vacUntil) return;
+    if(today > s.vacUntil){
+      const upd = { vacFrom: null, vacUntil: null, vacSchedule: null, vacApplied: null, scheduleBackup: null };
+      if(s.vacApplied) upd.schedule = s.scheduleBackup || {};
+      db.ref('students/' + s.id).update(upd);
+    }else if(s.vacFrom && today >= s.vacFrom && !s.vacApplied){
       db.ref('students/' + s.id).update({
-        schedule: s.scheduleBackup || {},
-        scheduleBackup: null,
-        specialUntil: null
+        scheduleBackup: s.schedule || {},
+        schedule: s.vacSchedule || {},
+        vacApplied: true
       });
     }
   });
 }
 
-function restoreSpecialScheduleNow(){
-  const applied = students.filter(s => s.specialUntil);
-  if(!applied.length) return;
-  if(!confirm(`특강 시간표가 적용된 ${applied.length}명을 지금 바로 원래 시간표로 복구할까요?`)) return;
-  applied.forEach(s => {
-    db.ref('students/' + s.id).update({
-      schedule: s.scheduleBackup || {},
-      scheduleBackup: null,
-      specialUntil: null
-    });
-  });
-  showToast('원래 시간표로 복구했어요.');
+function toggleVacBody(){
+  vacCollapsed = !vacCollapsed;
+  const b = document.getElementById('vacBody');
+  if(b) b.style.display = vacCollapsed ? 'none' : 'block';
+  const i = document.getElementById('vacCollapseIcon');
+  if(i) i.textContent = vacCollapsed ? '▸' : '▾';
 }
 
-function renderSpecialLectureCard(){
-  const card = document.getElementById('specialLectureCard');
-  const setupCard = document.getElementById('specialLectureSetupCard');
-  if(!card || !setupCard) return;
-  const applied = students.filter(s => s.specialUntil);
-  if(applied.length){
-    card.style.display = 'block';
-    setupCard.style.display = 'none';
-    const untilDates = [...new Set(applied.map(s => s.specialUntil))];
-    document.getElementById('specialLectureUntilLabel').textContent = untilDates.length === 1 ? fmtDateKR2(untilDates[0]) : '설정된 날짜';
-  }else{
-    card.style.display = 'none';
-    setupCard.style.display = 'block';
-  }
+function vacToggleFillDay(d){
+  const i = vacFillDays.indexOf(d);
+  if(i >= 0) vacFillDays.splice(i, 1); else vacFillDays.push(d);
+  renderVacFillDays();
 }
+function renderVacFillDays(){
+  const box = document.getElementById('vacFillDays');
+  if(!box) return;
+  box.innerHTML = VAC_DAYS.map(d =>
+    `<button type="button" class="weekday-chip ${vacFillDays.includes(d) ? 'active' : ''}" onclick="vacToggleFillDay('${d}')">${d}</button>`
+  ).join('');
+}
+
+function vacToggleAll(on){
+  vacChecked = on ? new Set(vacElemStudents().map(s => s.id)) : new Set();
+  renderVacTable();
+}
+function vacToggleOne(id, on){
+  if(on) vacChecked.add(id); else vacChecked.delete(id);
+}
+
+function vacStyleCell(el){
+  const has = !!el.value;
+  el.style.borderColor = has ? '#BCE3CF' : 'var(--color-border)';
+  el.style.background  = has ? '#F3FAF6' : '#fff';
+  el.style.fontWeight  = has ? '700' : '400';
+}
+function vacCellChanged(sid, day, el){
+  if(!vacDraft[sid]) vacDraft[sid] = {};
+  if(el.value) vacDraft[sid][day] = el.value; else delete vacDraft[sid][day];
+  vacStyleCell(el);
+}
+
+// 화면에 직접 써넣은 값까지 모두 모아서 vacDraft를 최신으로 맞춤둔다
+function vacReadTable(){
+  vacElemStudents().forEach(s => {
+    const row = {};
+    let found = false;
+    VAC_DAYS.forEach(d => {
+      const el = document.getElementById('vac_' + s.id + '_' + d);
+      if(el){ found = true; if(el.value) row[d] = el.value; }
+    });
+    if(found) vacDraft[s.id] = row;
+  });
+}
+
+function vacFillChecked(){
+  if(!vacChecked.size){ alert('왼쪽에서 학생을 먼저 체크해 주세요.'); return; }
+  if(!vacFillDays.length){ alert('넣을 요일을 골라 주세요.'); return; }
+  const t = document.getElementById('vacFillTime').value;
+  if(!t){ alert('시간을 입력해 주세요.'); return; }
+  vacReadTable();
+  vacChecked.forEach(id => {
+    const row = {};
+    vacFillDays.forEach(d => { row[d] = t; });
+    vacDraft[id] = row;
+  });
+  renderVacTable();
+}
+
+function vacClearChecked(){
+  if(!vacChecked.size){ alert('왼쪽에서 학생을 먼저 체크해 주세요.'); return; }
+  vacReadTable();
+  vacChecked.forEach(id => { vacDraft[id] = {}; });
+  renderVacTable();
+}
+
+function renderVacTable(){
+  const body = document.getElementById('vacTableBody');
+  if(!body) return;
+  const list = vacElemStudents();
+  if(!list.length){
+    body.innerHTML = `<tr class="empty-row"><td colspan="9">초등부 학생이 없습니다.</td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map(s => {
+    const row = vacDraft[s.id] || {};
+    const normal = s.vacApplied ? (s.scheduleBackup || {}) : (s.schedule || {});
+    const normalTxt = WEEKDAYS.filter(d => normal[d]).map(d => d + ' ' + normal[d]).join(' · ') || '-';
+    const cells = VAC_DAYS.map(d => {
+      const v = row[d] || '';
+      const st = `width:100%;max-width:98px;padding:6px 4px;font-size:12.5px;text-align:center;border-radius:6px;` +
+                 `border:1px solid ${v ? '#BCE3CF' : 'var(--color-border)'};background:${v ? '#F3FAF6' : '#fff'};font-weight:${v ? '700' : '400'};`;
+      return `<td style="padding:6px 4px;text-align:center;"><input type="time" id="vac_${s.id}_${d}" value="${v}" style="${st}" onchange="vacCellChanged('${s.id}','${d}',this)"></td>`;
+    }).join('');
+    return `<tr>
+      <td style="padding:6px 4px;text-align:center;"><input type="checkbox" ${vacChecked.has(s.id) ? 'checked' : ''} onclick="vacToggleOne('${s.id}', this.checked)"></td>
+      <td style="padding:6px 8px;"><b>${escapeHtml(s.name)}</b></td>
+      <td style="padding:6px 4px;"><span class="badge">${escapeHtml(s.grade || '')}</span></td>
+      <td style="padding:6px 8px;" class="cell-muted"><span style="font-size:11.5px;">${escapeHtml(normalTxt)}</span></td>
+      ${cells}
+    </tr>`;
+  }).join('');
+}
+
+function renderVacCard(){
+  const card = document.getElementById('vacSchedCard');
+  if(!card) return;
+  renderVacFillDays();
+
+  const fromEl = document.getElementById('vacFromInput');
+  const untilEl = document.getElementById('vacUntilInput');
+  const active = vacActiveStudents();
+
+  if(!vacDraftReady){
+    vacDraft = {};
+    vacElemStudents().forEach(s => { vacDraft[s.id] = Object.assign({}, s.vacSchedule || {}); });
+    if(active.length){
+      if(fromEl && !fromEl.value) fromEl.value = active[0].vacFrom || todayStr();
+      if(untilEl && !untilEl.value) untilEl.value = active[0].vacUntil || '';
+    }
+    vacDraftReady = true;
+  }
+
+  const box = document.getElementById('vacStatusBox');
+  const btn = document.getElementById('vacRestoreBtn');
+  if(active.length && box){
+    const f = active[0].vacFrom || '';
+    const u = active[0].vacUntil || '';
+    const started = todayStr() >= f;
+    const coming = active.filter(s => vacDayCount(s.vacSchedule)).length;
+    box.style.display = 'block';
+    box.innerHTML = `<div style="background:var(--color-primary-soft);border:1px solid var(--color-accent);border-radius:var(--radius-md);padding:11px 13px;margin:0 0 12px;font-size:12.5px;line-height:1.65;">` +
+      `<b>${fmtDateKR2(f)} ~ ${fmtDateKR2(u)}</b> · ${started ? '적용 중' : '적용 예정'} · 등원 ${coming}명 · 미지정 ${active.length - coming}명<br>` +
+      `${fmtDateKR2(addDaysStr(u, 1))}부터는 원래 시간표로 자동으로 돌아옵니다.</div>`;
+    if(btn) btn.style.display = 'inline-block';
+  }else if(box){
+    box.style.display = 'none';
+    box.innerHTML = '';
+    if(btn) btn.style.display = 'none';
+  }
+  renderVacTable();
+}
+
+function vacApply(){
+  const from = document.getElementById('vacFromInput').value;
+  const until = document.getElementById('vacUntilInput').value;
+  if(!from || !until){ alert('시작일과 종료일을 모두 골라 주세요.'); return; }
+  if(until < from){ alert('종료일이 시작일보다 빠릅니다.'); return; }
+
+  vacReadTable();
+  const list = vacElemStudents();
+  if(!list.length){ alert('초등부 학생이 없습니다.'); return; }
+  const coming = list.filter(s => vacDayCount(vacDraft[s.id])).length;
+  const today = todayStr();
+  const startNow = today >= from && today <= until;
+
+  const msg = `초등부 ${list.length}명에게 방학 시간표를 ${startNow ? '적용' : '예약'}할까요?\n\n` +
+    `· 기간 : ${fmtDateKR2(from)} ~ ${fmtDateKR2(until)}\n` +
+    `· 등원 ${coming}명 / 미지정 ${list.length - coming}명 (기간 동안 등원 없음)\n\n` +
+    `원래 시간표는 자동으로 백업되고, ${fmtDateKR2(addDaysStr(until, 1))}에 자동으로 복구됩니다.`;
+  if(!confirm(msg)) return;
+
+  list.forEach(s => {
+    const sched = vacDraft[s.id] || {};
+    const upd = { vacFrom: from, vacUntil: until, vacSchedule: Object.keys(sched).length ? sched : null };
+    if(startNow){
+      upd.scheduleBackup = s.vacApplied ? (s.scheduleBackup || {}) : (s.schedule || {});
+      upd.schedule = sched;
+      upd.vacApplied = true;
+    }else{
+      // 아직 시작 전 — 지금 적용 중이던 게 있으면 원래대로 되돌려 둔다
+      if(s.vacApplied){ upd.schedule = s.scheduleBackup || {}; upd.scheduleBackup = null; }
+      upd.vacApplied = null;
+    }
+    db.ref('students/' + s.id).update(upd);
+  });
+
+  showToast(`초등부 ${list.length}명의 방학 시간표를 ${startNow ? '적용했어요.' : '예약했어요.'}`);
+}
+
+function vacRestoreNow(){
+  const active = vacActiveStudents();
+  if(!active.length) return;
+  if(!confirm(`방학 시간표가 걸려 있는 ${active.length}명을 지금 바로 원래 시간표로 되돌릴까요?`)) return;
+  active.forEach(s => {
+    const upd = { vacFrom: null, vacUntil: null, vacSchedule: null, vacApplied: null, scheduleBackup: null };
+    if(s.vacApplied) upd.schedule = s.scheduleBackup || {};
+    db.ref('students/' + s.id).update(upd);
+  });
+  vacDraftReady = false;
+  const f = document.getElementById('vacFromInput'); if(f) f.value = '';
+  const u = document.getElementById('vacUntilInput'); if(u) u.value = '';
+  showToast('원래 시간표로 되돌렸어요.');
+}
+
 
 function renderStudents(){
   populateStudentListFilters();
@@ -7722,7 +7933,7 @@ function init(){
   populateScoreHistorySelect();
   renderDashboard();
   setTimeout(autoMarkPastAbsences, 2500); // Firebase 데이터가 다 불러와질 시간을 준 뒤 지난 결석 자동 처리
-  setTimeout(checkAndRestoreSpecialSchedule, 3000); // 특강 시간표 종료일이 지났으면 자동으로 원래 시간표 복구
+  setTimeout(syncVacationSchedule, 3000); // 방학 시간표 시작일/종료일에 맞춰 자동으로 켜고 끈다
 }
 
 // 등원 예정이었는데 체크가 전혀 안 된 지난 날짜를 자동으로 '결석' 처리 (최근 14일)
