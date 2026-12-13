@@ -462,6 +462,7 @@ let applyExam = { on:false, term:'' };   // 원장님이 연 시험보강 신청
 const PICK_MAX = 2;
 const PICK_GRADES = ['중3','고1'];
 const PICK_NOTE = '선택수업';
+const PICK_START_YM = '2027-01';   // 월 10회 수업은 2027년 1월부터 — 그 전까지는 선택 수업 카드를 숨긴다
 function ymNow(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
 function ymMonthLabel(){ return Number(ymNow().slice(5,7)) + '월'; }
 const EXAM_PERIODS = ['1학기 중간고사','1학기 기말고사','2학기 중간고사','2학기 기말고사'];
@@ -1360,6 +1361,7 @@ function examSlotTaken(slot){
 
 /* ===== 이번 달 선택 수업 (중3·고1 · 월 2회) ===== */
 function pickEligible(){
+  if(ymNow() < PICK_START_YM) return false;   // 2027년 1월 전에는 선택 수업 카드를 띄우지 않는다
   return !!currentStudent && PICK_GRADES.indexOf(String(currentStudent.grade || '').trim()) >= 0;
 }
 function myPickSlots(){
