@@ -95,6 +95,103 @@
     text-overflow:ellipsis; white-space:nowrap;}
   .cal-day.today-lock{border:1.5px dashed var(--color-border); color:var(--color-text-muted);}
 
+  /* ===== 새 달력 · 선택 수업 · 신청 ===== */
+  .cal-day{flex-direction:column; gap:1px; line-height:1.2;}
+  .cal-day .tm{font-size:10px; font-weight:800; letter-spacing:-.3px;}
+  .cal-day.pickday{background:#FFF6DC; color:#8A6400; font-weight:800;}
+  .cal-day.openday{color:#8E96A3; position:relative; cursor:pointer;}
+  .cal-day.openday::after{content:"+"; position:absolute; bottom:4px; font-size:10px; font-weight:800; color:#C6CCD6;}
+  .cal-day.chosen{background:var(--color-primary); color:#fff; font-weight:800;}
+  .cal-nav button:disabled{color:#DCE0E7; border-color:#F0F2F6; background:#FAFBFD;}
+  .toprow{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px;}
+  .mysched{display:flex; gap:5px; flex-wrap:wrap;}
+  .mysched .t{font-size:11.5px; font-weight:800; background:var(--color-surface-alt); color:#3B4557; border-radius:999px; padding:4px 10px;}
+  .summini{font-size:12px; color:var(--color-text-muted);}
+  .summini b{color:var(--color-text); font-weight:800;}
+  .pickbar{background:linear-gradient(180deg,#FFFBF0,#FFF8E6); border:1.5px solid var(--color-accent); border-radius:12px; padding:11px 12px; margin:0 0 11px;}
+  .pickbar .pb-t{font-size:12px; font-weight:800; color:#8A6400; display:flex; align-items:center; gap:7px; margin-bottom:7px; flex-wrap:wrap;}
+  .pickbar .pb-n{font-weight:800; color:#5C4300;}
+  .pickbar .pb-why{font-size:11.5px; color:#8A6400; margin:-2px 0 8px; line-height:1.5;}
+  .pickbar .pb-why b{color:#5C4300;}
+  .dots{display:inline-flex; gap:4px;}
+  .dots i{width:9px; height:9px; border-radius:50%; background:#F0DCA8;}
+  .dots i.on{background:var(--color-accent);}
+  .pl{display:flex; align-items:center; gap:9px; background:#fff; border:1px solid #F3E3BE; border-radius:9px; padding:8px 10px; margin-bottom:5px; font-size:12.5px;}
+  .pl:last-child{margin-bottom:0;}
+  .nth{font-size:10.5px; font-weight:800; background:#F3E3BE; color:#8A6400; border-radius:999px; padding:2px 8px; flex-shrink:0;}
+  .nth.on{background:var(--color-accent); color:#4A3500;}
+  .pdt{flex:1; font-weight:800; color:#5C4300;}
+  .pdt.empty{font-weight:600; color:#B9A57A;}
+  .pact{font-size:11px; font-weight:700; color:#B9A57A; flex-shrink:0; cursor:pointer;}
+  .pact.go{color:#fff; background:var(--color-primary); border-radius:7px; padding:5px 9px;}
+  .pickbar.done{background:#F6FBF8; border-color:#BCE3CF;}
+  .pickbar.done .pb-t,.pickbar.done .pb-n,.pickbar.done .pb-why,.pickbar.done .pdt{color:#17603F;}
+  .pickbar.done .pl{border-color:#D7EBDF;}
+  .pickbar.done .nth{background:#D7EBDF; color:#17603F;} .pickbar.done .nth.on{background:var(--color-success); color:#fff;}
+  .pickbar.done .dots i{background:#BCE3CF;} .pickbar.done .dots i.on{background:var(--color-success);}
+  .pickbar.zero{background:#FAFBFD; border-color:var(--color-border);}
+  .pickbar.zero .pb-t{color:var(--color-text-muted);} .pickbar.zero .pb-n{color:var(--color-text);}
+  .pickbar.zero .pb-why{color:var(--color-text-muted); margin:0;} .pickbar.zero .pb-why b{color:var(--color-text);}
+  .calguide{background:var(--color-surface-alt); border-radius:11px; padding:10px 12px; margin-top:11px; font-size:12px; line-height:1.85;}
+  .calguide b{color:var(--color-text);}
+  .legend{display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:9px;}
+  .legend .lg{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--color-text-muted);}
+  .legend .sw{width:13px; height:13px; border-radius:4px; flex-shrink:0; display:inline-block;}
+  .sw.att{background:var(--color-success-soft);} .sw.abs{background:var(--color-danger-soft);}
+  .sw.mv{background:var(--color-extra-soft);} .sw.pk{background:#FFF6DC;}
+  .sw.up{border:1.5px solid var(--color-primary);} .sw.op{border:1px dashed #C6CCD6;}
+  .rp{border:1.5px solid var(--color-primary); border-radius:12px; padding:13px; margin-top:12px;}
+  .rp-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
+  .rp-h b{font-size:13.5px;}
+  .rp-b{font-size:10.5px; font-weight:800; background:#DCEEFF; color:#123D73; border-radius:999px; padding:3px 9px; white-space:nowrap;}
+  .fld{margin:11px 0;}
+  .fld label{display:block; font-size:11.5px; font-weight:700; color:var(--color-text-muted); margin-bottom:6px;}
+  .chips{display:flex; gap:5px; flex-wrap:wrap;}
+  .chip{font-size:11.5px; font-weight:700; border:1px solid var(--color-border); background:#fff; border-radius:999px; padding:5px 11px; color:var(--color-text-muted);}
+  .chip.on{background:var(--color-primary); border-color:var(--color-primary); color:#fff;}
+  .chip.sm{font-size:11px; padding:4px 10px;}
+  .slot{display:flex; align-items:center; justify-content:space-between; border:1px solid var(--color-border); border-radius:9px; padding:10px 12px; margin-bottom:6px; font-size:13px; cursor:pointer;}
+  .slot.on{border-color:var(--color-primary); background:#F7F9FC; font-weight:800;}
+  .slot.over{border-color:#F0D9A8; background:#FFFDF6;}
+  .slot .seat{font-size:11.5px; font-weight:700; color:var(--color-success);}
+  .slot.over .seat{color:#C98A2E;}
+  .nbtn{width:100%; border:none; border-radius:10px; background:var(--color-primary); color:#fff; font:inherit; font-size:13px; font-weight:800; padding:11px;}
+  .nbtn.g{background:#fff; border:1px solid var(--color-border); color:var(--color-text-muted); font-weight:700;}
+  .nbtn[disabled]{opacity:.45;}
+  .note{border-radius:10px; padding:9px 11px; font-size:11.5px; line-height:1.6;}
+  .note.ok{background:var(--color-success-soft); color:#17603F;}
+  .note.gy{background:var(--color-surface-alt); color:var(--color-text-muted);}
+  .note.amb{background:#FBF0DE; color:#7A5415;}
+  .spanhd{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; padding-bottom:9px; border-bottom:1px solid var(--color-border);}
+  .spanhd b{font-size:13px;}
+  .arw{color:var(--color-text-muted); font-weight:800; margin:0 3px;}
+  .dday{font-size:10.5px; font-weight:800; background:#FFF6DC; color:#8A6400; border-radius:999px; padding:3px 9px; flex-shrink:0;}
+  .seclbl{font-size:11px; font-weight:800; color:var(--color-text-muted); margin:13px 0 6px; display:flex; align-items:center; gap:6px;}
+  .seclbl .cnt{font-weight:700; color:#A3AAB6;}
+  .todo{display:flex; align-items:center; gap:7px; border:1px solid var(--color-border); border-radius:9px; padding:8px 10px; margin-bottom:5px; font-size:12.5px;}
+  .todo.done{background:#F7FBF8; border-color:#D7EBDF;}
+  .todo.basic{border-style:dashed;}
+  .ck{width:17px; height:17px; border:1.5px solid var(--color-border); border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; flex-shrink:0; cursor:pointer;}
+  .ck.on{background:var(--color-success); border-color:var(--color-success);}
+  .bk{font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 8px; flex-shrink:0;}
+  .bk0{background:var(--color-primary); color:#fff;}
+  .bk1{background:#DCEEFF; color:#123D73;} .bk2{background:var(--color-extra-soft); color:var(--color-extra);}
+  .bk3{background:var(--color-success-soft); color:#17603F;} .bk4{background:#FFE9D6; color:#8A4B00;}
+  .bk9{background:var(--color-surface-alt); color:#3B4557;}
+  .pg{flex:1; font-weight:600; word-break:break-all;}
+  .todo.done .pg{color:var(--color-text-muted); text-decoration:line-through;}
+  .del{color:#C6CCD6; font-size:11px; cursor:pointer; flex-shrink:0;}
+  .addbox{background:var(--color-surface-alt); border-radius:11px; padding:10px; margin-top:11px;}
+  .addbox input{flex:1; border:1px solid var(--color-border); border-radius:8px; padding:8px 9px; font:inherit; font-size:12.5px;}
+  .foldrow{font-size:11.5px; font-weight:700; color:var(--color-text-muted); background:#FAFBFD; border:1px solid var(--color-border); border-radius:9px; padding:8px 10px; margin-top:7px; display:flex; justify-content:space-between; cursor:pointer;}
+  .hist{display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid #F1F3F7; padding:9px 0; font-size:12.5px;}
+  .hist:last-child{border-bottom:none;}
+  .hist .t{font-size:10.5px; color:var(--color-text-muted); margin-top:2px;}
+  .hb{font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 9px; white-space:nowrap;}
+  .hb.ok{background:var(--color-success-soft); color:var(--color-success);}
+  .hb.wait{background:#FFF6DC; color:#8A6400;}
+  .hb.off{background:var(--color-surface-alt); color:var(--color-text-muted);}
+
   /* ===== 결석/보강 신청 패널 ===== */
   #absencePanel{display:none; background:var(--color-surface-alt); border-radius:var(--radius-sm); padding:14px; margin-top:12px;}
   .mc-nav{display:flex; align-items:center; justify-content:center; gap:10px; font-size:13px; font-weight:700; margin-bottom:6px;}
@@ -195,102 +292,38 @@
       <button class="logout-btn" onclick="logout()">로그아웃</button>
     </div>
 
-    <!-- 출결 달력 -->
+    <!-- 출결 달력 + 선택 수업 + 신청 -->
     <div class="card">
       <div class="cal-nav">
-        <button onclick="shiftCalMonth(-1)">‹</button>
+        <button id="calPrevBtn" onclick="shiftCalMonth(-1)">‹</button>
         <span class="card-title" id="calMonthLabel" style="margin:0;">-</span>
         <button onclick="shiftCalMonth(1)">›</button>
       </div>
-      <div class="card-sub" id="calSummary">-</div>
+      <div class="toprow">
+        <div class="mysched" id="myschedChips"></div>
+        <div class="summini" id="calSummary">-</div>
+      </div>
+      <div id="pickBar"></div>
       <div class="cal-weekdays">
         <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
       </div>
       <div class="cal-grid" id="attCalGrid"></div>
-      <p class="hint">테두리 있는 날짜를 누르면 결석·보강을 신청할 수 있어요 (하루 전까지만 가능해요). 보라색은 추가보강일이에요.</p>
-
-      <div id="absencePanel">
-        <div id="absencePanelDateLabel" style="font-size:13.5px;font-weight:800;margin-bottom:10px;"></div>
-        <div id="absenceStatusBanner" class="status-banner"></div>
-        <div class="field">
-          <label>결석 사유 <span style="color:var(--color-danger);">*</span></label>
-          <textarea id="absenceReason" rows="2" placeholder="예: 학교 시험기간이라 못 갑니다"></textarea>
-        </div>
-        <div class="field" id="makeupSlotWrap">
-          <label>보강 받을 날짜 선택</label>
-          <div class="mc-nav">
-            <button type="button" class="mc-nav-btn" onclick="shiftMakeupCalMonth(-1)">‹</button>
-            <span id="makeupCalMonthLabel">-</span>
-            <button type="button" class="mc-nav-btn" onclick="shiftMakeupCalMonth(1)">›</button>
-          </div>
-          <div class="mc-weekdays">
-            <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-          </div>
-          <div class="mc-grid" id="makeupCalGrid"></div>
-          <div id="makeupTimeWrap" style="display:none;margin-top:12px;">
-            <label id="makeupTimeLabel" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;"></label>
-            <div id="makeupSlotList"></div>
-          </div>
-        </div>
-        <div class="panel-actions">
-          <button class="ghost" onclick="closeAbsencePanel()">취소</button>
-          <button id="absenceSubmitBtn" onclick="submitAbsence()">신청하기</button>
-        </div>
-        <p class="hint" id="monthlyCountHint"></p>
+      <div class="calguide">
+        <div>■ <b>내 수업날</b>(검은 테두리)을 누르면 → <b>그날 수업 옮기기</b></div>
+        <div>■ <b>+ 표시된 날</b>을 누르면 → <b>선택 수업 신청</b></div>
       </div>
+      <div class="legend">
+        <span class="lg"><i class="sw att"></i>출석</span>
+        <span class="lg"><i class="sw abs"></i>결석</span>
+        <span class="lg"><i class="sw mv"></i>옮겨서 온 날</span>
+        <span class="lg"><i class="sw pk"></i>선택 수업</span>
+        <span class="lg"><i class="sw up"></i>앞으로 올 날</span>
+        <span class="lg"><i class="sw op"></i>고를 수 있는 날</span>
+      </div>
+      <div id="reqPanel"></div>
     </div>
 
-    <!-- 이번 달 선택 수업 (중3·고1) -->
-    <div class="card" id="pickCard" style="display:none;border:1.5px solid var(--color-primary);">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
-        <div class="card-title" style="margin:0;" id="pickTitle">선택 수업</div>
-        <span id="pickCountBadge" style="font-size:11px;font-weight:700;background:#DCEEFF;color:#123D73;padding:3px 9px;border-radius:999px;">-</span>
-      </div>
-      <p class="hint" style="margin:6px 0 10px;" id="pickHint"></p>
-      <div id="pickProgressBar" style="display:flex;gap:4px;margin-bottom:12px;"></div>
-      <div id="pickSlotList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
-      <div id="pickFormWrap"></div>
-    </div>
-
-    <!-- 시험보강 신청 (원장님이 "시험보강" 체크해둔 학생만 표시) -->
-    <div class="card" id="examMakeupCard" style="display:none;border:1.5px solid var(--color-accent);">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
-        <div class="card-title" style="margin:0;">시험보강 신청</div>
-        <span id="examMakeupCountBadge" style="font-size:11px;font-weight:700;background:#FFF6DC;color:#8A6400;padding:3px 9px;border-radius:999px;">-</span>
-      </div>
-      <p class="hint" style="margin:6px 0 10px;">총 4회까지 신청할 수 있어요 · 평일은 정규시간이 자동으로 채워지고, 주말은 직접 시간을 골라요</p>
-      <div id="examMakeupProgressBar" style="display:flex;gap:4px;margin-bottom:12px;"></div>
-      <div id="examMakeupSlotList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
-      <div id="examMakeupFormWrap"></div>
-    </div>
-
-    <!-- 공부 스케줄러 -->
-    <div class="card">
-      <div class="card-title">이번 주 공부 스케줄</div>
-      <div class="sched-top" style="margin-top:10px;">
-        <svg class="sched-ring" viewBox="0 0 56 56" id="ringSvg">
-          <circle cx="28" cy="28" r="24" fill="none" stroke="var(--color-surface-alt)" stroke-width="6"></circle>
-          <circle id="ringProgress" cx="28" cy="28" r="24" fill="none" stroke="var(--color-success)" stroke-width="6"
-            stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 28 28)"></circle>
-          <text id="ringLabel" x="28" y="32" text-anchor="middle" font-size="13" fill="var(--color-text)">0%</text>
-        </svg>
-        <div>
-          <div id="schedProgressText" style="font-size:13px;font-weight:700;">-</div>
-          <div class="sched-goal">목표 개수 <a onclick="editGoal()">수정</a></div>
-        </div>
-      </div>
-      <div class="level-box">
-        <div class="level-badge" id="levelBadge">Lv1</div>
-        <div class="level-text" id="levelText">-</div>
-      </div>
-      <div id="hwList"></div>
-      <div class="hw-add-row">
-        <input type="text" id="hwInput" placeholder="예: 쎈 87~90p" onkeydown="if(event.key==='Enter')addHomework()">
-        <button onclick="addHomework()">추가</button>
-      </div>
-      <p class="hint">완료 체크해도 다음 출석 확인 전까지는 목록에 남아있어요.</p>
-      <div class="encourage-banner" id="encourageBanner">오늘도 화이팅! 하나씩 체크해봐요.</div>
-    </div>
+    <div class="card" id="workCard"></div>
 
     <div class="card">
       <div class="card-title">신청 내역</div>
@@ -613,63 +646,34 @@ function attachListeners(){
     announcements = snapshotToArray(snap.val());
     renderAnnounceBanner();
   });
-  db.ref('makeupSchedules').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
-    myMakeups = snapshotToArray(snap.val());
-    renderExamMakeupCard();
-    renderPickCard();
-  });
-  db.ref('makeupSchedules').orderByChild('note').equalTo(PICK_NOTE).on('value', snap => {
-    allPickBookings = snapshotToArray(snap.val());
-    renderPickCard();
-    renderExamMakeupCard();
-  });
-  db.ref('studentApply/exam').on('value', snap => {
-    const v = snap.val() || {};
-    applyExam = { on: !!v.on, term: v.term || '' };
-    renderExamMakeupCard();
-  });
-  db.ref('examSlotOptions').on('value', snap => {
-    examSlotOptions = snapshotToArray(snap.val()).sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-    renderExamMakeupCard();
-  });
-  db.ref('makeupSchedules').orderByChild('note').equalTo('시험기간 보강').on('value', snap => {
-    allExamBookings = snapshotToArray(snap.val());
-    renderExamMakeupCard();
-  });
   db.ref('attendance').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
     attendance = snapshotToArray(snap.val());
     renderAttCalendar();
-    renderScheduler();
   });
   db.ref('homework').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
     homeworkItems = snapshotToArray(snap.val());
-    renderScheduler();
+    renderWorkCard();
+  });
+  db.ref('basicDone/' + currentStudent.id).on('value', snap => {
+    basicDone = snap.val() || {};
+    renderWorkCard();
   });
   db.ref('holidays').on('value', snap => {
     holidays = snap.val() || {};
     renderAttCalendar();
+    renderWorkCard();
   });
-  db.ref('makeupSlots').on('value', snap => {
-    makeupSlots = snapshotToArray(snap.val());
+  db.ref('slotPlan').on('value', snap => {
+    slotPlan = snap.val() || {};
     renderAttCalendar();
-    if(selectedAbsenceDate){ renderMakeupCal(); if(selectedMakeupDate) selectMakeupDate(selectedMakeupDate); }
-    if(typeof renderExamMakeupCard === 'function') renderExamMakeupCard();
-  });
-  db.ref('slotTaken').on('value', snap => {
-    slotTaken = snap.val() || {};
-    renderAttCalendar();
-    if(selectedAbsenceDate){ renderMakeupCal(); if(selectedMakeupDate) selectMakeupDate(selectedMakeupDate); }
-    if(typeof renderExamMakeupCard === 'function') renderExamMakeupCard();
+    renderReqPanel();
   });
   db.ref('absenceRequests').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
     absenceRequests = snapshotToArray(snap.val());
     renderRequestHistory();
     renderAttCalendar();
-    if(selectedAbsenceDate){ renderMakeupCal(); if(selectedMakeupDate) selectMakeupDate(selectedMakeupDate); }
-  });
-  db.ref('studentGoals/' + currentStudent.id).on('value', snap => {
-    studentGoal = snap.val() || { weeklyGoal: 5 };
-    renderScheduler();
+    renderReqPanel();
+    renderWorkCard();
   });
   db.ref('scores').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
     scores = snapshotToArray(snap.val());
@@ -683,12 +687,120 @@ function attachListeners(){
   }
 }
 
+/* ===== 날짜 · 내 시간표 ===== */
+const RECORD_FROM = '2027-01-01';          // 이 날짜부터의 출결만 학생에게 보여준다
+const BOOKS = ['개념원리','RPM','쎈','프린트'];
+const BOOK_CLASS = { '개념원리':'bk1', 'RPM':'bk2', '쎈':'bk3', '프린트':'bk4' };
+const REASON_TAGS = ['가족 여행','병가','학교 일정','다른 학원','그 밖에'];
+const MONTH_TOTAL = 10;                    // 중3·고1·고2 월 10회
+let slotPlan = {};
+let basicDone = {};
+let openSpanMode = 'now';                  // now | next | past
+let reqMode = null;                        // 'move' | 'pick'
+let reqFromDate = null, reqToDate = null, reqToTime = null;
+let reqTag = '', reqMemo = '';
+let addKind = 'hw', addBook = '개념원리';
+
+function dstr(y, m, d){ return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function dayLabelOf(dateStr){ return JS_DAY_TO_LABEL[new Date(dateStr + 'T00:00:00').getDay()]; }
+function ymOf(dateStr){ return String(dateStr || '').slice(0,7); }
+function mdLabel(dateStr){
+  if(!dateStr) return '-';
+  const [, m, d] = dateStr.split('-');
+  return `${parseInt(m,10)}월 ${parseInt(d,10)}일(${dayLabelOf(dateStr)})`;
+}
+function mdShort(dateStr, t){
+  if(!dateStr) return '-';
+  const [, m, d] = dateStr.split('-');
+  return `${parseInt(m,10)}/${parseInt(d,10)}(${dayLabelOf(dateStr)})${t ? ' ' + t : ''}`;
+}
+
+/* 확정된 내 신청 */
+function myReqs(){ return absenceRequests.filter(r => r.type === 'move' || r.type === 'pick'); }
+function myMoveInTime(dateStr){
+  const r = myReqs().find(x => x.status === 'confirmed' && x.toDate === dateStr);
+  return r ? (r.toTime || null) : null;
+}
+function myMovedOut(dateStr){
+  return myReqs().some(r => r.status === 'confirmed' && r.type === 'move' && r.fromDate === dateStr);
+}
+/* 내 정규 시간표 (방학 시간표 반영) */
+function myBaseTime(dateStr){
+  if(!currentStudent) return null;
+  const day = dayLabelOf(dateStr);
+  const inVac = currentStudent.vacFrom && currentStudent.vacUntil &&
+                dateStr >= currentStudent.vacFrom && dateStr <= currentStudent.vacUntil;
+  const sc = inVac ? (currentStudent.vacSchedule || {})
+    : (currentStudent.vacApplied ? (currentStudent.scheduleBackup || currentStudent.schedule || {})
+                                 : (currentStudent.schedule || {}));
+  return sc[day] || null;
+}
+/* 그날 실제로 가는 시간 */
+function myTimeOn(dateStr){
+  if(!currentStudent || !dateStr) return null;
+  if(holidayNameOf(dateStr)) return null;
+  const inT = myMoveInTime(dateStr);
+  if(inT) return inT;
+  if(myMovedOut(dateStr)) return null;
+  return myBaseTime(dateStr);
+}
+function isPickDay(dateStr){
+  return myReqs().some(r => r.type === 'pick' && r.status === 'confirmed' && r.toDate === dateStr);
+}
+function isMovedInDay(dateStr){
+  return myReqs().some(r => r.type === 'move' && r.status === 'confirmed' && r.toDate === dateStr);
+}
+/* 학원이 그날 수업을 여는가 (자리표에 그 날짜가 있으면 연다) */
+function academyOpenOn(dateStr){
+  if(holidayNameOf(dateStr)) return false;
+  return !!slotPlan[dateStr];
+}
+function slotsOn(dateStr){
+  const node = slotPlan[dateStr] || {};
+  return Object.keys(node).sort().map(t => ({ time: t, cap: node[t].cap || 0, now: node[t].now || 0 }));
+}
+
+/* ===== 선택 수업 횟수 ===== */
+function pickEligible(ym){
+  if((ym || calYm()) < PICK_START_YM) return false;
+  return !!currentStudent && PICK_GRADES.indexOf(String(currentStudent.grade || '').trim()) >= 0;
+}
+function calYm(){ return `${calYear}-${String(calMonth+1).padStart(2,'0')}`; }
+/* 그 달 시간표 수업 횟수 (공휴일 빼고, 옮긴 것은 상쇄되므로 정규 기준) */
+function regularCountOfMonth(ym){
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  let n = 0;
+  for(let d = 1; d <= last; d++){
+    const ds = dstr(y, m, d);
+    if(holidayNameOf(ds)) continue;
+    if(myBaseTime(ds)) n++;
+  }
+  return n;
+}
+function pickQuotaOfMonth(ym){
+  return Math.max(0, MONTH_TOTAL - regularCountOfMonth(ym));
+}
+function myPicksOfMonth(ym){
+  return myReqs()
+    .filter(r => r.type === 'pick' && r.status !== 'rejected' && r.status !== 'canceled' && ymOf(r.toDate) === ym)
+    .sort((a,b) => String(a.toDate).localeCompare(String(b.toDate)));
+}
+/* 이번 달 수업일 변경 횟수 */
+function myMovesOfMonth(ym){
+  return myReqs().filter(r => r.type === 'move' && r.status !== 'rejected' && r.status !== 'canceled' && ymOf(r.fromDate) === ym);
+}
+
 /* ===== 출결 달력 ===== */
 function shiftCalMonth(delta){
+  const target = new Date(calYear, calMonth + delta, 1);
+  const cur = new Date();
+  if(delta < 0 && (target.getFullYear() < cur.getFullYear() ||
+     (target.getFullYear() === cur.getFullYear() && target.getMonth() < cur.getMonth()))) return;  // 지난달 잠금
   calMonth += delta;
   if(calMonth < 0){ calMonth = 11; calYear--; }
   if(calMonth > 11){ calMonth = 0; calYear++; }
-  closeAbsencePanel();
+  closeReqPanel();
   renderAttCalendar();
 }
 
@@ -696,363 +808,437 @@ function attendanceOn(dateStr){
   return attendance.find(a => a.date === dateStr && a.status);
 }
 
-function extraMakeupDatesForStudent(){
-  const dates = new Set();
-  absenceRequests.forEach(r => {
-    if(r.studentId !== currentStudent.id) return;
-    if(r.type !== 'extra_makeup' || r.status !== 'confirmed') return;
-    if(r.extraDate){ dates.add(r.extraDate); return; }
-    const slot = makeupSlots.find(s => s.id === r.makeupSlotId);
-    if(slot) dates.add(slot.date);
-  });
-  return dates;
-}
-
 function renderAttCalendar(){
   const label = document.getElementById('calMonthLabel');
   const grid = document.getElementById('attCalGrid');
-  const summary = document.getElementById('calSummary');
-  if(!label || !grid) return;
+  if(!label || !grid || !currentStudent) return;
 
   label.textContent = `${calYear}년 ${calMonth + 1}월`;
+  const prev = document.getElementById('calPrevBtn');
+  const now = new Date();
+  if(prev) prev.disabled = (calYear === now.getFullYear() && calMonth === now.getMonth());
 
-  const schedule = currentStudent.schedule || {};
+  // 내 시간표 칩
+  const chips = document.getElementById('myschedChips');
+  if(chips){
+    const base = {};
+    WEEKDAYS.forEach(d => {
+      const sc = (currentStudent.vacApplied ? (currentStudent.schedule || {}) : (currentStudent.schedule || {}));
+      if(sc[d]) base[d] = sc[d];
+    });
+    const keys = WEEKDAYS.filter(d => base[d]);
+    chips.innerHTML = keys.length
+      ? keys.map((d, i) => `<span class="t">${i === 0 ? '내 수업 · ' : ''}${d} ${base[d]}</span>`).join('')
+      : `<span class="t">시간표가 없어요</span>`;
+  }
+
   const today = todayStr();
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-  const extraDates = extraMakeupDatesForStudent();
 
-  let attCount = 0, absentCount = 0;
+  let attCount = 0, planCount = 0;
   let html = '';
   for(let i = 0; i < firstDay; i++) html += `<div class="cal-day"></div>`;
   for(let d = 1; d <= daysInMonth; d++){
-    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const dow = new Date(dateStr + 'T00:00:00').getDay();
-    const dLbl = JS_DAY_TO_LABEL[dow];
-    const rec = attendanceOn(dateStr);
-    const isClassDay = !!schedule[dLbl];
+    const ds = dstr(calYear, calMonth + 1, d);
+    const t = myTimeOn(ds);
+    const rec = (ds >= RECORD_FROM) ? attendanceOn(ds) : null;
+    const holName = holidayNameOf(ds);
 
-    let cls = 'cal-day';
-    let onclick = '';
-    const holName = holidayNameOf(dateStr);
+    if(t) planCount++;
+    if(rec && rec.status !== '결석') attCount++;
+
+    let cls = 'cal-day', click = '', tm = t ? `<span class="tm">${t}</span>` : '';
+
+    if(holName && !t){
+      html += `<div class="cal-day holiday" title="${holName.replace(/"/g,'&quot;')}"><span>${d}</span><span class="hol-nm">${escapeHtml(holName)}</span></div>`;
+      continue;
+    }
     if(rec){
-      if(rec.status === '결석'){ cls += ' absent'; absentCount++; }
-      else { cls += ' att'; attCount++; }
-    }else if(extraDates.has(dateStr)){
+      cls += (rec.status === '결석') ? ' absent' : ' att';
+    }else if(isPickDay(ds)){
+      cls += ' pickday';
+    }else if(isMovedInDay(ds)){
       cls += ' extra';
-    }else if(isClassDay && dateStr > today){
+    }else if(t && ds > today){
       cls += ' upcoming';
-      onclick = ` onclick="openAbsencePanel('${dateStr}')"`;
-    }else if(isClassDay && dateStr === today){
+      click = ` onclick="onCalDayClick('${ds}')"`;
+    }else if(t && ds === today){
       cls += ' today-lock';
+    }else if(!t && ds > today && academyOpenOn(ds) && pickEligible(calYm()) && !isPickDay(ds)){
+      cls += ' openday';
+      click = ` onclick="onCalDayClick('${ds}')"`;
+      tm = '';
+    }else{
+      tm = '';
     }
-    if(holName && (rec || cls.includes(' extra'))){
-      // 공휴일이어도 등원·결석·보강 기록이 있으면 그 색으로 보여주고 공휴일 이름은 작게 표시
-      html += `<div class="${cls.replace(' upcoming','').replace(' today-lock','')} hol-rec" title="${holName.replace(/"/g,'&quot;')}"><span>${d}</span><span class="hol-nm">${holName.replace(/</g,'&lt;')}</span></div>`;
-      continue;
-    }
-    if(holName){
-      // 공휴일은 수업이 없는 날 — 신청 못 하게 클릭도 빼고 이름을 보여줌
-      html += `<div class="cal-day holiday" title="${holName.replace(/"/g,'&quot;')}"><span>${d}</span><span class="hol-nm">${holName.replace(/</g,'&lt;')}</span></div>`;
-      continue;
-    }
-    html += `<div class="${cls}"${onclick}>${d}</div>`;
-  }
-  grid.innerHTML = html;
-  summary.textContent = `출석 ${attCount}회 · 결석 ${absentCount}회`;
-}
-
-/* ===== 결석/보강 신청 패널 ===== */
-let makeupCalYear, makeupCalMonth, selectedMakeupDate;
-
-function openAbsencePanel(dateStr){
-  selectedAbsenceDate = dateStr;
-  selectedMakeupDate = null;
-  const panel = document.getElementById('absencePanel');
-  panel.style.display = 'block';
-  document.getElementById('absencePanelDateLabel').textContent = `${dateStr} 결석 신청`;
-  document.getElementById('absenceReason').value = '';
-  document.getElementById('absenceStatusBanner').style.display = 'none';
-  document.getElementById('makeupTimeWrap').style.display = 'none';
-
-  const base = new Date(dateStr + 'T00:00:00');
-  makeupCalYear = base.getFullYear();
-  makeupCalMonth = base.getMonth();
-  renderMakeupCal();
-  panel.scrollIntoView({ behavior:'smooth', block:'center' });
-}
-function closeAbsencePanel(){
-  selectedAbsenceDate = null;
-  selectedMakeupDate = null;
-  document.getElementById('absencePanel').style.display = 'none';
-}
-
-function slotBookedCount(slotId){
-  // 다른 학생 신청은 이름·사유 없이 개수(slotTaken)로만 받아와요. 내 신청은 바로 반영.
-  const ids = new Set(Object.keys(slotTaken[slotId] || {}));
-  absenceRequests.forEach(r => {
-    if(r.makeupSlotId !== slotId) return;
-    if(r.status === 'rejected') ids.delete(r.id); else ids.add(r.id);
-  });
-  return ids.size;
-}
-
-function shiftMakeupCalMonth(delta){
-  makeupCalMonth += delta;
-  if(makeupCalMonth < 0){ makeupCalMonth = 11; makeupCalYear--; }
-  if(makeupCalMonth > 11){ makeupCalMonth = 0; makeupCalYear++; }
-  renderMakeupCal();
-}
-
-function datesWithAvailableSlots(){
-  const dates = new Set();
-  makeupSlots.forEach(s => {
-    if(s.date < selectedAbsenceDate) return;
-    if(slotBookedCount(s.id) < (s.capacity || 0)) dates.add(s.date);
-  });
-  return dates;
-}
-
-function renderMakeupCal(){
-  const label = document.getElementById('makeupCalMonthLabel');
-  const grid = document.getElementById('makeupCalGrid');
-  if(!label || !grid) return;
-  label.textContent = `${makeupCalYear}년 ${makeupCalMonth + 1}월`;
-
-  const availDates = datesWithAvailableSlots();
-  const firstDay = new Date(makeupCalYear, makeupCalMonth, 1).getDay();
-  const daysInMonth = new Date(makeupCalYear, makeupCalMonth + 1, 0).getDate();
-
-  let html = '';
-  for(let i = 0; i < firstDay; i++) html += `<div class="mc-day"></div>`;
-  for(let d = 1; d <= daysInMonth; d++){
-    const dateStr = `${makeupCalYear}-${String(makeupCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const isAvail = availDates.has(dateStr);
-    let cls = 'mc-day';
-    if(isAvail) cls += ' avail';
-    if(dateStr === selectedMakeupDate) cls += ' selected';
-    const onclick = isAvail ? ` onclick="selectMakeupDate('${dateStr}')"` : '';
-    html += `<div class="${cls}"${onclick}>${d}${isAvail ? '<span class="mc-dot"></span>' : ''}</div>`;
+    if(reqToDate === ds){ cls += ' chosen'; }
+    html += `<div class="${cls}"${click}><span>${d}</span>${tm}</div>`;
   }
   grid.innerHTML = html;
 
-  if(!availDates.size){
-    document.getElementById('makeupTimeWrap').style.display = 'block';
-    document.getElementById('makeupTimeLabel').textContent = '';
-    document.getElementById('makeupSlotList').innerHTML = `<p class="hint">현재 등록된 보강 가능 시간대가 없어요. 원장님께 문의해주세요.</p>`;
+  const sum = document.getElementById('calSummary');
+  if(sum){
+    const ym = calYm();
+    const mv = myMovesOfMonth(ym).length;
+    const leftPick = pickEligible(ym) ? Math.max(0, pickQuotaOfMonth(ym) - myPicksOfMonth(ym).length) : 0;
+    sum.innerHTML = `출석 <b>${attCount}/${planCount + leftPick}회</b>　이번 달 변경 <b>${mv}/${MONTHLY_FREE_LIMIT}</b>`;
   }
+  renderPickBar();
 }
 
-function selectMakeupDate(dateStr){
-  selectedMakeupDate = dateStr;
-  renderMakeupCal();
+/* ===== 선택 수업 띠 ===== */
+function renderPickBar(){
+  const box = document.getElementById('pickBar');
+  if(!box) return;
+  if(!pickEligible(calYm())){ box.innerHTML = ''; return; }
 
-  const d = new Date(dateStr + 'T00:00:00');
-  const wLbl = JS_DAY_TO_LABEL[d.getDay()];
-  document.getElementById('makeupTimeLabel').textContent = `${d.getMonth()+1}/${d.getDate()} (${wLbl}) 보강 가능 시간`;
-  document.getElementById('makeupTimeWrap').style.display = 'block';
+  const ym = calYm();
+  const quota = pickQuotaOfMonth(ym);
+  const reg = regularCountOfMonth(ym);
+  const mine = myPicksOfMonth(ym);
+  const monthNo = Number(ym.slice(5,7));
 
-  const slots = makeupSlots.filter(s => s.date === dateStr).sort((a,b) => a.time.localeCompare(b.time));
-  const listEl = document.getElementById('makeupSlotList');
-  listEl.innerHTML = slots.map(s => {
-    const booked = slotBookedCount(s.id);
-    const cap = s.capacity || 0;
-    const full = booked >= cap;
-    return `
-      <label class="slot-option ${full ? 'disabled' : ''}">
-        <input type="radio" name="makeupSlot" value="${s.id}" ${full ? 'disabled' : ''}>
-        <span class="slot-label">${escapeHtml(s.time)}</span>
-        <span class="slot-seat ${full ? 'full' : ''}">${full ? '(마감)' : `(자리 ${cap - booked}개)`}</span>
-      </label>`;
-  }).join('');
-
-  updateMonthlyHint();
-}
-
-function monthlyConfirmedCount(){
-  const ym = todayStr().slice(0,7);
-  return absenceRequests.filter(r =>
-    r.studentId === currentStudent.id &&
-    r.status === 'confirmed' &&
-    (r.createdAt || '').slice(0,7) === ym
-  ).length;
-}
-
-function updateMonthlyHint(){
-  const count = monthlyConfirmedCount();
-  const hintEl = document.getElementById('monthlyCountHint');
-  if(count >= MONTHLY_FREE_LIMIT){
-    hintEl.textContent = `이번 달 보강 ${count}회 사용 — 이번 신청은 원장님 승인이 필요해요.`;
-  }else{
-    hintEl.textContent = `이번 달 보강 ${count}/${MONTHLY_FREE_LIMIT}회 사용 (${MONTHLY_FREE_LIMIT}회까지는 바로 확정돼요)`;
-  }
-}
-
-function submitAbsence(){
-  const reason = document.getElementById('absenceReason').value.trim();
-  if(!reason){ showBanner('결석 사유를 입력해야 신청할 수 있어요.', 'wait'); return; }
-
-  const selectedSlot = document.querySelector('input[name="makeupSlot"]:checked');
-  if(!selectedSlot){ showBanner('보강 받을 시간대를 선택해주세요.', 'wait'); return; }
-
-  const slotId = selectedSlot.value;
-  const slot = makeupSlots.find(s => s.id === slotId);
-  const booked = slotBookedCount(slotId);
-  if(booked >= (slot.capacity || 0)){ showBanner('방금 자리가 찼어요. 다른 시간대를 선택해주세요.', 'wait'); selectMakeupDate(selectedMakeupDate); return; }
-
-  const needsApproval = monthlyConfirmedCount() >= MONTHLY_FREE_LIMIT;
-  const slotLabel = formatDateWithWeekday(slot.date) + ' · ' + slot.time;
-
-  const reqKey = db.ref('absenceRequests').push().key;
-  db.ref().update({
-    ['slotTaken/' + slotId + '/' + reqKey]: true,
-    ['absenceRequests/' + reqKey]: {
-    studentId: currentStudent.id,
-    studentName: currentStudent.name,
-    absenceDate: selectedAbsenceDate,
-    reason,
-    makeupSlotId: slotId,
-    makeupSlotLabel: slotLabel,
-    status: needsApproval ? 'pending' : 'confirmed',
-    createdAt: new Date().toISOString()
-  }});
-
-  showBanner(
-    needsApproval
-      ? '신청 접수됐어요. 이번 달 보강 횟수를 넘어서 원장님 승인 후 확정돼요.'
-      : `보강이 바로 확정됐어요! ${slotLabel}`,
-    needsApproval ? 'wait' : 'ok'
-  );
-  setTimeout(closeAbsencePanel, 1800);
-}
-
-function showBanner(text, type){
-  const banner = document.getElementById('absenceStatusBanner');
-  banner.textContent = text;
-  banner.className = 'status-banner ' + type;
-  banner.style.display = 'block';
-}
-
-function renderRequestHistory(){
-  const box = document.getElementById('reqHistoryList');
-  const mine = absenceRequests.filter(r => r.studentId === currentStudent.id);
-  const sorted = [...mine].sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
-  if(!sorted.length){
-    box.innerHTML = `<p class="hint">신청 내역이 없어요.</p>`;
+  if(quota === 0){
+    box.innerHTML = `
+      <div class="pickbar zero">
+        <div class="pb-t">선택 수업 <span class="pb-n">이번 달은 시간표만으로 ${MONTH_TOTAL}회예요</span></div>
+        <div class="pb-why">${monthNo}월은 시간표 수업이 <b>${reg}회</b>라 따로 고르지 않아도 돼요</div>
+      </div>`;
     return;
   }
-  const statusLabel = { confirmed: '확정', pending: '승인 대기', rejected: '거절됨' };
-  box.innerHTML = sorted.slice(0, 10).map(r => {
-    const isExtra = r.type === 'extra_makeup';
-    return `
-    <div class="req-history-item">
-      <div>${isExtra ? `<span style="color:var(--color-extra);font-weight:800;">추가보강</span> → ${escapeHtml(r.makeupSlotLabel || '-')}` : `${escapeHtml(r.absenceDate)} 결석 → ${escapeHtml(r.makeupSlotLabel || '-')}`}
-        <span class="req-status ${r.status}">${statusLabel[r.status] || r.status}</span>
-      </div>
-      ${!isExtra ? `<div class="hint" style="margin-top:2px;">${escapeHtml(r.reason)}</div>` : ''}
-    </div>
-  `;
+
+  const left = Math.max(0, quota - mine.length);
+  const dots = Array.from({ length: quota }).map((_, i) => `<i class="${i < mine.length ? 'on' : ''}"></i>`).join('');
+  const rows = Array.from({ length: quota }).map((_, i) => {
+    const r = mine[i];
+    if(r){
+      const wait = r.status === 'waiting';
+      return `<div class="pl"><span class="nth on">${i+1}회</span><span class="pdt">${mdLabel(r.toDate)} ${escapeHtml(r.toTime || '')}${wait ? ' · 대기' : ''}</span><span class="pact" onclick="cancelMyRequest('${r.id}')">취소</span></div>`;
+    }
+    return `<div class="pl"><span class="nth">${i+1}회</span><span class="pdt empty">아직 안 골랐어요</span><span class="pact go">달력에서 + 날 누르기</span></div>`;
   }).join('');
-}
 
-/* ===== 공부 스케줄러 =====
-   완료 체크해도 "다음 출석"까지는 화면에 남아있고, 결석하면 계속 남는다.
-   완료 기록(completedAt)은 절대 지우지 않아 레벨 계산에 쓰인다. */
-function isHomeworkCleared(item){
-  if(!item.completed) return false;
-  const completedDate = (item.completedAt || '').slice(0, 10);
-  if(!completedDate) return false;
-  return attendance.some(a =>
-    a.date > completedDate &&
-    (a.status === '출석' || a.status === '지각')
-  );
-}
-
-function renderScheduler(){
-  renderLevel();
-  renderProgressRing();
-  renderHomework();
-}
-
-function renderLevel(){
-  const cumulative = homeworkItems.filter(h => h.completed).length;
-  const level = Math.min(Math.floor(cumulative / 10) + 1, LEVEL_LABELS.length);
-  const nextAt = level * 10;
-  const remain = Math.max(0, nextAt - cumulative);
-  document.getElementById('levelBadge').textContent = 'Lv' + level;
-  document.getElementById('levelText').innerHTML =
-    `${escapeHtml(LEVEL_LABELS[level-1])} · <b>누적 ${cumulative}개</b> 완료` +
-    (level < LEVEL_LABELS.length ? ` · 다음 레벨까지 ${remain}개` : ' · 최고 레벨이에요');
-}
-
-function renderProgressRing(){
-  const monday = mondayOfWeek(new Date());
-  const mondayStr = monday.getFullYear() + '-' + String(monday.getMonth()+1).padStart(2,'0') + '-' + String(monday.getDate()).padStart(2,'0');
-  const weekCount = homeworkItems.filter(h => h.completed && (h.completedAt || '').slice(0,10) >= mondayStr).length;
-  const goal = studentGoal.weeklyGoal || 5;
-  const pct = Math.min(100, Math.round((weekCount / goal) * 100));
-
-  const circumference = 150.8;
-  const offset = circumference - (circumference * pct / 100);
-  document.getElementById('ringProgress').setAttribute('stroke-dashoffset', offset);
-  document.getElementById('ringLabel').textContent = pct + '%';
-  document.getElementById('schedProgressText').textContent = `목표 ${goal}개 중 ${weekCount}개 완료`;
-
-  const tier = [...ENCOURAGE_TIERS].reverse().find(t => pct >= t.min) || ENCOURAGE_TIERS[0];
-  document.getElementById('encourageBanner').textContent = tier.text;
-}
-
-function editGoal(){
-  const current = studentGoal.weeklyGoal || 5;
-  const input = prompt('이번 주 목표 개수를 입력해주세요.', current);
-  if(input === null) return;
-  const num = parseInt(input, 10);
-  if(!num || num < 1){ alert('1 이상의 숫자를 입력해주세요.'); return; }
-  db.ref('studentGoals/' + currentStudent.id).set({ weeklyGoal: num });
-}
-
-function renderHomework(){
-  const box = document.getElementById('hwList');
-  const visible = homeworkItems.filter(h => !isHomeworkCleared(h))
-    .sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
-  if(!visible.length){
-    box.innerHTML = `<div class="hw-empty">등록된 숙제가 없어요. 아래에서 추가해보세요.</div>`;
-    return;
-  }
-  box.innerHTML = visible.map(h => {
-    const wasAbsentSinceComplete = h.completed &&
-      attendance.some(a => a.date > (h.completedAt||'').slice(0,10) && a.status === '결석');
-    return `
-    <div class="hw-item">
-      <input type="checkbox" class="hw-checkbox" ${h.completed ? 'checked' : ''} onchange="toggleHomework('${h.id}', this.checked)">
-      <span class="hw-text ${h.completed ? 'done' : ''}">${escapeHtml(h.text)}</span>
-      ${wasAbsentSinceComplete ? '<span class="hw-badge wait">결석으로 대기중</span>' : ''}
-      <button class="hw-del" onclick="deleteHomework('${h.id}')">삭제</button>
+  box.innerHTML = `
+    <div class="pickbar ${left === 0 ? 'done' : ''}">
+      <div class="pb-t">선택 수업 <span class="dots">${dots}</span>
+        <span class="pb-n">${left === 0 ? `${quota}회 다 골랐어요 ✓` : `${left}회 더 고를 수 있어요`}</span></div>
+      <div class="pb-why">${monthNo}월은 시간표 수업이 <b>${reg}회</b>라 <b>${quota}회</b> 고를 수 있어요</div>
+      ${rows}
     </div>`;
-  }).join('');
 }
 
-function addHomework(){
-  const input = document.getElementById('hwInput');
+/* ===== 신청 패널 (수업일 변경 · 선택 수업) ===== */
+/* 달력 날짜를 눌렀을 때 — 변경 신청 중이면 '올 날짜'로, 아니면 새 신청으로 */
+function onCalDayClick(dateStr){
+  if(reqMode === 'move' && dateStr !== reqFromDate){
+    reqToDate = dateStr; reqToTime = null;
+    renderAttCalendar(); renderReqPanel();
+    const p = document.getElementById('reqPanel');
+    if(p) p.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    return;
+  }
+  const t = myTimeOn(dateStr);
+  openReqPanel(dateStr, t ? 'move' : 'pick');
+}
+function openReqPanel(dateStr, mode){
+  reqMode = mode;
+  reqTag = ''; reqMemo = ''; reqToTime = null;
+  if(mode === 'move'){ reqFromDate = dateStr; reqToDate = null; }
+  else { reqFromDate = null; reqToDate = dateStr; }
+  renderAttCalendar();
+  renderReqPanel();
+  const p = document.getElementById('reqPanel');
+  if(p) p.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function closeReqPanel(){
+  reqMode = null; reqFromDate = null; reqToDate = null; reqToTime = null; reqTag = ''; reqMemo = '';
+  renderReqPanel();
+}
+function pickReqTag(t){ reqTag = t; renderReqPanel(); }
+function pickReqTime(t){ reqToTime = t; renderReqPanel(); }
+function onReqMemo(v){ reqMemo = v; }
+
+function slotLine(s){
+  const full = s.now >= s.cap;
+  const waitN = myReqs().filter(r => r.status === 'waiting' && r.toDate === reqToDate && r.toTime === s.time).length;
+  const seat = full
+    ? `<span class="seat">꽉 참 · 신청하면 대기</span>`
+    : `<span class="seat">자리 ${s.cap - s.now}개</span>`;
+  return `<div class="slot ${reqToTime === s.time ? 'on' : ''} ${full ? 'over' : ''}" onclick="pickReqTime('${s.time}')"><span>${s.time}</span>${seat}</div>`;
+}
+
+function renderReqPanel(){
+  const box = document.getElementById('reqPanel');
+  if(!box) return;
+  if(!reqMode){ box.innerHTML = ''; return; }
+
+  const ym = ymOf(reqMode === 'move' ? reqFromDate : reqToDate);
+  if(reqMode === 'move'){
+    const used = myMovesOfMonth(ym).length;
+    if(used >= MONTHLY_FREE_LIMIT){
+      box.innerHTML = `
+        <div class="rp">
+          <div class="rp-h"><b>${mdLabel(reqFromDate)} 옮기기</b><span class="rp-b">이번 달 ${used}/${MONTHLY_FREE_LIMIT}회</span></div>
+          <div class="note gy">이번 달 <b>${MONTHLY_FREE_LIMIT}회를 다 썼어요.</b> 더 옮겨야 하면 선생님께 <b>문자</b>로 말씀해 주세요.</div>
+          <button class="nbtn g" style="margin-top:9px;" onclick="closeReqPanel()">닫기</button>
+        </div>`;
+      return;
+    }
+    const slots = reqToDate ? slotsOn(reqToDate) : [];
+    box.innerHTML = `
+      <div class="rp">
+        <div class="rp-h"><b>${mdLabel(reqFromDate)} ${escapeHtml(myBaseTime(reqFromDate) || '')} 옮기기</b><span class="rp-b">이번 달 ${used}/${MONTHLY_FREE_LIMIT}회</span></div>
+        <div class="fld" style="margin-top:0;">
+          <label>왜 못 오나요?</label>
+          <div class="chips">${REASON_TAGS.map(t => `<button type="button" class="chip ${reqTag === t ? 'on' : ''}" onclick="pickReqTag('${t}')">${t}</button>`).join('')}</div>
+        </div>
+        <div class="fld">
+          <label>사유</label>
+          <input type="text" value="${escapeHtml(reqMemo)}" oninput="onReqMemo(this.value)" placeholder="예: 감기 때문에 병원 가요" style="width:100%;border:1px solid var(--color-border);border-radius:9px;padding:9px;font:inherit;font-size:12.5px;">
+        </div>
+        <div class="fld">
+          <label>언제 올까요? — 위 달력에서 날짜를 누르세요</label>
+          <div class="note gy">${reqToDate ? `<b>${mdLabel(reqToDate)}</b> 선택됨` : '아직 안 골랐어요'}</div>
+        </div>
+        ${reqToDate ? `<div class="fld"><label>${mdLabel(reqToDate)} 올 수 있는 시간</label>${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 수업이 없어요.</div>'}</div>` : ''}
+        <button class="nbtn" onclick="submitRequest()" ${(!reqTag || !reqToDate || !reqToTime) ? 'disabled' : ''}>이 시간으로 옮기기</button>
+        <button class="nbtn g" style="margin-top:6px;" onclick="closeReqPanel()">취소</button>
+      </div>`;
+    return;
+  }
+
+  // 선택 수업
+  const quota = pickQuotaOfMonth(ym);
+  const mine = myPicksOfMonth(ym);
+  if(mine.length >= quota){
+    box.innerHTML = `
+      <div class="rp">
+        <div class="rp-h"><b>${mdLabel(reqToDate)} 선택 수업</b></div>
+        <div class="note gy">이번 달 <b>${quota}회를 다 골랐어요.</b></div>
+        <button class="nbtn g" style="margin-top:9px;" onclick="closeReqPanel()">닫기</button>
+      </div>`;
+    return;
+  }
+  const slots = slotsOn(reqToDate);
+  box.innerHTML = `
+    <div class="rp">
+      <div class="rp-h"><b>${mdLabel(reqToDate)} 선택 수업</b><span class="rp-b">${Number(ym.slice(5,7))}월 ${mine.length}/${quota}회</span></div>
+      <div class="fld" style="margin-top:0;">
+        <label>올 수 있는 시간</label>
+        ${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 수업이 없어요.</div>'}
+      </div>
+      <button class="nbtn" onclick="submitRequest()" ${!reqToTime ? 'disabled' : ''}>이 날로 신청하기</button>
+      <button class="nbtn g" style="margin-top:6px;" onclick="closeReqPanel()">취소</button>
+      <div class="note amb" style="margin-top:8px;"><b>선착순</b>이에요. 꽉 찼으면 <b>대기</b>로 걸리고, 빈자리가 나면 순서대로 자동 확정돼요.</div>
+    </div>`;
+}
+
+/* 신청 보내기 — 자리 수를 트랜잭션으로 잡아 선착순 보장 */
+function submitRequest(){
+  if(!reqMode || !reqToDate || !reqToTime) return;
+  if(reqMode === 'move' && (!reqFromDate || !reqTag)) return;
+
+  const ref = db.ref('slotPlan/' + reqToDate + '/' + reqToTime);
+  ref.transaction(cur => {
+    if(!cur) return;                              // 자리표가 없으면 중단 → 대기
+    const cap = cur.cap || 0, now = cur.now || 0;
+    if(now >= cap) return;                        // 꽉 참 → 중단 → 대기
+    cur.now = now + 1;
+    return cur;                                   // 자리 확보
+  }, (err, committed) => {
+    const status = (!err && committed) ? 'confirmed' : 'waiting';
+
+    const payload = {
+      type: reqMode,
+      studentId: currentStudent.id,
+      studentName: currentStudent.name,
+      grade: currentStudent.grade || '',
+      toDate: reqToDate,
+      toTime: reqToTime,
+      status,
+      createdAt: new Date().toISOString()
+    };
+    if(reqMode === 'move'){
+      payload.fromDate = reqFromDate;
+      payload.fromTime = myBaseTime(reqFromDate) || '';
+      payload.reasonTag = reqTag;
+      payload.reason = reqMemo || '';
+    }else{
+      payload.ym = ymOf(reqToDate);
+    }
+    db.ref('absenceRequests').push(payload);
+    if(reqMode === 'move' && status === 'confirmed'){
+      db.ref('slotPlan/' + reqFromDate + '/' + payload.fromTime + '/now')
+        .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
+    }
+    alert(status === 'confirmed'
+      ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
+      : `자리가 꽉 차서 대기로 신청했어요. 자리가 나면 순서대로 확정돼요.`);
+    closeReqPanel();
+  });
+}
+
+function cancelMyRequest(id){
+  const r = absenceRequests.find(x => x.id === id);
+  if(!r) return;
+  if(!confirm('이 신청을 취소할까요?')) return;
+  db.ref('absenceRequests/' + id).update({ status: 'canceled', canceledAt: Date.now() });
+  if(r.status === 'confirmed'){
+    db.ref('slotPlan/' + r.toDate + '/' + r.toTime + '/now')
+      .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
+  }
+}
+
+/* ===== 수업 & 숙제 ===== */
+function myClassDatesAround(){
+  const today = todayStr();
+  const out = [];
+  for(let i = -40; i <= 40; i++){
+    const ds = shiftDateStr(today, i);
+    if(myTimeOn(ds)) out.push(ds);
+  }
+  return out.sort();
+}
+function spanList(){
+  const dates = myClassDatesAround();
+  const today = todayStr();
+  let idx = -1;
+  for(let i = 0; i < dates.length; i++){ if(dates[i] <= today) idx = i; }
+  if(idx < 0) idx = 0;
+  const mk = i => ({ from: dates[i] || null, to: dates[i+1] || null });
+  return { past: mk(idx-1), now: mk(idx), next: mk(idx+1) };
+}
+function spanKeyOf(sp){ return sp && sp.from ? sp.from : 'none'; }
+
+function itemsOf(spanKey, kind){
+  return homeworkItems
+    .filter(h => (h.spanKey || '') === spanKey && (h.kind || 'hw') === kind)
+    .sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+}
+function bookClass(b){ return BOOK_CLASS[b] || 'bk9'; }
+
+function setAddKind(k){ addKind = k; renderWorkCard(); }
+function setAddBook(b){ addBook = b; renderWorkCard(); }
+function toggleWork(id){
+  const h = homeworkItems.find(x => x.id === id);
+  if(!h) return;
+  db.ref('homework/' + id).update({ done: !h.done });
+}
+function deleteWork(id){ db.ref('homework/' + id).remove(); }
+function toggleBasic(key){
+  const on = !basicDone[key];
+  db.ref('basicDone/' + currentStudent.id + '/' + key).set(on ? true : null);
+}
+function addWork(){
+  const input = document.getElementById('workInput');
+  if(!input) return;
   const text = input.value.trim();
-  if(!text) return;
+  if(!text){ input.focus(); return; }
+  const sp = spanList()[openSpanMode === 'next' ? 'next' : 'now'];
   db.ref('homework').push({
     studentId: currentStudent.id,
+    spanKey: spanKeyOf(sp),
+    kind: addKind,
+    book: addBook,
     text,
-    completed: false,
-    completedAt: '',
+    done: false,
     createdAt: Date.now()
   });
   input.value = '';
 }
-function toggleHomework(id, checked){
-  db.ref('homework/' + id).update({
-    completed: checked,
-    completedAt: checked ? new Date().toISOString() : ''
-  });
+function setSpanMode(m){ openSpanMode = (openSpanMode === m) ? 'now' : m; renderWorkCard(); }
+
+function renderWorkCard(){
+  const box = document.getElementById('workCard');
+  if(!box || !currentStudent) return;
+  const sp = spanList();
+  const cur = openSpanMode === 'next' ? sp.next : (openSpanMode === 'past' ? sp.past : sp.now);
+  const key = spanKeyOf(cur);
+
+  const prog = itemsOf(key, 'progress');
+  const hw = itemsOf(key, 'hw');
+  const basicOn = !!basicDone[key];
+  const doneN = prog.filter(h => h.done).length + hw.filter(h => h.done).length + (basicOn ? 1 : 0);
+  const totalN = prog.length + hw.length + 1;
+
+  let dday = '';
+  if(cur.to){
+    const diff = Math.round((new Date(cur.to + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 86400000);
+    dday = diff > 0 ? `${diff}일 남음` : (diff === 0 ? '오늘 수업' : '지난 구간');
+  }
+
+  const row = h => `
+    <div class="todo ${h.done ? 'done' : ''}">
+      <span class="ck ${h.done ? 'on' : ''}" onclick="toggleWork('${h.id}')">${h.done ? '✓' : ''}</span>
+      <span class="bk ${bookClass(h.book)}">${escapeHtml(h.book || '')}</span>
+      <span class="pg">${escapeHtml(h.text || '')}</span>
+      <span class="del" onclick="deleteWork('${h.id}')">✕</span>
+    </div>`;
+
+  const isClassDay = !!myTimeOn(todayStr());
+  box.innerHTML = `
+    <div class="toprow" style="margin-bottom:9px;">
+      <div class="card-title" style="margin:0;">수업 &amp; 숙제</div>
+      <span class="hb ok">${doneN}/${totalN}</span>
+    </div>
+    <div class="spanhd">
+      <div>${cur.from ? `<b>${mdShort(cur.from)} 수업</b>` : '<b>수업 전</b>'} <span class="arw">→</span> ${cur.to ? `<b>${mdShort(cur.to)} 수업까지</b>` : '<b>다음 수업까지</b>'}</div>
+      ${dday ? `<span class="dday">${dday}</span>` : ''}
+    </div>
+
+    <div class="seclbl">진도 <span class="cnt">${prog.length}</span></div>
+    ${prog.length ? prog.map(row).join('') : '<div class="note gy">아직 없어요.</div>'}
+
+    <div class="seclbl">숙제 <span class="cnt">${hw.filter(h=>h.done).length + (basicOn?1:0)}/${hw.length + 1}</span></div>
+    <div class="todo basic ${basicOn ? 'done' : ''}">
+      <span class="ck ${basicOn ? 'on' : ''}" onclick="toggleBasic('${key}')">${basicOn ? '✓' : ''}</span>
+      <span class="bk bk0">기본</span>
+      <span class="pg">수업 내용 개념 복습</span>
+    </div>
+    ${hw.map(row).join('')}
+
+    <div class="addbox">
+      <div class="chips" style="margin-bottom:7px;">
+        <button type="button" class="chip sm ${addKind === 'progress' ? 'on' : ''}" onclick="setAddKind('progress')">진도</button>
+        <button type="button" class="chip sm ${addKind === 'hw' ? 'on' : ''}" onclick="setAddKind('hw')">숙제</button>
+      </div>
+      <div class="chips" style="margin-bottom:7px;">
+        ${BOOKS.map(b => `<button type="button" class="chip sm ${addBook === b ? 'on' : ''}" onclick="setAddBook('${b}')">${b}</button>`).join('')}
+        <button type="button" class="chip sm ${BOOKS.indexOf(addBook) < 0 ? 'on' : ''}" onclick="setAddBook('직접')">직접 쓰기</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="workInput" placeholder="예: 42~45p" onkeydown="if(event.key==='Enter')addWork()">
+        <button class="nbtn" style="width:auto;padding:8px 14px;font-size:12px;" onclick="addWork()">추가</button>
+      </div>
+    </div>
+
+    <div class="foldrow" onclick="setSpanMode('next')"><span>${openSpanMode === 'next' ? '▾' : '▸'} 다음 구간 미리 적어두기</span><span style="color:#C6CCD6;">${sp.next.from ? mdShort(sp.next.from) + ' →' : ''}</span></div>
+    <div class="foldrow" onclick="setSpanMode('past')"><span>${openSpanMode === 'past' ? '▾' : '▸'} 지난 기록 보기</span><span style="color:#C6CCD6;">${sp.past.from ? mdShort(sp.past.from) + ' →' : ''}</span></div>
+    ${isClassDay ? '' : '<p class="hint">진도는 수업날에 적어요.</p>'}`;
 }
-function deleteHomework(id){
-  db.ref('homework/' + id).remove();
+
+/* ===== 신청 내역 ===== */
+function renderRequestHistory(){
+  const box = document.getElementById('reqHistoryList');
+  if(!box) return;
+  const list = myReqs().sort((a,b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  if(!list.length){ box.innerHTML = `<p class="hint">신청 내역이 없어요.</p>`; return; }
+  box.innerHTML = list.slice(0, 12).map(r => {
+    const what = r.type === 'pick'
+      ? `선택 수업 · <b>${mdShort(r.toDate, r.toTime)}</b>`
+      : `${mdShort(r.fromDate, r.fromTime)} → <b>${mdShort(r.toDate, r.toTime)}</b>`;
+    const why = [r.reasonTag, r.reason].filter(Boolean).join(' · ');
+    const badge = r.status === 'confirmed' ? '<span class="hb ok">확정</span>'
+      : r.status === 'waiting' ? '<span class="hb wait">대기</span>'
+      : r.status === 'rejected' ? '<span class="hb off">거절</span>'
+      : '<span class="hb off">취소</span>';
+    const canCancel = (r.status === 'confirmed' || r.status === 'waiting') && String(r.toDate) > todayStr();
+    return `<div class="hist">
+      <div><div>${what}</div>${why ? `<div class="t">${escapeHtml(why)}</div>` : ''}</div>
+      <div style="display:flex;align-items:center;gap:7px;">${badge}${canCancel ? `<span class="pact" onclick="cancelMyRequest('${r.id}')">취소</span>` : ''}</div>
+    </div>`;
+  }).join('');
 }
 
 /* ===== 내 성적 ===== */
@@ -1254,221 +1440,6 @@ function renderAnnounceBanner(){
     const date = new Date(a.createdAt).toLocaleDateString('ko-KR', { month:'numeric', day:'numeric' });
     return `<div class="announce-item">${escapeHtml(a.message)}<div class="date">${date}</div></div>`;
   }).join('');
-}
-
-/* ===== 시험보강 신청 ===== */
-function renderExamMakeupCard(){
-  const card = document.getElementById('examMakeupCard');
-  if(!card || !currentStudent) return;
-  if(!currentStudent.examMakeup || !applyExam.on){ card.style.display = 'none'; return; }
-  card.style.display = 'block';
-
-  examMakeupSlots = myMakeups.filter(m => m.note === '시험기간 보강' && String(m.term || '') === applyExam.term)
-                             .sort((a,b) => a.date.localeCompare(b.date));
-  const count = examMakeupSlots.length;
-  document.getElementById('examMakeupCountBadge').textContent = `${count}/${EXAM_MAKEUP_MAX} 신청완료`;
-
-  document.getElementById('examMakeupProgressBar').innerHTML = Array.from({ length: EXAM_MAKEUP_MAX }).map((_, i) =>
-    `<div style="flex:1;height:5px;border-radius:99px;background:${i < count ? 'var(--color-primary)' : 'var(--color-surface-alt)'};"></div>`
-  ).join('');
-
-  const roundColors = [
-    { bg:'#DCEEFF', border:'#9ECFFA', text:'#123D73' },
-    { bg:'#DFF7E9', border:'#82D9A8', text:'#0F4A2E' },
-    { bg:'#EEEAFB', border:'#C9B8F5', text:'#4B2E9E' },
-    { bg:'#FFE1EC', border:'#FFA3C4', text:'#8A2456' },
-  ];
-  document.getElementById('examMakeupSlotList').innerHTML = examMakeupSlots.map((m, i) => {
-    const c = roundColors[i] || roundColors[roundColors.length - 1];
-    return `
-    <div style="display:flex;align-items:center;justify-content:space-between;background:${c.bg};border:1px solid ${c.border};border-radius:10px;padding:9px 12px;">
-      <span style="font-size:13px;font-weight:700;color:${c.text};">${i + 1}회차 · ${formatDateWithWeekday(m.date)} ${escapeHtml(m.time || '')}</span>
-      <span style="font-size:11.5px;color:var(--color-danger);cursor:pointer;" onclick="cancelExamMakeup('${m.id}')">취소</span>
-    </div>`;
-  }).join('');
-
-  const formWrap = document.getElementById('examMakeupFormWrap');
-  if(count >= EXAM_MAKEUP_MAX){
-    formWrap.innerHTML = `<p class="hint" style="text-align:center;">4회 신청을 모두 완료했어요</p>`;
-    return;
-  }
-
-  const allSlots = combinedExamSlots();
-  if(!allSlots.length){
-    formWrap.innerHTML = `<p class="hint" style="text-align:center;">아직 신청할 수 있는 시간대가 없어요. 선생님께 문의해주세요.</p>`;
-    return;
-  }
-
-  const usedKeys = new Set(examMakeupSlots.map(m => m.date + '_' + m.time));
-
-  formWrap.innerHTML = `
-    <div style="background:var(--color-surface-alt);border-radius:10px;padding:12px;">
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">${count + 1}회차 신청하기</div>
-      <div id="examSlotChoices" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
-      <button style="width:100%;" onclick="submitExamMakeup()">선택한 시간대로 신청</button>
-    </div>`;
-
-  let selectedSlotId = null;
-  const choicesBox = document.getElementById('examSlotChoices');
-  choicesBox.innerHTML = allSlots.map(slot => {
-    const key = slot.date + '_' + slot.time;
-    if(usedKeys.has(key)) return ''; // 이미 신청한 시간대는 다시 보여주지 않음
-    const booked = examSlotTaken(slot);
-    const full = booked >= slot.capacity;
-    return `
-      <div class="exam-slot-choice" data-id="${slot.id}" style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--color-border);border-radius:8px;padding:9px 12px;${full ? 'opacity:0.5;' : 'cursor:pointer;'}" ${full ? '' : `onclick="selectExamSlot('${slot.id}')"`}>
-        <span style="font-size:12.5px;font-weight:700;${full ? 'color:var(--color-text-muted);' : ''}">${formatDateWithWeekday(slot.date)} ${escapeHtml(fmtSlotTime(slot.time))}</span>
-        <span style="font-size:11px;font-weight:600;color:${full ? 'var(--color-danger)' : 'var(--color-success)'};">${full ? '마감' : '신청 가능'}</span>
-      </div>`;
-  }).join('');
-}
-
-let selectedExamSlotId = null;
-function selectExamSlot(slotId){
-  selectedExamSlotId = slotId;
-  document.querySelectorAll('.exam-slot-choice').forEach(el => {
-    el.style.borderColor = el.dataset.id === slotId ? 'var(--color-primary)' : 'var(--color-border)';
-    el.style.borderWidth = el.dataset.id === slotId ? '1.5px' : '1px';
-  });
-}
-
-/* ===== 시험기간 보강 시간대 = 시험보강 전용 + 원장님이 보강 정원 달력에서 연 자리 ===== */
-function fmtSlotTime(t){
-  const v = String(t || '').trim();
-  if(/^\d{1,2}$/.test(v)) return v.padStart(2,'0') + ':00';
-  return v;
-}
-function combinedExamSlots(){
-  const today = todayStr();
-  // 지난 날짜 시간대는 목록에서 숨김 (자료는 그대로 남음)
-  const out = examSlotOptions.filter(sl => sl && sl.date && sl.date >= today).map(sl => Object.assign({}, sl));
-  const keys = new Set(out.map(sl => sl.date + '_' + sl.time));
-  makeupSlots.forEach(sl => {
-    if(!sl || !sl.date || sl.date < today || !(sl.capacity > 0)) return;
-    const k = sl.date + '_' + sl.time;
-    if(keys.has(k)) return;
-    keys.add(k);
-    out.push({ id: 'ms_' + sl.id, srcId: sl.id, date: sl.date, time: sl.time, capacity: sl.capacity, fromMakeupSlot: true });
-  });
-  return out.sort((a,b) => a.date.localeCompare(b.date) || fmtSlotTime(a.time).localeCompare(fmtSlotTime(b.time)));
-}
-function examSlotTaken(slot){
-  let n = allExamBookings.filter(b => b.date === slot.date && b.time === slot.time).length;
-  n += allPickBookings.filter(b => b.date === slot.date && b.time === slot.time).length;
-  if(slot.fromMakeupSlot) n += slotBookedCount(slot.srcId);
-  return n;
-}
-
-/* ===== 이번 달 선택 수업 (중3·고1 · 월 2회) ===== */
-function pickEligible(){
-  if(ymNow() < PICK_START_YM) return false;   // 2027년 1월 전에는 선택 수업 카드를 띄우지 않는다
-  return !!currentStudent && PICK_GRADES.indexOf(String(currentStudent.grade || '').trim()) >= 0;
-}
-function myPickSlots(){
-  const ym = ymNow();
-  return myMakeups.filter(m => m.note === PICK_NOTE && String(m.date || '').slice(0,7) === ym)
-                  .sort((a,b) => a.date.localeCompare(b.date));
-}
-function renderPickCard(){
-  const card = document.getElementById('pickCard');
-  if(!card || !currentStudent) return;
-  if(!pickEligible()){ card.style.display = 'none'; return; }
-  card.style.display = 'block';
-
-  const mine = myPickSlots();
-  const count = mine.length;
-  document.getElementById('pickTitle').textContent = ymMonthLabel() + ' 선택 수업';
-  document.getElementById('pickCountBadge').textContent = count + '/' + PICK_MAX + ' 신청완료';
-  document.getElementById('pickHint').innerHTML =
-    ymMonthLabel() + '은 <b>10회 수업</b>이에요. 8회는 시간표대로 오고, <b>2회는 직접 골라요.</b><br>달이 바뀌면 다시 2회가 생겨요.';
-  document.getElementById('pickProgressBar').innerHTML = Array.from({ length: PICK_MAX }).map((_, i) =>
-    `<div style="flex:1;height:5px;border-radius:99px;background:${i < count ? 'var(--color-primary)' : 'var(--color-surface-alt)'};"></div>`
-  ).join('');
-
-  const colors = [
-    { bg:'#DCEEFF', border:'#9ECFFA', text:'#123D73' },
-    { bg:'#DFF7E9', border:'#82D9A8', text:'#0F4A2E' },
-  ];
-  document.getElementById('pickSlotList').innerHTML = mine.map((m, i) => {
-    const c = colors[i] || colors[colors.length - 1];
-    return `
-    <div style="display:flex;align-items:center;justify-content:space-between;background:${c.bg};border:1px solid ${c.border};border-radius:10px;padding:9px 12px;">
-      <span style="font-size:13px;font-weight:700;color:${c.text};">${i + 1}회차 · ${formatDateWithWeekday(m.date)} ${escapeHtml(fmtSlotTime(m.time || ''))}</span>
-      <span style="font-size:11.5px;color:var(--color-danger);cursor:pointer;" onclick="cancelPick('${m.id}')">취소</span>
-    </div>`;
-  }).join('');
-
-  const formWrap = document.getElementById('pickFormWrap');
-  if(count >= PICK_MAX){
-    formWrap.innerHTML = `<p class="hint" style="text-align:center;">이번 달 2회 신청을 모두 완료했어요</p>`;
-    return;
-  }
-  const ym = ymNow();
-  const allSlots = combinedExamSlots().filter(sl => String(sl.date || '').slice(0,7) === ym);
-  if(!allSlots.length){
-    formWrap.innerHTML = `<p class="hint" style="text-align:center;">아직 고를 수 있는 날이 없어요. 선생님께 문의해주세요.</p>`;
-    return;
-  }
-  const used = new Set(mine.map(m => m.date + '_' + m.time));
-  formWrap.innerHTML = `
-    <div style="background:var(--color-surface-alt);border-radius:10px;padding:12px;">
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">${count + 1}회차 신청하기</div>
-      <div id="pickChoices" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
-      <button style="width:100%;" onclick="submitPick()">선택한 날로 신청</button>
-    </div>`;
-  document.getElementById('pickChoices').innerHTML = allSlots.map(slot => {
-    const key = slot.date + '_' + slot.time;
-    if(used.has(key)) return '';
-    const full = examSlotTaken(slot) >= slot.capacity;
-    return `
-      <div class="pick-choice" data-id="${slot.id}" style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--color-border);border-radius:8px;padding:9px 12px;${full ? 'opacity:0.5;' : 'cursor:pointer;'}" ${full ? '' : `onclick="selectPickSlot('${slot.id}')"`}>
-        <span style="font-size:12.5px;font-weight:700;${full ? 'color:var(--color-text-muted);' : ''}">${formatDateWithWeekday(slot.date)} ${escapeHtml(fmtSlotTime(slot.time))}</span>
-        <span style="font-size:11px;font-weight:600;color:${full ? 'var(--color-danger)' : 'var(--color-success)'};">${full ? '마감' : '신청 가능'}</span>
-      </div>`;
-  }).join('');
-}
-let selectedPickSlotId = null;
-function selectPickSlot(slotId){
-  selectedPickSlotId = slotId;
-  document.querySelectorAll('.pick-choice').forEach(el => {
-    el.style.borderColor = el.dataset.id === slotId ? 'var(--color-primary)' : 'var(--color-border)';
-    el.style.borderWidth = el.dataset.id === slotId ? '1.5px' : '1px';
-  });
-}
-function submitPick(){
-  if(myPickSlots().length >= PICK_MAX){ alert('이번 달 2회 신청을 이미 완료했어요.'); return; }
-  if(!selectedPickSlotId){ alert('신청할 날을 선택해 주세요.'); return; }
-  const slot = combinedExamSlots().find(s => s.id === selectedPickSlotId);
-  if(!slot){ alert('선택한 날을 찾을 수 없어요. 다시 시도해 주세요.'); return; }
-  if(examSlotTaken(slot) >= slot.capacity){ alert('죄송해요, 방금 그 자리가 마감됐어요. 다른 날을 골라주세요.'); selectedPickSlotId = null; renderPickCard(); return; }
-  db.ref('makeupSchedules').push({
-    studentId: currentStudent.id, date: slot.date, time: slot.time, note: PICK_NOTE,
-    ym: ymNow(), createdAt: Date.now()
-  });
-  selectedPickSlotId = null;
-}
-function cancelPick(id){
-  if(!confirm('이 선택 수업 신청을 취소하시겠습니까?')) return;
-  db.ref('makeupSchedules/' + id).remove();
-}
-
-function submitExamMakeup(){
-  if(examMakeupSlots.length >= EXAM_MAKEUP_MAX){ alert('이미 4회 신청을 완료했어요.'); return; }
-  if(!selectedExamSlotId){ alert('신청할 시간대를 선택해 주세요.'); return; }
-  const slot = combinedExamSlots().find(s => s.id === selectedExamSlotId);
-  if(!slot){ alert('선택한 시간대를 찾을 수 없어요. 다시 시도해 주세요.'); return; }
-  const booked = examSlotTaken(slot);
-  if(booked >= slot.capacity){ alert('죄송해요, 방금 그 시간대가 마감됐어요. 다른 시간대를 골라주세요.'); selectedExamSlotId = null; renderExamMakeupCard(); return; }
-  db.ref('makeupSchedules').push({
-    studentId: currentStudent.id, date: slot.date, time: slot.time, note: '시험기간 보강',
-    term: applyExam.term, createdAt: Date.now()
-  });
-  selectedExamSlotId = null;
-}
-
-function cancelExamMakeup(id){
-  if(!confirm('이 보강 신청을 취소하시겠습니까?')) return;
-  db.ref('makeupSchedules/' + id).remove();
 }
 
 tryAutoLogin();
