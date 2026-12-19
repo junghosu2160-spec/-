@@ -103,6 +103,32 @@
   .cal-day.openday::after{content:"+"; position:absolute; bottom:4px; font-size:10px; font-weight:800; color:#C6CCD6;}
   .cal-day.chosen{background:var(--color-primary); color:#fff; font-weight:800;}
   .cal-nav button:disabled{color:#DCE0E7; border-color:#F0F2F6; background:#FAFBFD;}
+  .cal-nav button.hl{border-color:#6FA3F0; background:#EAF2FF; color:#2C5FA8; font-weight:800;}
+  /* ===== 수업 옮기기 모드 ===== */
+  .movebar{background:#1F2937; color:#fff; border-radius:12px; padding:11px 13px; margin:0 0 11px;}
+  .movebar .mb-t{font-size:12.5px; font-weight:800; display:flex; align-items:center; gap:8px;}
+  .movebar .mb-x{margin-left:auto; font-size:11.5px; font-weight:700; background:rgba(255,255,255,.16); border:none; color:#fff; border-radius:7px; padding:6px 11px; font-family:inherit;}
+  .movebar .mb-q{font-size:13.5px; font-weight:800; margin-top:7px; color:#FFD766;}
+  .movebar .mb-q .to{color:#fff;}
+  .movebar .mb-n{font-size:11.5px; font-weight:700; margin-top:6px; color:#9FB4D0; line-height:1.5;}
+  .movebar .mb-n b{color:#fff;}
+  .movebar .mb-n.warn{color:#FFD08A;}
+  .cal-day.pickable{background:#EAF2FF; border:1.5px dashed #6FA3F0; color:#2C5FA8; font-weight:800; cursor:pointer;}
+  .cal-day.pickable .tm{font-size:9px; font-weight:700; color:#7FA6DB;}
+  .cal-day.nextm{background:#F3EAFF; border:1.5px dashed #A787F0; color:#5B37A8; font-weight:800; cursor:pointer;}
+  .cal-day.nextm .tm{font-size:9px; font-weight:700; color:#A98FD6;}
+  .cal-day.needok{background:#FFF6E4; border:1.5px dashed #E8B45A; color:#8A5B12; font-weight:800; cursor:pointer;}
+  .cal-day.needok .tm{font-size:9px; font-weight:700; color:#C9A063;}
+  .cal-day.fromday{background:var(--color-danger-soft); border:1.5px solid var(--color-danger); color:var(--color-danger); font-weight:800;}
+  .cal-day.fromday .tm{color:var(--color-danger);}
+  .cal-day.dim{opacity:.32;}
+  .movekey{font-size:11px; color:var(--color-text-muted); margin:-4px 0 10px; line-height:1.7;}
+  .movekey b{color:var(--color-text);}
+  .movekey .k{display:inline-block; width:12px; height:12px; border-radius:4px; vertical-align:-2px; margin-right:4px;}
+  .movekey .k.pickable{background:#EAF2FF; border:1.5px dashed #6FA3F0;}
+  .movekey .k.nextm{background:#F3EAFF; border:1.5px dashed #A787F0;}
+  .movekey .k.needok{background:#FFF6E4; border:1.5px dashed #E8B45A;}
+  .movekey .k.fromday{background:var(--color-danger-soft); border:1.5px solid var(--color-danger);}
   .toprow{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px;}
   .mysched{display:flex; gap:5px; flex-wrap:wrap;}
   .mysched .t{font-size:11.5px; font-weight:800; background:var(--color-surface-alt); color:#3B4557; border-radius:999px; padding:4px 10px;}
@@ -297,22 +323,23 @@
       <div class="cal-nav">
         <button id="calPrevBtn" onclick="shiftCalMonth(-1)">‹</button>
         <span class="card-title" id="calMonthLabel" style="margin:0;">-</span>
-        <button onclick="shiftCalMonth(1)">›</button>
+        <button id="calNextBtn" onclick="shiftCalMonth(1)">›</button>
       </div>
       <div class="toprow">
         <div class="mysched" id="myschedChips"></div>
         <div class="summini" id="calSummary">-</div>
       </div>
+      <div id="moveBar"></div>
       <div id="pickBar"></div>
       <div class="cal-weekdays">
         <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
       </div>
       <div class="cal-grid" id="attCalGrid"></div>
-      <div class="calguide">
+      <div class="calguide" id="calGuide">
         <div>■ <b>내 수업날</b>(검은 테두리)을 누르면 → <b>그날 수업 옮기기</b></div>
         <div>■ <b>+ 표시된 날</b>을 누르면 → <b>선택 수업 신청</b></div>
       </div>
-      <div class="legend">
+      <div class="legend" id="calLegend">
         <span class="lg"><i class="sw att"></i>출석</span>
         <span class="lg"><i class="sw abs"></i>결석</span>
         <span class="lg"><i class="sw mv"></i>옮겨서 온 날</span>
@@ -693,6 +720,7 @@ const BOOKS = ['개념원리','RPM','쎈','프린트'];
 const BOOK_CLASS = { '개념원리':'bk1', 'RPM':'bk2', '쎈':'bk3', '프린트':'bk4' };
 const REASON_TAGS = ['가족 여행','병가','학교 일정','다른 학원','그 밖에'];
 const MONTH_TOTAL = 10;                    // 중3·고1·고2 월 10회
+const CROSS_MONTH_FREE = 1;                // 다음 달로 그냥 옮길 수 있는 횟수 (그 뒤는 선생님 승인)
 let slotPlan = {};
 let basicDone = {};
 let openSpanMode = 'now';                  // now | next | past
@@ -790,18 +818,45 @@ function myPicksOfMonth(ym){
 function myMovesOfMonth(ym){
   return myReqs().filter(r => r.type === 'move' && r.status !== 'rejected' && r.status !== 'canceled' && ymOf(r.fromDate) === ym);
 }
+/* 이번 달 수업을 '다음 달'로 넘긴 횟수 */
+function crossMonthMoves(ym){
+  return myMovesOfMonth(ym).filter(r => ymOf(r.toDate) !== ym);
+}
+function nextYm(ym){
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+/* 옮길 날로 고를 수 있나 — null(못 고름) | 'ok'(이번 달) | 'next'(다음 달) | 'needok'(다음 달·선생님 승인) */
+function moveTargetState(ds){
+  if(!reqFromDate || ds === reqFromDate) return null;
+  if(ds <= todayStr()) return null;
+  if(!academyOpenOn(ds)) return null;
+  if(myTimeOn(ds)) return null;                 // 그날 이미 수업이 있으면 못 옮김
+  const base = ymOf(reqFromDate);
+  const t = ymOf(ds);
+  if(t === base) return 'ok';
+  if(t === nextYm(base)) return crossMonthMoves(base).length >= CROSS_MONTH_FREE ? 'needok' : 'next';
+  return null;                                   // 그 뒤 달로는 못 넘어감
+}
 
 /* ===== 출결 달력 ===== */
+function ymOfCal(y, m){ return `${y}-${String(m + 1).padStart(2, '0')}`; }
+function thisYm(){ const n = new Date(); return ymOfCal(n.getFullYear(), n.getMonth()); }
 function shiftCalMonth(delta){
-  const target = new Date(calYear, calMonth + delta, 1);
-  const cur = new Date();
-  if(delta < 0 && (target.getFullYear() < cur.getFullYear() ||
-     (target.getFullYear() === cur.getFullYear() && target.getMonth() < cur.getMonth()))) return;  // 지난달 잠금
-  calMonth += delta;
-  if(calMonth < 0){ calMonth = 11; calYear--; }
-  if(calMonth > 11){ calMonth = 0; calYear++; }
-  closeReqPanel();
+  let y = calYear, m = calMonth + delta;
+  if(m < 0){ m = 11; y--; }
+  if(m > 11){ m = 0; y++; }
+  const target = ymOfCal(y, m);
+  if(target < thisYm()) return;                              // 지난달 잠금
+  if(reqMode === 'move' && reqFromDate){                     // 옮기는 중엔 이번 달 ~ 다음 달까지만
+    const base = ymOf(reqFromDate);
+    if(target < base || target > nextYm(base)) return;
+  }
+  calYear = y; calMonth = m;
+  if(reqMode === 'pick') closeReqPanel();                    // 선택 수업은 그 달 안에서만
   renderAttCalendar();
+  renderReqPanel();
 }
 
 function attendanceOn(dateStr){
@@ -815,8 +870,15 @@ function renderAttCalendar(){
 
   label.textContent = `${calYear}년 ${calMonth + 1}월`;
   const prev = document.getElementById('calPrevBtn');
-  const now = new Date();
-  if(prev) prev.disabled = (calYear === now.getFullYear() && calMonth === now.getMonth());
+  const next = document.getElementById('calNextBtn');
+  const curYm = calYm();
+  const moving = (reqMode === 'move' && reqFromDate);
+  const baseYm = moving ? ymOf(reqFromDate) : null;
+  if(prev) prev.disabled = (curYm <= thisYm()) || (moving && curYm <= baseYm);
+  if(next){
+    next.disabled = moving && curYm >= nextYm(baseYm);
+    next.classList.toggle('hl', !!moving && curYm === baseYm && !next.disabled);
+  }
 
   // 내 시간표 칩
   const chips = document.getElementById('myschedChips');
@@ -854,6 +916,25 @@ function renderAttCalendar(){
       html += `<div class="cal-day holiday" title="${holName.replace(/"/g,'&quot;')}"><span>${d}</span><span class="hol-nm">${escapeHtml(holName)}</span></div>`;
       continue;
     }
+
+    /* --- 수업 옮기는 중 --- */
+    if(reqMode === 'move' && reqFromDate){
+      if(ds === reqFromDate){
+        html += `<div class="cal-day fromday"><span>${d}</span><span class="tm">${escapeHtml(myBaseTime(ds) || '')}</span></div>`;
+        continue;
+      }
+      const st = moveTargetState(ds);
+      if(st){
+        const k = st === 'ok' ? 'pickable' : (st === 'next' ? 'nextm' : 'needok');
+        const lab = st === 'needok' ? '승인' : '자리';
+        const sel = (reqToDate === ds) ? ' chosen' : '';
+        html += `<div class="cal-day ${k}${sel}" onclick="onCalDayClick('${ds}')"><span>${d}</span><span class="tm">${sel ? (reqToTime || lab) : lab}</span></div>`;
+        continue;
+      }
+      html += `<div class="cal-day dim"><span>${d}</span>${tm}</div>`;
+      continue;
+    }
+
     if(rec){
       cls += (rec.status === '결석') ? ' absent' : ' att';
     }else if(isPickDay(ds)){
@@ -885,13 +966,60 @@ function renderAttCalendar(){
     sum.innerHTML = `출석 <b>${attCount}/${planCount + leftPick}회</b>　이번 달 변경 <b>${mv}/${MONTHLY_FREE_LIMIT}</b>`;
   }
   renderPickBar();
+  renderMoveBar();
+
+  // 옮기는 중엔 평소 안내·범례를 감춰서 화면을 단순하게
+  const moving2 = (reqMode === 'move' && reqFromDate);
+  const gd = document.getElementById('calGuide');
+  const lg = document.getElementById('calLegend');
+  if(gd) gd.style.display = moving2 ? 'none' : '';
+  if(lg) lg.style.display = moving2 ? 'none' : '';
+}
+
+/* ===== 수업 옮기는 중 띠 ===== */
+function renderMoveBar(){
+  const box = document.getElementById('moveBar');
+  if(!box) return;
+  if(reqMode !== 'move' || !reqFromDate){ box.innerHTML = ''; return; }
+
+  const base = ymOf(reqFromDate);
+  const used = crossMonthMoves(base).length;
+  const left = Math.max(0, CROSS_MONTH_FREE - used);
+  const onNext = calYm() === nextYm(base);
+  const nextLabel = `${Number(nextYm(base).slice(5,7))}월`;
+
+  let note;
+  if(onNext){
+    note = left > 0
+      ? `지금 보는 <b>${nextLabel}</b>은 다음 달이에요 · <b>${left}번</b> 그냥 옮길 수 있어요`
+      : `<span class="warn">다음 달로는 이미 <b>${used}번</b> 옮겼어요 · 여기서 고르면 <b>선생님 승인</b>을 받아요</span>`;
+  }else{
+    note = left > 0
+      ? `› 를 누르면 <b>${nextLabel}</b>에서도 고를 수 있어요 · 다음 달로는 <b>${left}번</b> 남음`
+      : `<span class="warn">› ${nextLabel}에서도 고를 수 있어요 · 2번째부터는 <b>선생님 승인</b>을 받아요</span>`;
+  }
+
+  const to = reqToDate
+    ? `<span class="to">${mdLabel(reqToDate)}${reqToTime ? ' ' + reqToTime : ''}</span> 로 옮기는 중`
+    : `달력에서 <u>올 날</u>을 누르세요`;
+
+  box.innerHTML = `
+    <div class="movebar">
+      <div class="mb-t">수업 옮기기 <button type="button" class="mb-x" onclick="closeReqPanel()">그만두기</button></div>
+      <div class="mb-q">${mdShort(reqFromDate, myBaseTime(reqFromDate) || '')} → ${to}</div>
+      <div class="mb-n">${note}</div>
+    </div>
+    <div class="movekey">${onNext
+      ? (left > 0 ? '<i class="k nextm"></i> 보라 날 = 다음 달이라 <b>1번만</b> 쓸 수 있어요'
+                  : '<i class="k needok"></i> 노란 날 = 고르면 <b>선생님 승인</b>을 받아요')
+      : '<i class="k pickable"></i> 파란 날 = 갈 수 있는 날　<i class="k fromday"></i> 빨간 날 = 못 오는 그 날'}</div>`;
 }
 
 /* ===== 선택 수업 띠 ===== */
 function renderPickBar(){
   const box = document.getElementById('pickBar');
   if(!box) return;
-  if(!pickEligible(calYm())){ box.innerHTML = ''; return; }
+  if(reqMode === 'move' || !pickEligible(calYm())){ box.innerHTML = ''; return; }
 
   const ym = calYm();
   const quota = pickQuotaOfMonth(ym);
@@ -913,7 +1041,7 @@ function renderPickBar(){
   const rows = Array.from({ length: quota }).map((_, i) => {
     const r = mine[i];
     if(r){
-      const wait = r.status === 'waiting';
+      const wait = (r.status === 'waiting' || r.status === 'pending');
       return `<div class="pl"><span class="nth on">${i+1}회</span><span class="pdt">${mdLabel(r.toDate)} ${escapeHtml(r.toTime || '')}${wait ? ' · 대기' : ''}</span><span class="pact" onclick="cancelMyRequest('${r.id}')">취소</span></div>`;
     }
     return `<div class="pl"><span class="nth">${i+1}회</span><span class="pdt empty">아직 안 골랐어요</span><span class="pact go">달력에서 + 날 누르기</span></div>`;
@@ -931,7 +1059,8 @@ function renderPickBar(){
 /* ===== 신청 패널 (수업일 변경 · 선택 수업) ===== */
 /* 달력 날짜를 눌렀을 때 — 변경 신청 중이면 '올 날짜'로, 아니면 새 신청으로 */
 function onCalDayClick(dateStr){
-  if(reqMode === 'move' && dateStr !== reqFromDate){
+  if(reqMode === 'move'){
+    if(!moveTargetState(dateStr)) return;
     reqToDate = dateStr; reqToTime = null;
     renderAttCalendar(); renderReqPanel();
     const p = document.getElementById('reqPanel');
@@ -948,11 +1077,12 @@ function openReqPanel(dateStr, mode){
   else { reqFromDate = null; reqToDate = dateStr; }
   renderAttCalendar();
   renderReqPanel();
-  const p = document.getElementById('reqPanel');
-  if(p) p.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  const box = document.getElementById(mode === 'move' ? 'moveBar' : 'reqPanel');
+  if(box) box.scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
 function closeReqPanel(){
   reqMode = null; reqFromDate = null; reqToDate = null; reqToTime = null; reqTag = ''; reqMemo = '';
+  renderAttCalendar();
   renderReqPanel();
 }
 function pickReqTag(t){ reqTag = t; renderReqPanel(); }
@@ -961,7 +1091,6 @@ function onReqMemo(v){ reqMemo = v; }
 
 function slotLine(s){
   const full = s.now >= s.cap;
-  const waitN = myReqs().filter(r => r.status === 'waiting' && r.toDate === reqToDate && r.toTime === s.time).length;
   const seat = full
     ? `<span class="seat">꽉 참 · 신청하면 대기</span>`
     : `<span class="seat">자리 ${s.cap - s.now}개</span>`;
@@ -981,29 +1110,29 @@ function renderReqPanel(){
         <div class="rp">
           <div class="rp-h"><b>${mdLabel(reqFromDate)} 옮기기</b><span class="rp-b">이번 달 ${used}/${MONTHLY_FREE_LIMIT}회</span></div>
           <div class="note gy">이번 달 <b>${MONTHLY_FREE_LIMIT}회를 다 썼어요.</b> 더 옮겨야 하면 선생님께 <b>문자</b>로 말씀해 주세요.</div>
-          <button class="nbtn g" style="margin-top:9px;" onclick="closeReqPanel()">닫기</button>
+          <button class="nbtn g" style="margin-top:9px;" onclick="closeReqPanel()">그만두기</button>
         </div>`;
       return;
     }
-    const slots = reqToDate ? slotsOn(reqToDate) : [];
+    if(!reqToDate){ box.innerHTML = ''; return; }        // 날짜를 고르기 전엔 달력만 보여준다
+    const slots = slotsOn(reqToDate);
+    const needOk = moveTargetState(reqToDate) === 'needok';
+    const btnLabel = needOk ? '선생님께 신청하기' : `${mdShort(reqToDate)} ${reqToTime || ''} 으로 옮기기`;
     box.innerHTML = `
       <div class="rp">
-        <div class="rp-h"><b>${mdLabel(reqFromDate)} ${escapeHtml(myBaseTime(reqFromDate) || '')} 옮기기</b><span class="rp-b">이번 달 ${used}/${MONTHLY_FREE_LIMIT}회</span></div>
-        <div class="fld" style="margin-top:0;">
+        <div class="rp-h"><b>${mdLabel(reqToDate)} 몇 시에 올까요?</b><span class="rp-b">이번 달 ${used}/${MONTHLY_FREE_LIMIT}회</span></div>
+        ${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 수업이 없어요.</div>'}
+        ${needOk ? '<div class="note amb" style="margin-top:9px;">다음 달로 옮기는 <b>두 번째</b>예요. 보내면 <b>선생님이 확인한 뒤</b> 확정돼요.</div>' : ''}
+        <div class="fld">
           <label>왜 못 오나요?</label>
           <div class="chips">${REASON_TAGS.map(t => `<button type="button" class="chip ${reqTag === t ? 'on' : ''}" onclick="pickReqTag('${t}')">${t}</button>`).join('')}</div>
         </div>
         <div class="fld">
           <label>사유</label>
-          <input type="text" value="${escapeHtml(reqMemo)}" oninput="onReqMemo(this.value)" placeholder="예: 감기 때문에 병원 가요" style="width:100%;border:1px solid var(--color-border);border-radius:9px;padding:9px;font:inherit;font-size:12.5px;">
+          <input type="text" value="${escapeHtml(reqMemo)}" oninput="onReqMemo(this.value)" placeholder="예: 감기 때문에 병원 가요">
         </div>
-        <div class="fld">
-          <label>언제 올까요? — 위 달력에서 날짜를 누르세요</label>
-          <div class="note gy">${reqToDate ? `<b>${mdLabel(reqToDate)}</b> 선택됨` : '아직 안 골랐어요'}</div>
-        </div>
-        ${reqToDate ? `<div class="fld"><label>${mdLabel(reqToDate)} 올 수 있는 시간</label>${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 수업이 없어요.</div>'}</div>` : ''}
-        <button class="nbtn" onclick="submitRequest()" ${(!reqTag || !reqToDate || !reqToTime) ? 'disabled' : ''}>이 시간으로 옮기기</button>
-        <button class="nbtn g" style="margin-top:6px;" onclick="closeReqPanel()">취소</button>
+        <button class="nbtn" onclick="submitRequest()" ${(!reqTag || !reqToTime) ? 'disabled' : ''}>${btnLabel}</button>
+        <button class="nbtn g" style="margin-top:7px;" onclick="closeReqPanel()">그만두기</button>
       </div>`;
     return;
   }
@@ -1039,15 +1168,10 @@ function submitRequest(){
   if(!reqMode || !reqToDate || !reqToTime) return;
   if(reqMode === 'move' && (!reqFromDate || !reqTag)) return;
 
-  const ref = db.ref('slotPlan/' + reqToDate + '/' + reqToTime);
-  ref.transaction(cur => {
-    if(!cur) return;                              // 자리표가 없으면 중단 → 대기
-    const cap = cur.cap || 0, now = cur.now || 0;
-    if(now >= cap) return;                        // 꽉 참 → 중단 → 대기
-    cur.now = now + 1;
-    return cur;                                   // 자리 확보
-  }, (err, committed) => {
-    const status = (!err && committed) ? 'confirmed' : 'waiting';
+  const needOk = (reqMode === 'move') && (moveTargetState(reqToDate) === 'needok');
+
+  const finish = (gotSeat) => {
+    const status = needOk ? 'pending' : (gotSeat ? 'confirmed' : 'waiting');
 
     const payload = {
       type: reqMode,
@@ -1067,16 +1191,29 @@ function submitRequest(){
     }else{
       payload.ym = ymOf(reqToDate);
     }
+    if(needOk) payload.needApproval = true;
     db.ref('absenceRequests').push(payload);
     if(reqMode === 'move' && status === 'confirmed'){
       db.ref('slotPlan/' + reqFromDate + '/' + payload.fromTime + '/now')
         .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
     }
-    alert(status === 'confirmed'
-      ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
-      : `자리가 꽉 차서 대기로 신청했어요. 자리가 나면 순서대로 확정돼요.`);
+    alert(status === 'pending'
+      ? `선생님께 신청을 보냈어요. 확인하시면 확정돼요.`
+      : status === 'confirmed'
+        ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
+        : `자리가 꽉 차서 대기로 신청했어요. 자리가 나면 순서대로 확정돼요.`);
     closeReqPanel();
-  });
+  };
+
+  if(needOk){ finish(false); return; }            // 승인 건은 자리를 미리 잡지 않는다
+
+  db.ref('slotPlan/' + reqToDate + '/' + reqToTime).transaction(cur => {
+    if(!cur) return;                              // 자리표가 없으면 중단 → 대기
+    const cap = cur.cap || 0, now = cur.now || 0;
+    if(now >= cap) return;                        // 꽉 참 → 중단 → 대기
+    cur.now = now + 1;
+    return cur;                                   // 자리 확보
+  }, (err, committed) => finish(!err && committed));
 }
 
 function cancelMyRequest(id){
@@ -1230,10 +1367,11 @@ function renderRequestHistory(){
       : `${mdShort(r.fromDate, r.fromTime)} → <b>${mdShort(r.toDate, r.toTime)}</b>`;
     const why = [r.reasonTag, r.reason].filter(Boolean).join(' · ');
     const badge = r.status === 'confirmed' ? '<span class="hb ok">확정</span>'
-      : r.status === 'waiting' ? '<span class="hb wait">대기</span>'
+      : r.status === 'pending' ? '<span class="hb wait">선생님 확인 중</span>'
+      : r.status === 'waiting' ? '<span class="hb wait">자리 대기</span>'
       : r.status === 'rejected' ? '<span class="hb off">거절</span>'
       : '<span class="hb off">취소</span>';
-    const canCancel = (r.status === 'confirmed' || r.status === 'waiting') && String(r.toDate) > todayStr();
+    const canCancel = (r.status === 'confirmed' || r.status === 'waiting' || r.status === 'pending') && String(r.toDate) > todayStr();
     return `<div class="hist">
       <div><div>${what}</div>${why ? `<div class="t">${escapeHtml(why)}</div>` : ''}</div>
       <div style="display:flex;align-items:center;gap:7px;">${badge}${canCancel ? `<span class="pact" onclick="cancelMyRequest('${r.id}')">취소</span>` : ''}</div>
