@@ -260,8 +260,13 @@
     cursor:pointer;border:none;font-size:12.5px;font-family:inherit;
   }
   .timetable-headcount .tc-count:hover{background:#CFE4F7;}
-  .timetable-headcount .tc-count.tc-elem{background:#DFF7E9;color:#1B6B4A;cursor:default;}
+  .timetable-headcount .tc-count.tc-elem{background:#DFF7E9;color:#1B6B4A;}
+  .timetable-headcount .tc-count.tc-elem:hover{background:#C3EFD7;}
   .timetable-headcount .tt-elem-label{color:#1B6B4A;}
+  .timetable-headcount tr.tt-sub{border-top:1px solid #F1F3F7;}
+  .timetable-headcount tr.tt-sub td:first-child{padding-left:18px;font-weight:600;color:var(--color-text-muted);font-size:11.5px;}
+  .timetable-headcount tr.tt-sechead{border-top:1px solid var(--color-border);background:#F7F9FC;}
+  .timetable-headcount tr.tt-sechead td{padding:6px 4px;}
   .timetable-headcount .tc-empty{color:var(--color-border);}
   .timetable-headcount .tc-total-btn{background:var(--color-surface-alt);color:var(--color-text);}
   .timetable-headcount .tc-total-btn:hover{background:var(--color-border);}
@@ -1062,7 +1067,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-15 (20) · 출결 속도 개선</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-17 (21) · 초등 타임별 인원</div>
     </div>
   </aside>
 
@@ -1235,6 +1240,7 @@
                     <th style="width:34px;text-align:center;padding:8px 4px;"><input type="checkbox" id="vacCheckAll" onclick="vacToggleAll(this.checked)"></th>
                     <th style="width:92px;padding:8px;">이름</th>
                     <th style="width:54px;padding:8px 4px;">학년</th>
+                    <th style="width:62px;text-align:center;padding:8px 4px;" title="방학 동안 중등부 수업에 들어가는 학생">중등부</th>
                     <th style="width:150px;padding:8px;">평소 시간표</th>
                     <th style="text-align:center;padding:8px 4px;">월</th>
                     <th style="text-align:center;padding:8px 4px;">화</th>
@@ -1246,7 +1252,7 @@
                 <tbody id="vacTableBody"></tbody>
               </table>
             </div>
-            <p class="cell-muted" style="font-size:12px;margin:10px 0 0;">칸을 비우면 그 요일은 안 와요. 한 줄이 전부 비면 그 학생은 방학 동안 등원 예정에서 빠집니다.</p>
+            <p class="cell-muted" style="font-size:12px;margin:10px 0 0;">칸을 비우면 그 요일은 안 와요. 한 줄이 전부 비면 그 학생은 방학 동안 등원 예정에서 빠집니다.<br><b>중등부</b>에 체크한 학생은 방학 기간 동안만 타임별 등원 인원표에서 <b>중학생</b> 쪽으로 집계됩니다.</p>
             <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-primary" onclick="vacApply()">방학 시간표 저장하고 적용</button>
               <button class="btn btn-ghost btn-sm" id="vacRestoreBtn" style="display:none;" onclick="vacRestoreNow()">지금 바로 원래대로 되돌리기</button>
@@ -2912,6 +2918,37 @@ function todayStr(){
 function getDayTime(student, dayLabel){
   return (student.schedule && student.schedule[dayLabel]) || null;
 }
+
+/* ===== 날짜 기준 시간표 — 그 날짜가 방학 기간이면 방학 시간표로 본다 ===== */
+// 아직 방학이 시작되지 않았어도, 다음주로 넘겨서 방학 주를 미리 볼 수 있게 해준다
+function isVacationDate(s, dateStr){
+  return !!(dateStr && s.vacFrom && s.vacUntil && dateStr >= s.vacFrom && dateStr <= s.vacUntil);
+}
+function scheduleOn(s, dateStr){
+  if(isVacationDate(s, dateStr)) return s.vacSchedule || {};
+  // 이미 방학 시간표가 적용돼 있는데 방학 기간 밖의 날짜를 볼 때는 백업해둔 원래 시간표로 본다
+  if(s.vacApplied && dateStr && (s.vacFrom || s.vacUntil)) return s.scheduleBackup || s.schedule || {};
+  return s.schedule || {};
+}
+function getDayTimeOn(s, dayLabel, dateStr){
+  if(!dateStr) return getDayTime(s, dayLabel);
+  return scheduleOn(s, dateStr)[dayLabel] || null;
+}
+// 그 날짜에 초등부로 세는 학생인지 — 방학 중 '중등부' 체크된 초등생은 중학생 쪽으로 간다
+function isElemOn(s, dateStr){
+  if(!(s.grade || '').startsWith('초')) return false;
+  if(s.vacMiddle && isVacationDate(s, dateStr)) return false;
+  return true;
+}
+function isMidOn(s, dateStr){
+  const g = s.grade || '';
+  if(g.startsWith('중')) return true;
+  return !!(g.startsWith('초') && s.vacMiddle && isVacationDate(s, dateStr));
+}
+function isHighOn(s){
+  const g = s.grade || '';
+  return g.startsWith('고') || g === 'N수/기타';
+}
 // 특정 학생의 특정 요일 수업시간(분) — 초등부 보강 목표 시간 계산용
 function getDayDuration(student, dayLabel){
   return (student.scheduleDuration && student.scheduleDuration[dayLabel]) || 60; // 설정 안 했으면 기본 60분
@@ -3181,15 +3218,30 @@ function renderTimetableHeadcount(targetId){
 
   const allDays = ['월','화','수','목','금','토','일'];
   const weekDates = allDays.map((d,i) => addDaysStr(headcountWeekMonday, i));
-  const secondary = students.filter(s => !(s.grade || '').startsWith('초')); // 중·고
-  const elementary = students.filter(s => (s.grade || '').startsWith('초'));
-  const middleSchool = students.filter(s => (s.grade || '').startsWith('중'));
-  const highSchool = students.filter(s => (s.grade || '').startsWith('고') || s.grade === 'N수/기타');
 
-  // 중·고 학생들의 요일별 등원 시간 중 실제 등장하는 시간 + 이번 주에 등록된 보강 시간대도 표 행으로 사용
+  // 날짜마다 소속이 달라질 수 있다 (방학 중 중등부로 올린 초등생)
+  const notAbsent = (s, dateStr) => {
+    const rec = dateStr ? getAttendanceRecord(s.id, dateStr) : null;
+    return !(rec && rec.status === '결석'); // 그날 결석 처리된 학생은 카운트에서 제외
+  };
+  const countElemAt = (day, time, dateStr) => students.filter(s =>
+    isElemOn(s, dateStr) && getDayTimeOn(s, day, dateStr) === time && notAbsent(s, dateStr)).length;
+  const countElemDay = (day, dateStr) => students.filter(s =>
+    isElemOn(s, dateStr) && getDayTimeOn(s, day, dateStr) && notAbsent(s, dateStr)).length;
+  const countSecAt = (day, time, dateStr) => students.filter(s =>
+    !isElemOn(s, dateStr) && getDayTimeOn(s, day, dateStr) === time && notAbsent(s, dateStr)).length;
+  const countSecDay = (day, dateStr, pick) => students.filter(s =>
+    !isElemOn(s, dateStr) && pick(s, dateStr) && getDayTimeOn(s, day, dateStr) && notAbsent(s, dateStr)).length;
+
+  // 표에 쓸 시간 줄 모으기 — 초등 / 중·고 따로
+  const elemTimesSet = new Set();
   const timesSet = new Set();
-  secondary.forEach(s => {
-    allDays.forEach(day => { const t = getDayTime(s, day); if(t) timesSet.add(t); });
+  students.forEach(s => {
+    allDays.forEach((day, i) => {
+      const t = getDayTimeOn(s, day, weekDates[i]);
+      if(!t) return;
+      if(isElemOn(s, weekDates[i])) elemTimesSet.add(t); else timesSet.add(t);
+    });
   });
   studentMakeupSlots.forEach(slot => {
     if(weekDates.includes(slot.date)) timesSet.add(slot.time);
@@ -3197,18 +3249,8 @@ function renderTimetableHeadcount(targetId){
   makeupSchedules.forEach(m => {
     if(m.time && weekDates.includes(m.date)) timesSet.add(m.time);
   });
+  const elemTimes = [...elemTimesSet].sort();
   const times = [...timesSet].sort();
-
-  const countAt = (list, day, time, dateStr) => list.filter(s => {
-    if(getDayTime(s, day) !== time) return false;
-    const rec = dateStr ? getAttendanceRecord(s.id, dateStr) : null;
-    return !(rec && rec.status === '결석'); // 그날 결석 처리된 학생은 카운트에서 제외
-  }).length;
-  const countDay = (list, day, dateStr) => list.filter(s => {
-    if(!getDayTime(s, day)) return false;
-    const rec = dateStr ? getAttendanceRecord(s.id, dateStr) : null;
-    return !(rec && rec.status === '결석');
-  }).length;
 
   const weekLabel = `${headcountWeekMonday.slice(5).replace('-','/')} ~ ${addDaysStr(headcountWeekMonday,6).slice(5).replace('-','/')}`;
   const weekNav = `
@@ -3218,7 +3260,7 @@ function renderTimetableHeadcount(targetId){
       <button type="button" class="btn btn-ghost btn-sm" onclick="shiftHeadcountWeek(1)">다음주 ›</button>
     </div>`;
 
-  if(!times.length && !elementary.some(s => allDays.some(d => getDayTime(s, d)))){
+  if(!times.length && !elemTimes.length){
     box.innerHTML = weekNav + `<div class="cell-muted" style="font-size:12.5px;">등록된 시간표가 없습니다.</div>`;
     return;
   }
@@ -3227,17 +3269,36 @@ function renderTimetableHeadcount(targetId){
     <tr>
       <td class="tt-elem-label">초등부</td>
       ${allDays.map((d,i) => {
-        if(d === '토' || d === '일') return `<td><span class="tc-empty">-</span></td>`;
-        const n = countDay(elementary, d, weekDates[i]);
+        const n = countElemDay(d, weekDates[i]);
         return `<td>${n ? `<button type="button" class="tc-count tc-elem" onclick="showTimetableStudents('${d}','ELEM','${popupId}','${weekDates[i]}')">${n}</button>` : `<span class="tc-empty">-</span>`}</td>`;
       }).join('')}
     </tr>`;
 
-  const timeRows = times.map(t => `
-    <tr>
-      <td>${t}</td>
+  // 초등부도 타임별로 한 줄씩
+  const elemTimeRows = elemTimes.map(t => `
+    <tr class="tt-sub">
+      <td class="tt-sub-time">${t}</td>
       ${allDays.map((d,i) => {
-        const n = countAt(secondary, d, t, weekDates[i]);
+        const n = countElemAt(d, t, weekDates[i]);
+        return `<td>${n ? `<button type="button" class="tc-count tc-elem" onclick="showTimetableStudents('${d}','E:${t}','${popupId}','${weekDates[i]}')">${n}</button>` : `<span class="tc-empty">-</span>`}</td>`;
+      }).join('')}
+    </tr>`).join('');
+
+  const midVacNames = students.filter(s => (s.grade || '').startsWith('초') && s.vacMiddle &&
+    weekDates.some(dt => isVacationDate(s, dt))).map(s => s.name);
+  const secHeadRow = `
+    <tr class="tt-sechead">
+      <td>중 · 고등부</td>
+      <td colspan="7" style="text-align:left;font-weight:400;font-size:10.5px;color:var(--color-text-muted);">${
+        midVacNames.length ? `${escapeHtml(midVacNames.join(' · '))} 포함 (방학 중 중등부)` : ''
+      }</td>
+    </tr>`;
+
+  const timeRows = times.map(t => `
+    <tr class="tt-sub">
+      <td class="tt-sub-time">${t}</td>
+      ${allDays.map((d,i) => {
+        const n = countSecAt(d, t, weekDates[i]);
         const extra = extraCountAt(weekDates[i], t);
         const label = extra > 0 ? `${n} <span style="color:var(--color-primary);font-weight:800;">(${extra})</span>` : `${n}`;
         return `<td>${(n || extra) ? `<button type="button" class="tc-count" onclick="showTimetableStudents('${d}','${t}','${popupId}','${weekDates[i]}')">${label}</button>` : `<span class="tc-empty">-</span>`}</td>`;
@@ -3248,7 +3309,7 @@ function renderTimetableHeadcount(targetId){
     <tr class="tt-total">
       <td>중학생</td>
       ${allDays.map((d,i) => {
-        const n = countDay(middleSchool, d, weekDates[i]);
+        const n = countSecDay(d, weekDates[i], isMidOn);
         const extra = extraCountDayForGrade(weekDates[i], g => g.startsWith('중'));
         const total = n + extra;
         return `<td>${total ? `<button type="button" class="tc-count tc-total-btn" onclick="showTimetableStudents('${d}','MID','${popupId}','${weekDates[i]}')">${total}</button>` : '-'}</td>`;
@@ -3259,7 +3320,7 @@ function renderTimetableHeadcount(targetId){
     <tr class="tt-total">
       <td>고등학생</td>
       ${allDays.map((d,i) => {
-        const n = countDay(highSchool, d, weekDates[i]);
+        const n = countSecDay(d, weekDates[i], isHighOn);
         const extra = extraCountDayForGrade(weekDates[i], g => g.startsWith('고') || g === 'N수/기타');
         const total = n + extra;
         return `<td>${total ? `<button type="button" class="tc-count tc-total-btn" onclick="showTimetableStudents('${d}','HIGH','${popupId}','${weekDates[i]}')">${total}</button>` : '-'}</td>`;
@@ -3270,7 +3331,7 @@ function renderTimetableHeadcount(targetId){
     <tr class="tt-total tt-grand">
       <td>합계</td>
       ${allDays.map((d,i) => {
-        const n = countDay(secondary, d, weekDates[i]);
+        const n = countSecDay(d, weekDates[i], () => true);
         const extra = extraCountDayForGrade(weekDates[i], g => !g.startsWith('초'));
         const total = n + extra;
         return `<td>${total ? `<button type="button" class="tc-count tc-total-btn" onclick="showTimetableStudents('${d}','ALLDAY','${popupId}','${weekDates[i]}')">${total}</button>` : '-'}</td>`;
@@ -3284,6 +3345,8 @@ function renderTimetableHeadcount(targetId){
       </thead>
       <tbody>
         ${elemRow}
+        ${elemTimeRows}
+        ${secHeadRow}
         ${timeRows}
         ${middleTotalRow}
         ${highTotalRow}
@@ -3301,18 +3364,19 @@ function showTimetableStudents(day, time, popupId, dateStr){
   const isMid = time === 'MID';
   const isHigh = time === 'HIGH';
   const isAllDay = time === 'ALLDAY';
+  const isElemTime = String(time).startsWith('E:');          // 초등부 타임별
+  const elemTime = isElemTime ? String(time).slice(2) : '';
   const isAggregate = isMid || isHigh || isAllDay;
 
   const scheduled = students.filter(s => {
-    const grade = s.grade || '';
-    const elem = grade.startsWith('초');
-    const mid = grade.startsWith('중');
-    const high = grade.startsWith('고') || grade === 'N수/기타';
-    if(isElem) return elem && getDayTime(s, day);
-    if(isMid) return mid && getDayTime(s, day);
-    if(isHigh) return high && getDayTime(s, day);
-    if(isAllDay) return !elem && getDayTime(s, day);
-    return !elem && getDayTime(s, day) === time;
+    const t = getDayTimeOn(s, day, dateStr);
+    const elem = isElemOn(s, dateStr);
+    if(isElem) return elem && t;
+    if(isElemTime) return elem && t === elemTime;
+    if(isMid) return !elem && isMidOn(s, dateStr) && t;
+    if(isHigh) return !elem && isHighOn(s) && t;
+    if(isAllDay) return !elem && t;
+    return !elem && t === time;
   }).sort(compareByGradeThenName);
 
   // 결석 처리된 학생은 명단엔 남기되(흐리게 표시), 등원 인원 숫자에서는 빠지게
@@ -3327,7 +3391,7 @@ function showTimetableStudents(day, time, popupId, dateStr){
   // 이 정확한 날짜(선택된 주 기준)에 예정된 보강(결석보강+추가보강)을 모아서 같이 보여준다
   let makeupStudents = [];
   if(dateStr){
-    const bookedIds = isElem ? new Set() : extraStudentIdsAt(dateStr, isAggregate ? undefined : time);
+    const bookedIds = (isElem || isElemTime) ? new Set() : extraStudentIdsAt(dateStr, isAggregate ? undefined : time);
     makeupStudents = students.filter(s => {
       if(!bookedIds.has(s.id) || scheduled.some(l => l.id === s.id)) return false;
       const grade = s.grade || '';
@@ -3340,6 +3404,7 @@ function showTimetableStudents(day, time, popupId, dateStr){
 
   const dateLabel = dateStr ? ` (${dateStr.slice(5).replace('-','/')})` : '';
   const title = isElem ? `${day}요일${dateLabel} 초등부`
+    : isElemTime ? `${day}요일${dateLabel} 초등부 ${elemTime}`
     : isMid ? `${day}요일${dateLabel} 중학생`
     : isHigh ? `${day}요일${dateLabel} 고등학생`
     : isAllDay ? `${day}요일${dateLabel} 합계`
@@ -5451,6 +5516,7 @@ let vacFillDays = ['월','화','수','목'];
 let vacDraft = {};              // { 학생 id : { 요일 : 'HH:MM' } }
 let vacDraftReady = false;
 let vacChecked = new Set();
+let vacMidDraft = new Set();   // 방학 동안 중등부 수업에 들어가는 초등 학생
 let vacCollapsed = false;
 
 function vacElemStudents(){
@@ -5476,7 +5542,7 @@ function syncVacationSchedule(){
     }
     if(!s.vacUntil) return;
     if(today > s.vacUntil){
-      const upd = { vacFrom: null, vacUntil: null, vacSchedule: null, vacApplied: null, scheduleBackup: null };
+      const upd = { vacFrom: null, vacUntil: null, vacSchedule: null, vacApplied: null, scheduleBackup: null, vacMiddle: null };
       if(s.vacApplied) upd.schedule = s.scheduleBackup || {};
       db.ref('students/' + s.id).update(upd);
     }else if(s.vacFrom && today >= s.vacFrom && !s.vacApplied){
@@ -5516,6 +5582,10 @@ function vacToggleAll(on){
 }
 function vacToggleOne(id, on){
   if(on) vacChecked.add(id); else vacChecked.delete(id);
+}
+// 방학 동안 중등부 수업에 들어가는 학생 체크
+function vacToggleMid(id, on){
+  if(on) vacMidDraft.add(id); else vacMidDraft.delete(id);
 }
 
 function vacStyleCell(el){
@@ -5569,7 +5639,7 @@ function renderVacTable(){
   if(!body) return;
   const list = vacElemStudents();
   if(!list.length){
-    body.innerHTML = `<tr class="empty-row"><td colspan="9">초등부 학생이 없습니다.</td></tr>`;
+    body.innerHTML = `<tr class="empty-row"><td colspan="10">초등부 학생이 없습니다.</td></tr>`;
     return;
   }
   body.innerHTML = list.map(s => {
@@ -5586,6 +5656,7 @@ function renderVacTable(){
       <td style="padding:6px 4px;text-align:center;"><input type="checkbox" ${vacChecked.has(s.id) ? 'checked' : ''} onclick="vacToggleOne('${s.id}', this.checked)"></td>
       <td style="padding:6px 8px;"><b>${escapeHtml(s.name)}</b></td>
       <td style="padding:6px 4px;"><span class="badge">${escapeHtml(s.grade || '')}</span></td>
+      <td style="padding:6px 4px;text-align:center;"><input type="checkbox" ${vacMidDraft.has(s.id) ? 'checked' : ''} onclick="vacToggleMid('${s.id}', this.checked)" title="방학 동안 중등부 수업에 들어감"></td>
       <td style="padding:6px 8px;" class="cell-muted"><span style="font-size:11.5px;">${escapeHtml(normalTxt)}</span></td>
       ${cells}
     </tr>`;
@@ -5603,7 +5674,11 @@ function renderVacCard(){
 
   if(!vacDraftReady){
     vacDraft = {};
-    vacElemStudents().forEach(s => { vacDraft[s.id] = Object.assign({}, s.vacSchedule || {}); });
+    vacMidDraft = new Set();
+    vacElemStudents().forEach(s => {
+      vacDraft[s.id] = Object.assign({}, s.vacSchedule || {});
+      if(s.vacMiddle) vacMidDraft.add(s.id);
+    });
     if(active.length){
       if(fromEl && !fromEl.value) fromEl.value = active[0].vacFrom || todayStr();
       if(untilEl && !untilEl.value) untilEl.value = active[0].vacUntil || '';
@@ -5618,9 +5693,10 @@ function renderVacCard(){
     const u = active[0].vacUntil || '';
     const started = todayStr() >= f;
     const coming = active.filter(s => vacDayCount(s.vacSchedule)).length;
+    const midN = active.filter(s => s.vacMiddle).length;
     box.style.display = 'block';
     box.innerHTML = `<div style="background:var(--color-primary-soft);border:1px solid var(--color-accent);border-radius:var(--radius-md);padding:11px 13px;margin:0 0 12px;font-size:12.5px;line-height:1.65;">` +
-      `<b>${fmtDateKR2(f)} ~ ${fmtDateKR2(u)}</b> · ${started ? '적용 중' : '적용 예정'} · 등원 ${coming}명 · 미지정 ${active.length - coming}명<br>` +
+      `<b>${fmtDateKR2(f)} ~ ${fmtDateKR2(u)}</b> · ${started ? '적용 중' : '적용 예정'} · 등원 ${coming}명 · 미지정 ${active.length - coming}명${midN ? ` · 중등부 ${midN}명` : ''}<br>` +
       `${fmtDateKR2(addDaysStr(u, 1))}부터는 원래 시간표로 자동으로 돌아옵니다.</div>`;
     if(btn) btn.style.display = 'inline-block';
   }else if(box){
@@ -5641,18 +5717,21 @@ function vacApply(){
   const list = vacElemStudents();
   if(!list.length){ alert('초등부 학생이 없습니다.'); return; }
   const coming = list.filter(s => vacDayCount(vacDraft[s.id])).length;
+  const midList = list.filter(s => vacMidDraft.has(s.id));
   const today = todayStr();
   const startNow = today >= from && today <= until;
 
   const msg = `초등부 ${list.length}명에게 방학 시간표를 ${startNow ? '적용' : '예약'}할까요?\n\n` +
     `· 기간 : ${fmtDateKR2(from)} ~ ${fmtDateKR2(until)}\n` +
-    `· 등원 ${coming}명 / 미지정 ${list.length - coming}명 (기간 동안 등원 없음)\n\n` +
+    `· 등원 ${coming}명 / 미지정 ${list.length - coming}명 (기간 동안 등원 없음)\n` +
+    `· 방학 중 중등부 : ${midList.length ? midList.map(s => s.name).join(' · ') : '없음'}\n\n` +
     `원래 시간표는 자동으로 백업되고, ${fmtDateKR2(addDaysStr(until, 1))}에 자동으로 복구됩니다.`;
   if(!confirm(msg)) return;
 
   list.forEach(s => {
     const sched = vacDraft[s.id] || {};
-    const upd = { vacFrom: from, vacUntil: until, vacSchedule: Object.keys(sched).length ? sched : null };
+    const upd = { vacFrom: from, vacUntil: until, vacSchedule: Object.keys(sched).length ? sched : null,
+                  vacMiddle: vacMidDraft.has(s.id) ? true : null };
     if(startNow){
       upd.scheduleBackup = s.vacApplied ? (s.scheduleBackup || {}) : (s.schedule || {});
       upd.schedule = sched;
@@ -5673,7 +5752,7 @@ function vacRestoreNow(){
   if(!active.length) return;
   if(!confirm(`방학 시간표가 걸려 있는 ${active.length}명을 지금 바로 원래 시간표로 되돌릴까요?`)) return;
   active.forEach(s => {
-    const upd = { vacFrom: null, vacUntil: null, vacSchedule: null, vacApplied: null, scheduleBackup: null };
+    const upd = { vacFrom: null, vacUntil: null, vacSchedule: null, vacApplied: null, scheduleBackup: null, vacMiddle: null };
     if(s.vacApplied) upd.schedule = s.scheduleBackup || {};
     db.ref('students/' + s.id).update(upd);
   });
