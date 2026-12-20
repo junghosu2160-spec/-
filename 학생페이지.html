@@ -129,6 +129,47 @@
   .movekey .k.nextm{background:#F3EAFF; border:1.5px dashed #A787F0;}
   .movekey .k.needok{background:#FFF6E4; border:1.5px dashed #E8B45A;}
   .movekey .k.fromday{background:var(--color-danger-soft); border:1.5px solid var(--color-danger);}
+  /* ===== 탭 ===== */
+  .sptabs{display:flex; gap:4px; background:#fff; border-radius:14px; padding:5px; margin-bottom:12px;
+          box-shadow:0 1px 3px rgba(20,30,50,.06); position:sticky; top:0; z-index:20;}
+  .sptabs button{flex:1; border:none; background:transparent; border-radius:10px; padding:11px 4px;
+          font:inherit; font-size:12.5px; font-weight:800; color:var(--color-text-muted);
+          display:flex; align-items:center; justify-content:center; gap:5px;}
+  .sptabs button.on{background:var(--color-primary); color:#fff;}
+  .sptabs .bdg{font-size:10px; font-weight:800; background:var(--color-danger); color:#fff;
+          border-radius:999px; padding:1px 6px; min-width:17px;}
+  .sptabs button.on .bdg{background:#fff; color:var(--color-primary);}
+  .sptabs .bdg:empty{display:none;}
+  .todayline{border-radius:12px; padding:11px 13px; margin-bottom:11px; font-size:12.5px; font-weight:700;
+          display:flex; align-items:center; gap:8px; background:#1F2937; color:#fff;}
+  .todayline .k{font-size:10.5px; font-weight:800; background:rgba(255,255,255,.17); border-radius:999px; padding:3px 9px; flex-shrink:0;}
+  .todayline.off{background:var(--color-surface-alt); color:var(--color-text-muted);}
+  .todayline.off .k{background:#E6EAF0; color:#6B7483;}
+  /* ===== 교재 카드 ===== */
+  .bk{background:var(--color-surface-alt); border-radius:13px; padding:12px; margin-bottom:9px;}
+  .bk.done{background:#F4FBF7;}
+  .bk-h{display:flex; align-items:flex-start; gap:10px;}
+  .bk-ic{width:44px; height:55px; border-radius:7px; flex-shrink:0; display:flex; align-items:center;
+         justify-content:center; font-size:11px; font-weight:800; color:#fff; text-align:center; line-height:1.25; padding:3px;}
+  .bk-ic.b0{background:var(--color-primary);}
+  .bk-ic.b1{background:linear-gradient(160deg,#5B8DEF,#2C5FA8);}
+  .bk-ic.b2{background:linear-gradient(160deg,#A787F0,#6E45C7);}
+  .bk-ic.b3{background:linear-gradient(160deg,#3DBE86,#17855B);}
+  .bk-ic.b4{background:linear-gradient(160deg,#F0A05B,#C9702A);}
+  .bk-ic.b9{background:linear-gradient(160deg,#9AA4B2,#6B7483);}
+  .bk-m{flex:1; min-width:0;}
+  .bk-t{font-size:13.5px; font-weight:800; word-break:break-all;}
+  .bk.done .bk-t{color:var(--color-text-muted); text-decoration:line-through;}
+  .bk-s{font-size:11.5px; color:var(--color-text-muted); margin-top:3px; line-height:1.5; word-break:break-all;}
+  .bk-st{font-size:11px; font-weight:800; border-radius:999px; padding:6px 12px; border:1px solid var(--color-border);
+         background:#fff; color:var(--color-text-muted); flex-shrink:0; font-family:inherit;}
+  .bk-st.on{background:var(--color-success); border-color:var(--color-success); color:#fff;}
+  .bk-x{border:none; background:transparent; color:#C6CCD6; font-size:12px; font-family:inherit; padding:4px; flex-shrink:0;}
+  .bk-in{margin-top:10px; display:flex; align-items:center; gap:8px;}
+  .bk-in label{font-size:11.5px; font-weight:700; color:var(--color-text-muted); flex-shrink:0;}
+  .bk-in input{flex:1; border:1px solid var(--color-border); border-radius:9px; padding:9px; font:inherit; font-size:12.5px; background:#fff; min-width:0;}
+  .bk-add{background:#fff; border:1px dashed var(--color-border); border-radius:12px; padding:12px; width:100%;
+          font:inherit; font-size:12.5px; font-weight:700; color:var(--color-text-muted);}
   .toprow{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px;}
   .mysched{display:flex; gap:5px; flex-wrap:wrap;}
   .mysched .t{font-size:11.5px; font-weight:800; background:var(--color-surface-alt); color:#3B4557; border-radius:999px; padding:4px 10px;}
@@ -308,17 +349,24 @@
 
   <!-- ===== 메인 화면 ===== -->
   <div id="appScreen">
-    <div id="announceBanner" style="margin-bottom:12px;"></div>
-
     <div class="top-greeting">
       <div>
         <h1 id="greetName">-</h1>
-        <div class="sub" id="greetSub">-</div>
       </div>
       <button class="logout-btn" onclick="logout()">로그아웃</button>
     </div>
 
-    <!-- 출결 달력 + 선택 수업 + 신청 -->
+    <div id="announceBanner" style="margin-bottom:11px;"></div>
+    <div id="todayLine"></div>
+
+    <div class="sptabs" id="spTabs">
+      <button type="button" data-tab="cal"   onclick="setSpTab('cal')">달력·신청 <span class="bdg" id="bdgCal"></span></button>
+      <button type="button" data-tab="work"  onclick="setSpTab('work')">수업·숙제 <span class="bdg" id="bdgWork"></span></button>
+      <button type="button" data-tab="score" onclick="setSpTab('score')">성적</button>
+    </div>
+
+    <!-- ===== 탭 1 · 달력 + 신청 ===== -->
+    <div class="sppane" id="pane-cal">
     <div class="card">
       <div class="cal-nav">
         <button id="calPrevBtn" onclick="shiftCalMonth(-1)">‹</button>
@@ -354,10 +402,15 @@
       <div class="card-title">신청 내역</div>
       <div id="reqHistoryList"></div>
     </div>
+    </div><!-- /pane-cal -->
 
-    <div class="card" id="workCard"></div>
+    <!-- ===== 탭 2 · 수업과 숙제 ===== -->
+    <div class="sppane" id="pane-work" style="display:none;">
+      <div class="card" id="workCard"></div>
+    </div>
 
-    <!-- 내 성적 (중고등부만 표시) -->
+    <!-- ===== 탭 3 · 성적 ===== -->
+    <div class="sppane" id="pane-score" style="display:none;">
     <div class="card" id="scoresCardWrap" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
         <div class="card-title" style="margin:0;">성적</div>
@@ -366,6 +419,10 @@
       <div class="card-sub" id="scoresCardSub">-</div>
       <div id="scoresCard"></div>
     </div>
+    <div class="card" id="scoresNone" style="display:none;">
+      <p class="hint" style="margin:0;">아직 성적이 없어요.</p>
+    </div>
+    </div><!-- /pane-score -->
 
   </div>
 
@@ -654,17 +711,13 @@ function startApp(){
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appScreen').style.display = 'block';
   document.getElementById('greetName').textContent = (isAdminView ? '' : '안녕, ') + currentStudent.name + ' 학생';
-  const today = new Date();
-  const todayLbl = JS_DAY_TO_LABEL[today.getDay()];
-  const todayTime = currentStudent.schedule && currentStudent.schedule[todayLbl];
-  document.getElementById('greetSub').textContent = todayTime
-    ? `오늘은 ${todayLbl}요일, ${todayTime} 수업이에요`
-    : `오늘은 ${todayLbl}요일, 수업 없는 날이에요`;
   if(isAdminView){
     document.querySelector('.logout-btn').style.display = 'none';
   }
 
   attachListeners();
+  renderTodayLine();
+  restoreSpTab();
 }
 
 function attachListeners(){
@@ -679,6 +732,7 @@ function attachListeners(){
   db.ref('homework').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
     homeworkItems = snapshotToArray(snap.val());
     renderWorkCard();
+    renderTabBadges();
   });
   db.ref('basicDone/' + currentStudent.id).on('value', snap => {
     basicDone = snap.val() || {};
@@ -688,6 +742,7 @@ function attachListeners(){
     holidays = snap.val() || {};
     renderAttCalendar();
     renderWorkCard();
+    renderTodayLine();
   });
   db.ref('slotPlan').on('value', snap => {
     slotPlan = snap.val() || {};
@@ -700,6 +755,8 @@ function attachListeners(){
     renderAttCalendar();
     renderReqPanel();
     renderWorkCard();
+    renderTodayLine();
+    renderTabBadges();
   });
   db.ref('scores').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
     scores = snapshotToArray(snap.val());
@@ -717,6 +774,9 @@ function attachListeners(){
 const RECORD_FROM = '2027-01-01';          // 이 날짜부터의 출결만 학생에게 보여준다
 const BOOKS = ['개념원리','RPM','쎈','프린트'];
 const BOOK_CLASS = { '개념원리':'bk1', 'RPM':'bk2', '쎈':'bk3', '프린트':'bk4' };
+const BOOK_ICON  = { '개념원리':'b1', 'RPM':'b2', '쎈':'b3', '프린트':'b4' };
+const TAB_KEY = 'studentPageTab';
+let spTab = 'cal';
 const REASON_TAGS = ['가족 여행','병가','학교 일정','다른 학원','그 밖에'];
 /* 이 학생의 한 달 기준 횟수 — 원장님 프로그램(한 달 멘트)의 「기준」 칸과 같은 값 */
 function monthBaseOf(){
@@ -851,6 +911,57 @@ function moveTargetState(ds){
   if(t === nextYm(base)) return crossMonthMoves(base).length >= CROSS_MONTH_FREE ? 'needok' : 'next';
   return null;                                   // 그 뒤 달로는 못 넘어감
 }
+/* ===== 탭 ===== */
+function setSpTab(k){
+  spTab = k;
+  try{ localStorage.setItem(TAB_KEY, k); }catch(e){}
+  ['cal','work','score'].forEach(t => {
+    const pane = document.getElementById('pane-' + t);
+    if(pane) pane.style.display = (t === k) ? '' : 'none';
+  });
+  document.querySelectorAll('#spTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
+  if(k === 'cal'){ renderAttCalendar(); renderRequestHistory(); }
+  if(k === 'work') renderWorkCard();
+  if(k === 'score') renderScores();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderTabBadges();
+}
+function restoreSpTab(){
+  let k = 'cal';
+  try{ const v = localStorage.getItem(TAB_KEY); if(v === 'work' || v === 'score') k = v; }catch(e){}
+  setSpTab(k);
+}
+function renderTabBadges(){
+  const bc = document.getElementById('bdgCal');
+  const bw = document.getElementById('bdgWork');
+  if(bc){
+    const n = myReqs().filter(r => r.status === 'pending' || r.status === 'waiting').length;
+    bc.textContent = n ? String(n) : '';
+  }
+  if(bw && currentStudent){
+    const sp = spanList();
+    const key = spanKeyOf(sp.now);
+    const left = itemsOf(key, 'hw').filter(h => !h.done).length + (basicDone[key] ? 0 : 1);
+    bw.textContent = left ? String(left) : '';
+  }
+}
+
+/* ===== 오늘 한 줄 ===== */
+function renderTodayLine(){
+  const box = document.getElementById('todayLine');
+  if(!box || !currentStudent) return;
+  const t = todayStr();
+  const time = myTimeOn(t);
+  const hol = holidayNameOf(t);
+  if(time){
+    box.innerHTML = `<div class="todayline"><span class="k">오늘</span> ${mdLabel(t)} · <b>${time} 수업</b> 있어요</div>`;
+  }else if(hol){
+    box.innerHTML = `<div class="todayline off"><span class="k">오늘</span> ${mdLabel(t)} · ${escapeHtml(hol)}이라 수업이 없어요</div>`;
+  }else{
+    box.innerHTML = `<div class="todayline off"><span class="k">오늘</span> ${mdLabel(t)} · 수업 없는 날이에요</div>`;
+  }
+}
+
 
 /* ===== 출결 달력 ===== */
 function ymOfCal(y, m){ return `${y}-${String(m + 1).padStart(2, '0')}`; }
@@ -1318,12 +1429,22 @@ function renderWorkCard(){
     dday = diff > 0 ? `${diff}일 남음` : (diff === 0 ? '오늘 수업' : '지난 구간');
   }
 
-  const row = h => `
-    <div class="todo ${h.done ? 'done' : ''}">
-      <span class="ck ${h.done ? 'on' : ''}" onclick="toggleWork('${h.id}')">${h.done ? '✓' : ''}</span>
-      <span class="bk ${bookClass(h.book)}">${escapeHtml(h.book || '')}</span>
-      <span class="pg">${escapeHtml(h.text || '')}</span>
-      <span class="del" onclick="deleteWork('${h.id}')">✕</span>
+  const icon = b => BOOK_ICON[b] || 'b9';
+  const short = b => (b === '개념원리') ? '개념<br>원리' : escapeHtml(b || '교재');
+
+  const bkRow = (h, kind) => `
+    <div class="bk ${h.done ? 'done' : ''}">
+      <div class="bk-h">
+        <div class="bk-ic ${icon(h.book)}">${short(h.book)}</div>
+        <div class="bk-m">
+          <div class="bk-t">${escapeHtml(h.book || '교재')}</div>
+          <div class="bk-s">${escapeHtml(h.text || '')}</div>
+        </div>
+        ${kind === 'hw'
+          ? `<button type="button" class="bk-st ${h.done ? 'on' : ''}" onclick="toggleWork('${h.id}')">${h.done ? '완료 ✓' : '미완료'}</button>`
+          : ''}
+        <button type="button" class="bk-x" onclick="deleteWork('${h.id}')" title="지우기">✕</button>
+      </div>
     </div>`;
 
   const isClassDay = !!myTimeOn(todayStr());
@@ -1337,16 +1458,21 @@ function renderWorkCard(){
       ${dday ? `<span class="dday">${dday}</span>` : ''}
     </div>
 
-    <div class="seclbl">진도 <span class="cnt">${prog.length}</span></div>
-    ${prog.length ? prog.map(row).join('') : '<div class="note gy">아직 없어요.</div>'}
+    <div class="seclbl">진도 <span class="cnt">${isClassDay ? '오늘 나간 곳을 적어요' : '수업날에 적어요'}</span></div>
+    ${prog.length ? prog.map(h => bkRow(h, 'progress')).join('') : '<div class="note gy">아직 없어요.</div>'}
 
     <div class="seclbl">숙제 <span class="cnt">${hw.filter(h=>h.done).length + (basicOn?1:0)}/${hw.length + 1}</span></div>
-    <div class="todo basic ${basicOn ? 'done' : ''}">
-      <span class="ck ${basicOn ? 'on' : ''}" onclick="toggleBasic('${key}')">${basicOn ? '✓' : ''}</span>
-      <span class="bk bk0">기본</span>
-      <span class="pg">수업 내용 개념 복습</span>
+    <div class="bk ${basicOn ? 'done' : ''}">
+      <div class="bk-h">
+        <div class="bk-ic b0">기본</div>
+        <div class="bk-m">
+          <div class="bk-t">수업 내용 개념 복습</div>
+          <div class="bk-s">매 수업 뒤 꼭 하는 것</div>
+        </div>
+        <button type="button" class="bk-st ${basicOn ? 'on' : ''}" onclick="toggleBasic('${key}')">${basicOn ? '완료 ✓' : '미완료'}</button>
+      </div>
     </div>
-    ${hw.map(row).join('')}
+    ${hw.map(h => bkRow(h, 'hw')).join('')}
 
     <div class="addbox">
       <div class="chips" style="margin-bottom:7px;">
@@ -1358,14 +1484,14 @@ function renderWorkCard(){
         <button type="button" class="chip sm ${BOOKS.indexOf(addBook) < 0 ? 'on' : ''}" onclick="setAddBook('직접')">직접 쓰기</button>
       </div>
       <div style="display:flex;gap:6px;">
-        <input type="text" id="workInput" placeholder="예: 42~45p" onkeydown="if(event.key==='Enter')addWork()">
+        <input type="text" id="workInput" placeholder="예: 42~45쪽" onkeydown="if(event.key==='Enter')addWork()">
         <button class="nbtn" style="width:auto;padding:8px 14px;font-size:12px;" onclick="addWork()">추가</button>
       </div>
     </div>
 
     <div class="foldrow" onclick="setSpanMode('next')"><span>${openSpanMode === 'next' ? '▾' : '▸'} 다음 구간 미리 적어두기</span><span style="color:#C6CCD6;">${sp.next.from ? mdShort(sp.next.from) + ' →' : ''}</span></div>
-    <div class="foldrow" onclick="setSpanMode('past')"><span>${openSpanMode === 'past' ? '▾' : '▸'} 지난 기록 보기</span><span style="color:#C6CCD6;">${sp.past.from ? mdShort(sp.past.from) + ' →' : ''}</span></div>
-    ${isClassDay ? '' : '<p class="hint">진도는 수업날에 적어요.</p>'}`;
+    <div class="foldrow" onclick="setSpanMode('past')"><span>${openSpanMode === 'past' ? '▾' : '▸'} 지난 기록 보기</span><span style="color:#C6CCD6;">${sp.past.from ? mdShort(sp.past.from) + ' →' : ''}</span></div>`;
+  renderTabBadges();
 }
 
 /* ===== 신청 내역 ===== */
@@ -1538,7 +1664,13 @@ function renderScores(){
   if(!wrap || !card || !currentStudent) return;
 
   const group = studentGradeGroup();
-  if(group === 'elem' || group === 'other'){ wrap.style.display = 'none'; return; }
+  const none = document.getElementById('scoresNone');
+  if(group === 'elem' || group === 'other'){
+    wrap.style.display = 'none';
+    if(none) none.style.display = 'block';
+    return;
+  }
+  if(none) none.style.display = 'none';
   wrap.style.display = 'block';
   const sem = currentSemesterLabel();
   if(badge) badge.textContent = `${new Date().getFullYear()} · ${sem}`;
