@@ -1099,7 +1099,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-20 (24) · 요일별 수업 시간</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-20 (25) · 요일별 수업 시간 · 보강</div>
     </div>
   </aside>
 
@@ -5966,7 +5966,7 @@ function renderStudentRequestCard(boxId){
     const isWait = r.status === 'waiting';
     const isOff = r.status === 'rejected' || r.status === 'canceled';
     const what = r.type === 'pick'
-      ? `<span class="cell-muted">선택 수업</span> → <b>${srDateLabel(r.toDate, r.toTime)}</b>`
+      ? `<span class="cell-muted">보강</span> → <b>${srDateLabel(r.toDate, r.toTime)}</b>`
       : `<span class="cell-muted">${srDateLabel(r.fromDate, r.fromTime)}</span> → <b>${srDateLabel(r.toDate, r.toTime)}</b>`;
     const why = (r.reasonTag || r.reason)
       ? `<div class="sr-why">${escapeHtml([r.reasonTag, r.reason].filter(Boolean).join(' · '))}</div>` : '';
