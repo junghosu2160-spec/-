@@ -337,13 +337,13 @@
       <div class="cal-grid" id="attCalGrid"></div>
       <div class="calguide" id="calGuide">
         <div>■ <b>내 수업날</b>(검은 테두리)을 누르면 → <b>그날 수업 옮기기</b></div>
-        <div>■ <b>+ 표시된 날</b>을 누르면 → <b>선택 수업 신청</b></div>
+        <div>■ <b>+ 표시된 날</b>을 누르면 → <b>보강 잡기</b></div>
       </div>
       <div class="legend" id="calLegend">
         <span class="lg"><i class="sw att"></i>출석</span>
         <span class="lg"><i class="sw abs"></i>결석</span>
         <span class="lg"><i class="sw mv"></i>옮겨서 온 날</span>
-        <span class="lg"><i class="sw pk"></i>선택 수업</span>
+        <span class="lg"><i class="sw pk"></i>보강</span>
         <span class="lg"><i class="sw up"></i>앞으로 올 날</span>
         <span class="lg"><i class="sw op"></i>고를 수 있는 날</span>
       </div>
@@ -520,7 +520,6 @@ let myMakeups = [];       // 내 보강 기록 전부 (시험보강 + 선택수�
 let allPickBookings = []; // 전체 학생들의 선택 수업 예약
 let applyExam = { on:false, term:'' };   // 원장님이 연 시험보강 신청
 const PICK_MAX = 2;
-const PICK_GRADES = ['중3','고1','고2'];
 const PICK_NOTE = '선택수업';
 const PICK_START_YM = '2027-01';   // 월 10회 수업은 2027년 1월부터 — 그 전까지는 선택 수업 카드를 숨긴다
 function ymNow(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
@@ -719,7 +718,18 @@ const RECORD_FROM = '2027-01-01';          // 이 날짜부터의 출결만 학�
 const BOOKS = ['개념원리','RPM','쎈','프린트'];
 const BOOK_CLASS = { '개념원리':'bk1', 'RPM':'bk2', '쎈':'bk3', '프린트':'bk4' };
 const REASON_TAGS = ['가족 여행','병가','학교 일정','다른 학원','그 밖에'];
-const MONTH_TOTAL = 10;                    // 중3·고1·고2 월 10회
+/* 이 학생의 한 달 기준 횟수 — 원장님 프로그램(한 달 멘트)의 「기준」 칸과 같은 값 */
+function monthBaseOf(){
+  const st = currentStudent;
+  if(!st) return 8;
+  const fixed = st.monthBase;
+  if(fixed !== undefined && fixed !== null && fixed !== '') return Number(fixed) || 0;
+  if(String(st.grade || '').startsWith('초')){
+    const d = WEEKDAYS.filter(w => (st.schedule || {})[w]).length;
+    return d ? d * 4 : 8;
+  }
+  return 8;                                 // 중·고등 기본
+}
 const CROSS_MONTH_FREE = 1;                // 다음 달로 그냥 옮길 수 있는 횟수 (그 뒤는 선생님 승인)
 let slotPlan = {};
 let basicDone = {};
@@ -791,7 +801,9 @@ function slotsOn(dateStr){
 /* ===== 선택 수업 횟수 ===== */
 function pickEligible(ym){
   if((ym || calYm()) < PICK_START_YM) return false;
-  return !!currentStudent && PICK_GRADES.indexOf(String(currentStudent.grade || '').trim()) >= 0;
+  if(!currentStudent) return false;
+  if(String(currentStudent.grade || '').startsWith('초')) return false;   // 초등부는 나중에
+  return true;
 }
 function calYm(){ return `${calYear}-${String(calMonth+1).padStart(2,'0')}`; }
 /* 그 달 시간표 수업 횟수 (공휴일 빼고, 옮긴 것은 상쇄되므로 정규 기준) */
@@ -807,7 +819,7 @@ function regularCountOfMonth(ym){
   return n;
 }
 function pickQuotaOfMonth(ym){
-  return Math.max(0, MONTH_TOTAL - regularCountOfMonth(ym));
+  return Math.max(0, monthBaseOf() - regularCountOfMonth(ym));
 }
 function myPicksOfMonth(ym){
   return myReqs()
@@ -1024,14 +1036,15 @@ function renderPickBar(){
   const ym = calYm();
   const quota = pickQuotaOfMonth(ym);
   const reg = regularCountOfMonth(ym);
+  const base = monthBaseOf();
   const mine = myPicksOfMonth(ym);
   const monthNo = Number(ym.slice(5,7));
 
   if(quota === 0){
     box.innerHTML = `
       <div class="pickbar zero">
-        <div class="pb-t">선택 수업 <span class="pb-n">이번 달은 시간표만으로 ${MONTH_TOTAL}회예요</span></div>
-        <div class="pb-why">${monthNo}월은 시간표 수업이 <b>${reg}회</b>라 따로 고르지 않아도 돼요</div>
+        <div class="pb-t">보강 <span class="pb-n">이번 달은 잡지 않아도 돼요</span></div>
+        <div class="pb-why">${monthNo}월은 시간표 수업만으로 <b>${base}회</b>가 채워져요</div>
       </div>`;
     return;
   }
@@ -1044,14 +1057,14 @@ function renderPickBar(){
       const wait = (r.status === 'waiting' || r.status === 'pending');
       return `<div class="pl"><span class="nth on">${i+1}회</span><span class="pdt">${mdLabel(r.toDate)} ${escapeHtml(r.toTime || '')}${wait ? ' · 대기' : ''}</span><span class="pact" onclick="cancelMyRequest('${r.id}')">취소</span></div>`;
     }
-    return `<div class="pl"><span class="nth">${i+1}회</span><span class="pdt empty">아직 안 골랐어요</span><span class="pact go">달력에서 + 날 누르기</span></div>`;
+    return `<div class="pl"><span class="nth">${i+1}회</span><span class="pdt empty">아직 안 잡았어요</span><span class="pact go">달력에서 + 날 누르기</span></div>`;
   }).join('');
 
   box.innerHTML = `
     <div class="pickbar ${left === 0 ? 'done' : ''}">
-      <div class="pb-t">선택 수업 <span class="dots">${dots}</span>
-        <span class="pb-n">${left === 0 ? `${quota}회 다 골랐어요 ✓` : `${left}회 더 고를 수 있어요`}</span></div>
-      <div class="pb-why">${monthNo}월은 시간표 수업이 <b>${reg}회</b>라 <b>${quota}회</b> 고를 수 있어요</div>
+      <div class="pb-t">보강 <span class="dots">${dots}</span>
+        <span class="pb-n">${left === 0 ? `${quota}회 다 잡았어요 ✓` : `${left}회 잡아야 해요`}</span></div>
+      <div class="pb-why">한 달 <b>${base}회</b> 중 ${monthNo}월 시간표 수업은 <b>${reg}회</b>예요</div>
       ${rows}
     </div>`;
 }
@@ -1143,8 +1156,8 @@ function renderReqPanel(){
   if(mine.length >= quota){
     box.innerHTML = `
       <div class="rp">
-        <div class="rp-h"><b>${mdLabel(reqToDate)} 선택 수업</b></div>
-        <div class="note gy">이번 달 <b>${quota}회를 다 골랐어요.</b></div>
+        <div class="rp-h"><b>${mdLabel(reqToDate)} 보강</b></div>
+        <div class="note gy">이번 달 보강 <b>${quota}회를 다 잡았어요.</b></div>
         <button class="nbtn g" style="margin-top:9px;" onclick="closeReqPanel()">닫기</button>
       </div>`;
     return;
@@ -1152,12 +1165,12 @@ function renderReqPanel(){
   const slots = slotsOn(reqToDate);
   box.innerHTML = `
     <div class="rp">
-      <div class="rp-h"><b>${mdLabel(reqToDate)} 선택 수업</b><span class="rp-b">${Number(ym.slice(5,7))}월 ${mine.length}/${quota}회</span></div>
+      <div class="rp-h"><b>${mdLabel(reqToDate)} 보강</b><span class="rp-b">${Number(ym.slice(5,7))}월 보강 ${mine.length}/${quota}회</span></div>
       <div class="fld" style="margin-top:0;">
         <label>올 수 있는 시간</label>
         ${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 수업이 없어요.</div>'}
       </div>
-      <button class="nbtn" onclick="submitRequest()" ${!reqToTime ? 'disabled' : ''}>이 날로 신청하기</button>
+      <button class="nbtn" onclick="submitRequest()" ${!reqToTime ? 'disabled' : ''}>이 날로 보강 잡기</button>
       <button class="nbtn g" style="margin-top:6px;" onclick="closeReqPanel()">취소</button>
       <div class="note amb" style="margin-top:8px;"><b>선착순</b>이에요. 꽉 찼으면 <b>대기</b>로 걸리고, 빈자리가 나면 순서대로 자동 확정돼요.</div>
     </div>`;
@@ -1363,7 +1376,7 @@ function renderRequestHistory(){
   if(!list.length){ box.innerHTML = `<p class="hint">신청 내역이 없어요.</p>`; return; }
   box.innerHTML = list.slice(0, 12).map(r => {
     const what = r.type === 'pick'
-      ? `선택 수업 · <b>${mdShort(r.toDate, r.toTime)}</b>`
+      ? `보강 · <b>${mdShort(r.toDate, r.toTime)}</b>`
       : `${mdShort(r.fromDate, r.fromTime)} → <b>${mdShort(r.toDate, r.toTime)}</b>`;
     const why = [r.reasonTag, r.reason].filter(Boolean).join(' · ');
     const badge = r.status === 'confirmed' ? '<span class="hb ok">확정</span>'
