@@ -1074,6 +1074,9 @@
     border:1px solid var(--color-border);border-radius:11px;padding:10px;resize:vertical;
     background:var(--color-surface);color:var(--color-text);}
   @media (max-width:760px){ .mc-two{grid-template-columns:1fr;} }
+.leave-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:100px;
+           padding:2px 8px;margin-left:6px;background:#FFE8E0;color:#C0492A;vertical-align:middle;}
+tr.row-left{background:#FFFBFA !important;}
 </style>
 </head>
 <body>
@@ -1137,7 +1140,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-20 (27) · 숙제 현황 · 자료 요청</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-21 (28) · 퇴원일</div>
     </div>
   </aside>
 
@@ -1357,6 +1360,11 @@
           <div class="field" style="margin-bottom:14px;">
             <label>메모 (선택) <span class="hint">선생님께 항상 보여줄 내용 — 예: "화·목은 1시간반 수업"</span></label>
             <input type="text" id="stuMemo" placeholder="예: 화·목은 1시간반 수업, 나머지는 1시간">
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label>🚪 퇴원일 (선택) <span class="hint">이 날까지 다니고 끝 — 다음 날부터 출결·타임별 등원 인원에서 빠집니다</span></label>
+            <input type="date" id="stuLeaveDate" onchange="updateLeaveHint()">
+            <div id="stuLeaveHint" style="display:none;margin-top:8px;background:#FFF6E5;border:1px solid #F0D79B;border-radius:8px;padding:9px 11px;font-size:12.5px;color:#8A6500;"></div>
           </div>
           <div class="field" style="margin-bottom:14px;">
             <div style="display:flex;align-items:flex-end;gap:10px;">
@@ -3040,7 +3048,25 @@ function reqMovedIn(s, dateStr){         // 이 날 들어온 수업(옮겨 온 
     (x.type === 'move' || x.type === 'pick') && x.toDate === dateStr);
   return r ? (r.toTime || null) : null;
 }
+/* ===== 퇴원 예약 ===== */
+// leaveDate(퇴원일) = "이 날까지 다니고 끝". 그 다음 날부터 안 오는 학생으로 본다.
+// 퇴원일까지의 출결·인원은 건드리지 않으므로 지난 기록은 그대로 남는다.
+function hasLeft(s, dateStr){
+  return !!(s && s.leaveDate && dateStr && dateStr > s.leaveDate);
+}
+// 오늘 기준으로 이미 퇴원한 학생인가 (명단에서 숨길지 판단할 때 쓴다)
+function leftAlready(s){
+  return hasLeft(s, todayStr());
+}
+function leaveBadgeHtml(s){
+  if(!s || !s.leaveDate) return '';
+  const [y,m,d] = s.leaveDate.split('-');
+  const txt = parseInt(m,10) + '/' + parseInt(d,10) + (leftAlready(s) ? ' 퇴원' : ' 퇴원예정');
+  return `<span class="leave-tag">${escapeHtml(txt)}</span>`;
+}
+
 function getDayTimeOn(s, dayLabel, dateStr){
+  if(hasLeft(s, dateStr)) return null;
   if(!dateStr) return getDayTime(s, dayLabel);
   const incoming = reqMovedIn(s, dateStr);
   if(incoming) return incoming;
@@ -5145,6 +5171,7 @@ function submitStudent(){
   const phone = document.getElementById('stuPhone').value.trim();
   const parentPhone = document.getElementById('stuParentPhone').value.trim();
   const memo = document.getElementById('stuMemo').value.trim();
+  const leaveDate = document.getElementById('stuLeaveDate').value || null;
 
   if(!name){ alert('이름을 입력해 주세요.'); return; }
   if(!school){ alert('학교를 입력해 주세요.'); return; }
@@ -5152,10 +5179,10 @@ function submitStudent(){
   const { schedule, scheduleDuration } = readScheduleFromForm();
 
   if(editingStudentId){
-    db.ref('students/' + editingStudentId).update({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration });
+    db.ref('students/' + editingStudentId).update({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration, leaveDate });
     showToast('학생 정보가 수정되었습니다.');
   }else{
-    db.ref('students').push({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration, createdAt: Date.now() });
+    db.ref('students').push({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration, leaveDate, createdAt: Date.now() });
     showToast('학생이 등록되었습니다.');
   }
   cancelStudentEdit();
@@ -5171,11 +5198,26 @@ function editStudent(id){
   document.getElementById('stuPhone').value = stu.phone || '';
   document.getElementById('stuParentPhone').value = stu.parentPhone || '';
   document.getElementById('stuMemo').value = stu.memo || '';
+  document.getElementById('stuLeaveDate').value = stu.leaveDate || '';
+  updateLeaveHint();
   fillScheduleForm(stu.schedule, stu.scheduleDuration);
   document.getElementById('studentFormTitle').firstChild.textContent = '학생 정보 수정 ';
   document.getElementById('stuSubmitBtn').textContent = '수정 완료';
   document.getElementById('stuCancelRow').style.display = 'flex';
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateLeaveHint(){
+  const el = document.getElementById('stuLeaveDate');
+  const box = document.getElementById('stuLeaveHint');
+  if(!el || !box) return;
+  const v = el.value;
+  if(!v){ box.style.display = 'none'; return; }
+  const [y,m,d] = v.split('-');
+  box.style.display = 'block';
+  const nd = new Date(v + 'T00:00:00'); nd.setDate(nd.getDate() + 1);
+  const nm2 = nd.getMonth() + 1, ndd = nd.getDate();
+  box.textContent = `${parseInt(m,10)}월 ${parseInt(d,10)}일까지 다니고, ${nm2}월 ${ndd}일부터 출결·타임별 등원 인원에서 빠집니다. 그때까지의 기록은 그대로 남습니다.`;
 }
 
 function cancelStudentEdit(){
@@ -5185,6 +5227,8 @@ function cancelStudentEdit(){
   document.getElementById('stuPhone').value = '';
   document.getElementById('stuParentPhone').value = '';
   document.getElementById('stuMemo').value = '';
+  document.getElementById('stuLeaveDate').value = '';
+  updateLeaveHint();
   document.getElementById('stuGrade').selectedIndex = 0;
   fillScheduleForm({});
   document.getElementById('studentFormTitle').firstChild.textContent = '학생 등록 ';
@@ -6351,8 +6395,8 @@ function renderStudents(){
     const examTarget = !!s.examMakeup;
     const checked = selectedStudentIds.has(s.id);
     return `
-    <tr style="background:${c.bg}90;">
-      <td><strong>${escapeHtml(s.name)}</strong></td>
+    <tr class="${s.leaveDate ? 'row-left' : ''}" style="background:${s.leaveDate ? '' : c.bg + '90'};">
+      <td><strong>${escapeHtml(s.name)}</strong>${leaveBadgeHtml(s)}</td>
       <td>${gradeBadge(s.grade)}</td>
       <td>${escapeHtml(s.school)}</td>
       <td class="cell-muted">${escapeHtml(s.phone || '-')}</td>
