@@ -170,6 +170,74 @@
   .bk-in input{flex:1; border:1px solid var(--color-border); border-radius:9px; padding:9px; font:inherit; font-size:12.5px; background:#fff; min-width:0;}
   .bk-add{background:#fff; border:1px dashed var(--color-border); border-radius:12px; padding:12px; width:100%;
           font:inherit; font-size:12.5px; font-weight:700; color:var(--color-text-muted);}
+  /* ===== 숙제 도장판 ===== */
+  .stampwrap{background:linear-gradient(180deg,#FFFBF0,#FFF8E6); border:1.5px solid var(--color-accent); border-radius:14px; padding:13px;}
+  .st-t{font-size:12.5px; font-weight:800; color:#8A6400; margin-bottom:3px; display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+  .st-s{font-size:11.5px; color:#8A6400; margin-bottom:10px;}
+  .st-s b{color:#5C4300;}
+  .streak{font-size:11px; font-weight:800; background:#FFE9D6; color:#8A4B00; border-radius:999px; padding:3px 9px;}
+  .stamps{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+  .sp{aspect-ratio:1; border-radius:50%; border:2px dashed #E7D4A4; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:1px; background:#fff;}
+  .sp .d{font-size:9.5px; color:#C9B990; font-weight:700;}
+  .sp .m{font-size:16px; line-height:1;}
+  .sp.on{border:2px solid var(--color-success); background:var(--color-success-soft);}
+  .sp.on .d{color:var(--color-success);}
+  .sp.miss{border:2px solid #F3C8D2; background:#FFF5F7;}
+  .sp.miss .m{font-size:14px; color:var(--color-danger);} .sp.miss .d{color:#D98FA3;}
+  .sp.next{border:2px solid var(--color-primary);} .sp.next .d{color:var(--color-primary);}
+  .st-f{font-size:11.5px; color:#8A6400; margin-top:11px; padding-top:10px; border-top:1px solid #F0E3C4; line-height:1.7;}
+  .st-f b{color:#5C4300;}
+  /* ===== 자료 요청 ===== */
+  .mstep{font-size:11px; font-weight:800; color:var(--color-text-muted); margin:13px 0 7px; display:flex; align-items:center; gap:6px;}
+  .mstep i{width:17px; height:17px; border-radius:50%; background:var(--color-primary); color:#fff; font-size:10px;
+           font-style:normal; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .chip.me{border-color:var(--color-extra); color:var(--color-extra);}
+  .chip.me.on{background:var(--color-extra); border-color:var(--color-extra); color:#fff;}
+  .units{display:flex; flex-direction:column; gap:4px; max-height:190px; overflow:auto;
+         border:1px solid var(--color-border); border-radius:11px; padding:7px;}
+  .un{display:flex; align-items:center; gap:8px; font-size:12.5px; padding:8px 9px; border-radius:9px; cursor:pointer;}
+  .un.on{background:var(--color-extra-soft); font-weight:800; color:#4A2E8C;}
+  .un .no{font-size:10px; font-weight:800; color:var(--color-text-muted); background:var(--color-surface-alt);
+          border-radius:5px; padding:2px 6px; flex-shrink:0;}
+  .un.on .no{background:var(--color-extra); color:#fff;}
+  .types{display:flex; gap:7px;}
+  .ty{flex:1; border:1.5px solid var(--color-border); background:#fff; border-radius:12px; padding:11px 7px; text-align:center; cursor:pointer;}
+  .ty b{display:block; font-size:13px; font-weight:800;}
+  .ty span{display:block; font-size:10.5px; color:var(--color-text-muted); margin-top:3px; line-height:1.4;}
+  .ty.on{border-color:var(--color-success); background:var(--color-success-soft);}
+  .ty.on b{color:#17603F;} .ty.on span{color:#2F7F5E;}
+  .memo{width:100%; border:1px solid var(--color-border); border-radius:10px; padding:10px; font:inherit; font-size:12.5px;}
+  .msum{background:var(--color-surface-alt); border-radius:11px; padding:11px 13px; font-size:12.5px; line-height:1.7; margin-top:11px;}
+  .msum b{color:var(--color-text);}
+  /* ===== 목표 ===== */
+  .goalbar{border-radius:12px; padding:11px 13px; font-size:12.5px; font-weight:700; margin-bottom:11px;
+           background:var(--color-extra-soft); color:#5B37A8;}
+  .goalbar.sn3{background:#1F2937; color:#fff;} .goalbar.sn3 b{color:#FFD766;}
+  .sn{background:linear-gradient(135deg,#1F2937,#36425A); color:#fff; border-radius:14px; padding:14px; margin-bottom:11px;}
+  .sn-t{font-size:11.5px; font-weight:700; color:#A8B4C8;}
+  .sn-d{font-size:28px; font-weight:800; letter-spacing:-1px; margin:4px 0 2px;}
+  .sn-d small{font-size:12.5px; font-weight:700; color:#FFD766; margin-left:7px; letter-spacing:0;}
+  .sn-s{font-size:11.5px; color:#A8B4C8;}
+  .goal{border:1.5px solid var(--color-extra); border-radius:14px; padding:14px;
+        background:linear-gradient(180deg,#FBFAFF,#F4F1FF); margin-bottom:10px;}
+  .goal:last-child{margin-bottom:0;}
+  .g-t{font-size:12.5px; font-weight:800; color:#5B37A8; margin-bottom:4px;}
+  .g-sub{font-size:11.5px; color:#6B5A9A; margin-bottom:10px;}
+  .g-sub b{color:#4A2E8C;}
+  .grades{display:flex; gap:5px;}
+  .gr{flex:1; aspect-ratio:1; border:1.5px solid #DED5F7; background:#fff; border-radius:10px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer;}
+  .gr b{font-size:15px; font-weight:800; color:#5B37A8;}
+  .gr span{font-size:9px; color:#A79AD0; font-weight:700;}
+  .gr.on{background:var(--color-extra); border-color:var(--color-extra);}
+  .gr.on b,.gr.on span{color:#fff;}
+  .gr.s9{aspect-ratio:auto; padding:11px 0;}
+  .g-in{display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #DED5F7; border-radius:11px; padding:11px 13px;}
+  .g-in label{font-size:12.5px; font-weight:700; flex:1;}
+  .g-in input{width:80px; border:1px solid var(--color-border); border-radius:9px; padding:8px; font:inherit;
+              font-size:14px; font-weight:800; text-align:center;}
+  .g-in .u{font-size:12px; color:var(--color-text-muted);}
   .toprow{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px;}
   .mysched{display:flex; gap:5px; flex-wrap:wrap;}
   .mysched .t{font-size:11.5px; font-weight:800; background:var(--color-surface-alt); color:#3B4557; border-radius:999px; padding:4px 10px;}
@@ -367,6 +435,7 @@
 
     <!-- ===== 탭 1 · 달력 + 신청 ===== -->
     <div class="sppane" id="pane-cal">
+    <div id="goalBar"></div>
     <div class="card">
       <div class="cal-nav">
         <button id="calPrevBtn" onclick="shiftCalMonth(-1)">‹</button>
@@ -406,11 +475,15 @@
 
     <!-- ===== 탭 2 · 수업과 숙제 ===== -->
     <div class="sppane" id="pane-work" style="display:none;">
+      <div class="card" id="stampCard"></div>
       <div class="card" id="workCard"></div>
+      <div class="card" id="matCard"></div>
+      <div class="card" id="matHistCard"></div>
     </div>
 
     <!-- ===== 탭 3 · 성적 ===== -->
     <div class="sppane" id="pane-score" style="display:none;">
+    <div class="card" id="goalCard"></div>
     <div class="card" id="scoresCardWrap" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
         <div class="card-title" style="margin:0;">성적</div>
@@ -717,6 +790,7 @@ function startApp(){
 
   attachListeners();
   renderTodayLine();
+  renderMatCard();
   restoreSpTab();
 }
 
@@ -732,11 +806,22 @@ function attachListeners(){
   db.ref('homework').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
     homeworkItems = snapshotToArray(snap.val());
     renderWorkCard();
+    renderStampCard();
     renderTabBadges();
   });
   db.ref('basicDone/' + currentStudent.id).on('value', snap => {
     basicDone = snap.val() || {};
     renderWorkCard();
+    renderStampCard();
+  });
+  db.ref('materialRequests').orderByChild('studentId').equalTo(currentStudent.id).on('value', snap => {
+    materialRequests = snapshotToArray(snap.val());
+    renderMatHist();
+  });
+  db.ref('studentGoalsNew/' + currentStudent.id).on('value', snap => {
+    myGoal = snap.val() || {};
+    renderGoalCard();
+    renderGoalBar();
   });
   db.ref('holidays').on('value', snap => {
     holidays = snap.val() || {};
@@ -776,6 +861,28 @@ const BOOKS = ['개념원리','RPM','쎈','프린트'];
 const BOOK_CLASS = { '개념원리':'bk1', 'RPM':'bk2', '쎈':'bk3', '프린트':'bk4' };
 const BOOK_ICON  = { '개념원리':'b1', 'RPM':'b2', '쎈':'b3', '프린트':'b4' };
 const TAB_KEY = 'studentPageTab';
+
+/* ===== 자료 요청 ===== */
+const UNITS = {
+  '중1': ['소인수분해','정수와 유리수','문자와 식','일차방정식','좌표평면과 그래프','기본 도형','작도와 합동','평면도형의 성질','입체도형의 성질','자료의 정리와 해석'],
+  '중2': ['유리수와 순환소수','식의 계산','일차부등식','연립일차방정식','일차함수와 그래프','일차함수와 일차방정식','삼각형의 성질','사각형의 성질','도형의 닮음','피타고라스 정리','확률'],
+  '중3': ['제곱근과 실수','다항식의 곱셈과 인수분해','이차방정식','이차함수','삼각비','원의 성질','통계'],
+  '고1': ['공통수학1 · 다항식','공통수학1 · 방정식과 부등식','공통수학1 · 경우의 수','공통수학1 · 행렬','공통수학2 · 도형의 방정식','공통수학2 · 집합과 명제','공통수학2 · 함수와 그래프'],
+  '고2': ['대수 · 지수함수와 로그함수','대수 · 삼각함수','대수 · 수열','미적분Ⅰ · 함수의 극한과 연속','미적분Ⅰ · 미분','미적분Ⅰ · 적분','확률과 통계 · 경우의 수','확률과 통계 · 확률','확률과 통계 · 통계']
+};
+const UNIT_GRADES = ['중1','중2','중3','고1','고2'];
+const LEVELS = [
+  { k:'기초',   d:'개념부터<br>천천히' },
+  { k:'기본',   d:'수업에서<br>한 수준' },
+  { k:'계산력', d:'계산만<br>많이' }
+];
+let materialRequests = [];
+let mrKind = 'unit';        // unit | book
+let mrGrade = null, mrUnit = null, mrLevel = null, mrMemo = '', mrBook = '';
+
+/* ===== 목표 ===== */
+const SUNEUNG_DATE = '2027-11-18';         // 2028학년도 수능 (현 고2가 치는 시험)
+let myGoal = {};                            // { naesin, suneung, score }
 let spTab = 'cal';
 const REASON_TAGS = ['가족 여행','병가','학교 일정','다른 학원','그 밖에'];
 /* 이 학생의 한 달 기준 횟수 — 원장님 프로그램(한 달 멘트)의 「기준」 칸과 같은 값 */
@@ -920,9 +1027,9 @@ function setSpTab(k){
     if(pane) pane.style.display = (t === k) ? '' : 'none';
   });
   document.querySelectorAll('#spTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
-  if(k === 'cal'){ renderAttCalendar(); renderRequestHistory(); }
-  if(k === 'work') renderWorkCard();
-  if(k === 'score') renderScores();
+  if(k === 'cal'){ renderAttCalendar(); renderRequestHistory(); renderGoalBar(); }
+  if(k === 'work'){ renderStampCard(); renderWorkCard(); renderMatCard(); renderMatHist(); }
+  if(k === 'score'){ renderGoalCard(); renderScores(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
   renderTabBadges();
 }
@@ -1027,7 +1134,7 @@ function renderAttCalendar(){
   for(let d = 1; d <= daysInMonth; d++){
     const ds = dstr(calYear, calMonth + 1, d);
     const t = myTimeOn(ds);
-    const rec = (ds >= RECORD_FROM) ? attendanceOn(ds) : null;
+    const rec = (isAdminView || ds >= RECORD_FROM) ? attendanceOn(ds) : null;
     const holName = holidayNameOf(ds);
 
     if(t) planCount++;
@@ -1492,6 +1599,285 @@ function renderWorkCard(){
     <div class="foldrow" onclick="setSpanMode('next')"><span>${openSpanMode === 'next' ? '▾' : '▸'} 다음 구간 미리 적어두기</span><span style="color:#C6CCD6;">${sp.next.from ? mdShort(sp.next.from) + ' →' : ''}</span></div>
     <div class="foldrow" onclick="setSpanMode('past')"><span>${openSpanMode === 'past' ? '▾' : '▸'} 지난 기록 보기</span><span style="color:#C6CCD6;">${sp.past.from ? mdShort(sp.past.from) + ' →' : ''}</span></div>`;
   renderTabBadges();
+}
+
+/* ===== 숙제 도장판 ===== */
+function spanKeysOfMonth(ym){
+  // 그 달 안에서 '수업 → 다음 수업' 구간들의 시작 날짜
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  const out = [];
+  for(let d = 1; d <= last; d++){
+    const ds = dstr(y, m, d);
+    if(myTimeOn(ds)) out.push(ds);
+  }
+  return out;
+}
+function stampStateOf(key){
+  // 'on' 다 함 | 'miss' 못 함 | 'next' 지금 구간 | null 아직
+  const today = todayStr();
+  const sp = spanList();
+  if(key === spanKeyOf(sp.now)) return 'next';
+  if(key > today) return null;
+  const hw = itemsOf(key, 'hw');
+  const basic = !!basicDone[key];
+  const total = hw.length + 1;
+  const done = hw.filter(h => h.done).length + (basic ? 1 : 0);
+  return (done >= total) ? 'on' : 'miss';
+}
+function renderStampCard(){
+  const box = document.getElementById('stampCard');
+  if(!box || !currentStudent) return;
+  const ym = ymNow();
+  const keys = spanKeysOfMonth(ym);
+  if(!keys.length){ box.style.display = 'none'; return; }
+  box.style.display = '';
+
+  const states = keys.map(stampStateOf);
+  const got = states.filter(x => x === 'on').length;
+  const left = Math.max(0, keys.length - got);
+
+  // 연속 기록 — 뒤에서부터 'on' 이 몇 개 이어지나 (next 는 건너뜀)
+  let streak = 0;
+  for(let i = states.length - 1; i >= 0; i--){
+    if(states[i] === 'next' || states[i] === null) continue;
+    if(states[i] === 'on') streak++; else break;
+  }
+
+  const cells = keys.map((k, i) => {
+    const st = states[i];
+    const [, mm, dd] = k.split('-');
+    const lbl = `${Number(mm)}/${Number(dd)}`;
+    if(st === 'on')   return `<div class="sp on"><span class="m">✅</span><span class="d">${lbl}</span></div>`;
+    if(st === 'miss') return `<div class="sp miss"><span class="m">✕</span><span class="d">${lbl}</span></div>`;
+    if(st === 'next') return `<div class="sp next"><span class="d">지금</span></div>`;
+    return `<div class="sp"><span class="d">${lbl}</span></div>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="stampwrap">
+      <div class="st-t">${Number(ym.slice(5,7))}월 숙제 도장판
+        ${streak >= 2 ? `<span class="streak">🔥 ${streak}번 연속</span>` : ''}</div>
+      <div class="st-s">수업과 수업 사이 숙제를 <b>다 하면</b> 도장을 찍어요</div>
+      <div class="stamps">${cells}</div>
+      <div class="st-f">${got ? `이번 달 <b>${got}개</b> 모았어요` : '아직 도장이 없어요'}${left ? ` · <b>${left}개</b> 더 모으면 이번 달 도장판 완성!` : ' · 이번 달 도장판 완성! 🎉'}</div>
+    </div>`;
+}
+
+/* ===== 자료 요청 ===== */
+function myMatReqs(){
+  return materialRequests.slice().sort((a,b) => String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+}
+function setMrKind(k){ mrKind = k; renderMatCard(); }
+function setMrGrade(g){ mrGrade = g; mrUnit = null; renderMatCard(); }
+function setMrUnit(u){ mrUnit = u; renderMatCard(); }
+function setMrLevel(l){ mrLevel = l; renderMatCard(); }
+function onMrMemo(v){ mrMemo = v; }
+function onMrBook(v){ mrBook = v; const b = document.getElementById('mrSend'); if(b) b.disabled = !v.trim(); }
+
+function renderMatCard(){
+  const box = document.getElementById('matCard');
+  if(!box || !currentStudent) return;
+  if(mrGrade === null) mrGrade = UNIT_GRADES.indexOf(String(currentStudent.grade||'').trim()) >= 0
+    ? String(currentStudent.grade).trim() : '중1';
+
+  const tabs = `
+    <div class="chips" style="margin-bottom:12px;">
+      <button type="button" class="chip ${mrKind==='unit'?'on':''}" onclick="setMrKind('unit')">단원별 프린트</button>
+      <button type="button" class="chip ${mrKind==='book'?'on':''}" onclick="setMrKind('book')">기타 문제집</button>
+    </div>`;
+
+  if(mrKind === 'book'){
+    box.innerHTML = `
+      <div class="toprow" style="margin-bottom:9px;">
+        <div class="card-title" style="margin:0;">프린트 더 받기</div>
+      </div>
+      ${tabs}
+      <div class="mstep"><i>1</i>무엇이 필요한가요?</div>
+      <input type="text" class="memo" value="${escapeHtml(mrBook)}" oninput="onMrBook(this.value)"
+             placeholder="예: 쎈 3단원 다시 풀고 싶어요">
+      <div class="note gy" style="margin-top:9px;">교재 이름과 범위를 적어주면 선생님이 찾아서 준비해 주세요.</div>
+      <button class="nbtn" id="mrSend" style="margin-top:12px;" onclick="submitMatReq()" ${mrBook.trim()?'':'disabled'}>선생님께 요청하기</button>`;
+    return;
+  }
+
+  const units = UNITS[mrGrade] || [];
+  box.innerHTML = `
+    <div class="toprow" style="margin-bottom:9px;">
+      <div class="card-title" style="margin:0;">프린트 더 받기</div>
+    </div>
+    ${tabs}
+    <div class="mstep"><i>1</i>어느 학년 걸로 받을까요?</div>
+    <div class="chips">
+      ${UNIT_GRADES.map(g => {
+        const me = String(currentStudent.grade||'').trim() === g;
+        return `<button type="button" class="chip ${me?'me':''} ${mrGrade===g?'on':''}" onclick="setMrGrade('${g}')">${g}${me?' · 내 학년':''}</button>`;
+      }).join('')}
+    </div>
+    <div class="mstep"><i>2</i>어느 단원이요?</div>
+    <div class="units">
+      ${units.map((u, i) => `<div class="un ${mrUnit===u?'on':''}" onclick="setMrUnit('${u.replace(/'/g,"\\'")}')"><span class="no">${i+1}</span>${escapeHtml(u)}</div>`).join('')}
+    </div>
+    <div class="mstep"><i>3</i>어떤 걸로요?</div>
+    <div class="types">
+      ${LEVELS.map(l => `<div class="ty ${mrLevel===l.k?'on':''}" onclick="setMrLevel('${l.k}')"><b>${l.k}</b><span>${l.d}</span></div>`).join('')}
+    </div>
+    <div class="mstep"><i>4</i>한마디 (안 써도 돼요)</div>
+    <input type="text" class="memo" value="${escapeHtml(mrMemo)}" oninput="onMrMemo(this.value)" placeholder="예: 인수분해가 자꾸 헷갈려요">
+    ${(mrUnit && mrLevel) ? `<div class="msum">요청할 것 → <b>${escapeHtml(mrGrade)} · ${escapeHtml(mrUnit)} · ${escapeHtml(mrLevel)}</b></div>` : ''}
+    <button class="nbtn" style="margin-top:12px;" onclick="submitMatReq()" ${(mrUnit && mrLevel)?'':'disabled'}>선생님께 프린트 요청하기</button>`;
+}
+
+function submitMatReq(){
+  if(!currentStudent) return;
+  const base = {
+    studentId: currentStudent.id,
+    studentName: currentStudent.name,
+    grade: currentStudent.grade || '',
+    status: 'open',
+    createdAt: new Date().toISOString()
+  };
+  if(mrKind === 'book'){
+    const t = mrBook.trim();
+    if(!t) return;
+    db.ref('materialRequests').push(Object.assign(base, { kind:'book', text: t }));
+    mrBook = '';
+    alert('선생님께 요청을 보냈어요!');
+  }else{
+    if(!mrUnit || !mrLevel) return;
+    db.ref('materialRequests').push(Object.assign(base, {
+      kind:'unit', targetGrade: mrGrade, unit: mrUnit, level: mrLevel, memo: mrMemo || ''
+    }));
+    mrUnit = null; mrLevel = null; mrMemo = '';
+    alert('선생님께 요청을 보냈어요!');
+  }
+  renderMatCard();
+}
+function cancelMatReq(id){
+  if(!confirm('이 요청을 취소할까요?')) return;
+  db.ref('materialRequests/' + id).remove();
+}
+
+function renderMatHist(){
+  const box = document.getElementById('matHistCard');
+  if(!box) return;
+  const list = myMatReqs();
+  if(!list.length){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  box.innerHTML = `
+    <div class="card-title" style="margin-bottom:6px;">내가 요청한 것</div>
+    ${list.slice(0, 12).map(r => {
+      const what = r.kind === 'book'
+        ? escapeHtml(r.text || '')
+        : `${escapeHtml(r.targetGrade||'')} · ${escapeHtml(r.unit||'')} · <b>${escapeHtml(r.level||'')}</b>`;
+      const sub = [r.memo, mdShort(String(r.createdAt||'').slice(0,10)) + ' 요청'].filter(Boolean).reverse().join(' · ');
+      const badge = r.status === 'ready'
+        ? '<span class="hb ok">준비됐어요</span>'
+        : '<span class="hb wait">선생님 확인 중</span>';
+      return `<div class="hist">
+        <div><div>${what}</div><div class="t">${escapeHtml(sub)}</div></div>
+        <div style="display:flex;align-items:center;gap:7px;">${badge}${r.status==='open'?`<span class="pact" onclick="cancelMatReq('${r.id}')">취소</span>`:''}</div>
+      </div>`;
+    }).join('')}`;
+}
+
+/* ===== 내 목표 ===== */
+function goalKind(){
+  const g = String((currentStudent && currentStudent.grade) || '').trim();
+  if(g === '중3' || g === '고1' || g === '고2') return 'grade';   // 등급
+  if(g.startsWith('중')) return 'score';                          // 점수
+  return 'none';
+}
+function isSenior(){ return String((currentStudent && currentStudent.grade) || '').trim() === '고2'; }
+function suneungDday(){
+  const diff = Math.round((new Date(SUNEUNG_DATE + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 86400000);
+  return diff;
+}
+function suneungLabel(){
+  const [y,m,d] = SUNEUNG_DATE.split('-').map(Number);
+  const wd = JS_DAY_TO_LABEL[new Date(SUNEUNG_DATE + 'T00:00:00').getDay()];
+  return `${y}. ${m}. ${d}.(${wd})`;
+}
+function setGoal(k, v){
+  myGoal = Object.assign({}, myGoal, { [k]: v, updatedAt: Date.now() });
+  db.ref('studentGoalsNew/' + currentStudent.id).update({ [k]: v, updatedAt: Date.now() });
+  renderGoalCard(); renderGoalBar();
+}
+function onGoalScore(v){
+  const n = Number(String(v).replace(/[^0-9]/g,''));
+  if(!n){ return; }
+  setGoal('score', Math.min(100, n));
+}
+const NAESIN_PCT = ['상위 10%','~34%','~66%','~90%','~100%'];
+
+function renderGoalCard(){
+  const box = document.getElementById('goalCard');
+  if(!box || !currentStudent) return;
+  const kind = goalKind();
+  if(kind === 'none'){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  const g = String(currentStudent.grade || '').trim();
+
+  const sn = isSenior() ? `
+    <div class="sn">
+      <div class="sn-t">🎯 수능까지</div>
+      <div class="sn-d">D-${suneungDday()}<small>${suneungLabel()}</small></div>
+      <div class="sn-s">2028학년도 대학수학능력시험</div>
+    </div>` : '';
+
+  const naesin = `
+    <div class="goal">
+      <div class="g-t">${g === '중3' ? '고등학교 가서 받고 싶은 수학 등급' : '학교 내신 목표 등급'}</div>
+      <div class="g-sub">고등학교 내신은 <b>1~5등급</b>이에요</div>
+      <div class="grades">
+        ${[1,2,3,4,5].map(n => `<div class="gr ${myGoal.naesin===n?'on':''}" onclick="setGoal('naesin',${n})"><b>${n}</b><span>${NAESIN_PCT[n-1]}</span></div>`).join('')}
+      </div>
+    </div>`;
+
+  const suneung = isSenior() ? `
+    <div class="goal">
+      <div class="g-t">수능 목표 등급</div>
+      <div class="g-sub">수능은 <b>1~9등급</b>이에요</div>
+      <div class="grades">
+        ${[1,2,3,4,5,6,7,8,9].map(n => `<div class="gr s9 ${myGoal.suneung===n?'on':''}" onclick="setGoal('suneung',${n})"><b>${n}</b></div>`).join('')}
+      </div>
+    </div>` : '';
+
+  const score = `
+    <div class="goal">
+      <div class="g-t">이번 시험 수학 목표 점수</div>
+      <div class="g-sub">중학교는 <b>점수</b>로 적어요</div>
+      <div class="g-in"><label>수학</label>
+        <input type="number" min="0" max="100" value="${myGoal.score || ''}" placeholder="--" onchange="onGoalScore(this.value)"><span class="u">점</span></div>
+    </div>`;
+
+  box.innerHTML = `
+    <div class="toprow" style="margin-bottom:11px;">
+      <div class="card-title" style="margin:0;">내 목표</div>
+      <span class="hb wait">${escapeHtml(g)}</span>
+    </div>
+    ${sn}
+    ${kind === 'grade' ? naesin + suneung : score}
+    <p class="hint" style="margin:11px 0 0;">적어두면 <b>달력 맨 위</b>에도 같이 보여요.</p>`;
+}
+
+function renderGoalBar(){
+  const box = document.getElementById('goalBar');
+  if(!box || !currentStudent) return;
+  const kind = goalKind();
+  const bits = [];
+  if(kind === 'grade'){
+    if(myGoal.naesin) bits.push(`내신 <b>${myGoal.naesin}등급</b>`);
+    if(isSenior() && myGoal.suneung) bits.push(`수능 <b>${myGoal.suneung}등급</b>`);
+  }else if(kind === 'score'){
+    if(myGoal.score) bits.push(`수학 <b>${myGoal.score}점</b>`);
+  }
+  if(isSenior()){
+    box.innerHTML = `<div class="goalbar sn3">🎯 수능 <b>D-${suneungDday()}</b>${bits.length ? ' · 내 목표 ' + bits.join(' · ') : ''}</div>`;
+    return;
+  }
+  if(!bits.length){ box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="goalbar">🎯 내 목표 ${bits.join(' · ')}</div>`;
 }
 
 /* ===== 신청 내역 ===== */
