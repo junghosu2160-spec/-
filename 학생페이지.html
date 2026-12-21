@@ -430,6 +430,7 @@
     <div class="sptabs" id="spTabs">
       <button type="button" data-tab="cal"   onclick="setSpTab('cal')">달력·신청 <span class="bdg" id="bdgCal"></span></button>
       <button type="button" data-tab="work"  onclick="setSpTab('work')">수업·숙제 <span class="bdg" id="bdgWork"></span></button>
+      <button type="button" data-tab="print" onclick="setSpTab('print')">프린트 <span class="bdg" id="bdgPrint"></span></button>
       <button type="button" data-tab="score" onclick="setSpTab('score')">성적</button>
     </div>
 
@@ -477,6 +478,10 @@
     <div class="sppane" id="pane-work" style="display:none;">
       <div class="card" id="stampCard"></div>
       <div class="card" id="workCard"></div>
+    </div>
+
+    <!-- ===== 탭 3 · 프린트 ===== -->
+    <div class="sppane" id="pane-print" style="display:none;">
       <div class="card" id="matCard"></div>
       <div class="card" id="matHistCard"></div>
     </div>
@@ -1019,25 +1024,31 @@ function moveTargetState(ds){
 function setSpTab(k){
   spTab = k;
   try{ localStorage.setItem(TAB_KEY, k); }catch(e){}
-  ['cal','work','score'].forEach(t => {
+  ['cal','work','print','score'].forEach(t => {
     const pane = document.getElementById('pane-' + t);
     if(pane) pane.style.display = (t === k) ? '' : 'none';
   });
   document.querySelectorAll('#spTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   if(k === 'cal'){ renderAttCalendar(); renderRequestHistory(); renderGoalBar(); }
-  if(k === 'work'){ renderStampCard(); renderWorkCard(); renderMatCard(); renderMatHist(); }
+  if(k === 'work'){ renderStampCard(); renderWorkCard(); }
+  if(k === 'print'){ renderMatCard(); renderMatHist(); }
   if(k === 'score'){ renderGoalCard(); renderScores(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
   renderTabBadges();
 }
 function restoreSpTab(){
   let k = 'cal';
-  try{ const v = localStorage.getItem(TAB_KEY); if(v === 'work' || v === 'score') k = v; }catch(e){}
+  try{ const v = localStorage.getItem(TAB_KEY); if(v === 'work' || v === 'print' || v === 'score') k = v; }catch(e){}
   setSpTab(k);
 }
 function renderTabBadges(){
   const bc = document.getElementById('bdgCal');
   const bw = document.getElementById('bdgWork');
+  const bp = document.getElementById('bdgPrint');
+  if(bp){
+    const n = myMatReqs().filter(r => (r.status || 'open') === 'ready').length;
+    bp.textContent = n ? String(n) : '';
+  }
   if(bc){
     const n = myReqs().filter(r => r.status === 'pending' || r.status === 'waiting').length;
     bc.textContent = n ? String(n) : '';
@@ -1666,36 +1677,33 @@ function myMatReqs(){
   return materialRequests.slice().sort((a,b) => String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
 }
 function setMrKind(k){ mrKind = k; renderMatCard(); }
-function setMrGrade(g){ mrGrade = g; mrUnit = null; mrDetail = ''; renderMatCard(); }
-function setMrDetail(d){
-  mrDetail = (mrDetail === d) ? '' : d;
-  if(mrLevel && !levelOK(mrLevel)) mrLevel = null;
-  renderMatCard();
-}
-/* 이 단원의 소단원 전부 (수준 상관없이) */
-function detailAll(){
-  if(!mrGrade || !mrUnit) return [];
-  return (SUBDETAIL[mrGrade + '|' + mrUnit] || [])
+function setMrGrade(g){ mrGrade = g; mrLevel = null; mrUnit = null; mrDetail = ''; renderMatCard(); }
+function setMrDetail(d){ mrDetail = (mrDetail === d) ? '' : d; renderMatCard(); }
+/* 한 단원의 소단원들 {t: 이름, b: 수준비트} */
+function detailAllOf(unit){
+  if(!mrGrade || !unit) return [];
+  return (SUBDETAIL[mrGrade + '|' + unit] || [])
     .map(x => { const i = x.lastIndexOf('|'); return { t: x.slice(0, i), b: parseInt(x.slice(i+1), 10) }; });
 }
-function detailList(){ return detailAll().map(x => x.t); }
-/* 고른 소단원이 들어 있는 수준들 (소단원을 안 골랐으면 그 단원에 있는 수준 전부) */
-function levelBits(){
-  const all = detailAll();
-  if(!all.length) return 7;
-  if(!mrDetail) return all.reduce((a, x) => a | x.b, 0);
-  const f = all.find(x => x.t === mrDetail);
-  return f ? f.b : 0;
+function levelBit(){ return (LEVELS.find(l => l.k === mrLevel) || {}).b || 0; }
+/* 고른 수준에 있는 소단원만 */
+function detailList(){
+  const b = levelBit();
+  if(!b) return [];
+  return detailAllOf(mrUnit).filter(x => (x.b & b)).map(x => x.t);
 }
-function levelOK(k){
-  const b = (LEVELS.find(l => l.k === k) || {}).b || 0;
-  return (levelBits() & b) !== 0;
+/* 고른 수준에 자료가 있는 단원만 */
+function unitList(){
+  const all = UNITS[mrGrade] || [];
+  const b = levelBit();
+  if(!b) return all;
+  return all.filter(u => detailAllOf(u).some(x => (x.b & b)));
 }
 function myOpenReqs(){
   return myMatReqs().filter(r => (r.status || 'open') !== 'ready');
 }
 function setMrUnit(u){ mrUnit = u; mrDetail = ''; renderMatCard(); }
-function setMrLevel(l){ if(!levelOK(l)) return; mrLevel = l; renderMatCard(); }
+function setMrLevel(l){ mrLevel = l; mrUnit = null; mrDetail = ''; renderMatCard(); }
 function onMrMemo(v){ mrMemo = v; }
 function onMrBook(v){ mrBook = v; const b = document.getElementById('mrSend'); if(b) b.disabled = !v.trim(); }
 
@@ -1726,7 +1734,7 @@ function renderMatCard(){
     return;
   }
 
-  const units = UNITS[mrGrade] || [];
+  const units = unitList();
   const dl = detailList();
   const open = myOpenReqs();
   const full = open.length >= MAX_OPEN_REQ;
@@ -1742,26 +1750,25 @@ function renderMatCard(){
         return `<button type="button" class="chip ${me?'me':''} ${mrGrade===g?'on':''}" onclick="setMrGrade('${g}')">${g}${me?' · 내 학년':''}</button>`;
       }).join('')}
     </div>
-    <div class="mstep"><i>2</i>어느 단원이요?</div>
+    <div class="mstep"><i>2</i>어떤 걸로요?</div>
+    <div class="types">
+      ${LEVELS.map(l => `<div class="ty ${mrLevel===l.k?'on':''}" onclick="setMrLevel('${l.k}')"><b>${l.k}</b><span>${l.d}</span></div>`).join('')}
+    </div>
+    ${mrLevel ? `
+    <div class="mstep"><i>3</i>어느 단원이요?</div>
     <div class="units">
       ${units.map((u, i) => `<div class="un ${mrUnit===u?'on':''}" onclick="setMrUnit('${u.replace(/'/g,"\\'")}')"><span class="no">${i+1}</span>${escapeHtml(u)}</div>`).join('')}
-    </div>
-    ${dl.length ? `
-    <div class="mstep"><i>3</i>어느 소단원이요? <span style="font-weight:400;color:#8A8F98;">안 골라도 돼요</span></div>
+    </div>` : ''}
+    ${(mrLevel && mrUnit) ? `
+    <div class="mstep"><i>4</i>어느 소단원이요? <span style="font-weight:400;color:#C0492A;">꼭 골라 주세요</span></div>
     <div class="chips">
-      <button type="button" class="chip ${mrDetail===''?'on':''}" onclick="setMrDetail('')">단원 전체</button>
       ${dl.map(t => `<button type="button" class="chip ${mrDetail===t?'on':''}" onclick="setMrDetail('${t.replace(/'/g,"\\'")}')">${escapeHtml(t)}</button>`).join('')}
     </div>` : ''}
-    <div class="mstep"><i>${dl.length?4:3}</i>어떤 걸로요?</div>
-    <div class="types">
-      ${LEVELS.map(l => { const ok = levelOK(l.k);
-        return `<div class="ty ${mrLevel===l.k?'on':''}" ${ok?'':'style="opacity:.35;cursor:default;"'} onclick="setMrLevel('${l.k}')"><b>${l.k}</b><span>${ok?l.d:'이 소단원엔<br>없어요'}</span></div>`; }).join('')}
-    </div>
-    <div class="mstep"><i>${dl.length?5:4}</i>한마디 (안 써도 돼요)</div>
+    <div class="mstep"><i>5</i>한마디 (안 써도 돼요)</div>
     <input type="text" class="memo" value="${escapeHtml(mrMemo)}" oninput="onMrMemo(this.value)" placeholder="예: 인수분해가 자꾸 헷갈려요">
-    ${(mrUnit && mrLevel) ? `<div class="msum">요청할 것 → <b>${escapeHtml(mrGrade)} · ${escapeHtml(mrUnit)} · ${escapeHtml(mrLevel)}${mrDetail?' · '+escapeHtml(mrDetail):''}</b></div>` : ''}
+    ${(mrUnit && mrLevel && mrDetail) ? `<div class="msum">요청할 것 → <b>${escapeHtml(mrGrade)} · ${escapeHtml(mrLevel)} · ${escapeHtml(mrUnit)} · ${escapeHtml(mrDetail)}</b></div>` : ''}
     ${full ? `<div class="msum" style="background:#FFF1EC;color:#B4472B;">지금 ${open.length}개를 부탁해 뒀어요. 선생님이 준비해 주시면 또 부탁할 수 있어요 (한 번에 ${MAX_OPEN_REQ}개까지)</div>` : ''}
-    <button class="nbtn" style="margin-top:12px;" onclick="submitMatReq()" ${(mrUnit && mrLevel && !full)?'':'disabled'}>선생님께 프린트 요청하기</button>`;
+    <button class="nbtn" style="margin-top:12px;" onclick="submitMatReq()" ${(mrUnit && mrLevel && mrDetail && !full)?'':'disabled'}>선생님께 프린트 요청하기</button>`;
 }
 
 function submitMatReq(){
@@ -1784,7 +1791,7 @@ function submitMatReq(){
     mrBook = '';
     alert('선생님께 요청을 보냈어요!');
   }else{
-    if(!mrUnit || !mrLevel) return;
+    if(!mrUnit || !mrLevel || !mrDetail) return;
     db.ref('materialRequests').push(Object.assign(base, {
       kind:'unit', targetGrade: mrGrade, unit: mrUnit, level: mrLevel,
       detail: mrDetail || '', memo: mrMemo || ''
