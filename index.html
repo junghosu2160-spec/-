@@ -298,6 +298,40 @@
   .sr-row.dead .sr-what{text-decoration:line-through;text-decoration-color:#C6CCD6;}
   .sr-row.dead .sr-why{text-decoration:none;}
   .sr-off{font-size:11px;font-weight:800;background:var(--color-surface-alt);color:var(--color-text-muted);border-radius:999px;padding:3px 9px;white-space:nowrap;}
+  /* ===== 숙제 현황 ===== */
+  .hwtag{font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:none;font-family:inherit;}
+  .hwtag.done{background:var(--color-success-soft);color:var(--color-success);}
+  .hwtag.part{background:var(--color-primary-soft);color:#8A6400;}
+  .hwtag.none{background:var(--color-danger-soft);color:var(--color-danger);}
+  .hwtag.empty{background:var(--color-surface-alt);color:#B6BDC8;}
+  .hwtag .dots{display:inline-flex;gap:3px;}
+  .hwtag .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3;}
+  .hwtag .dots i.on{opacity:1;}
+  .hwsum{font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px;margin-left:8px;}
+  .hwsum.warn{background:var(--color-danger-soft);color:var(--color-danger);}
+  .hwsum.ok{background:var(--color-success-soft);color:var(--color-success);}
+  .hwpanel{flex-basis:100%;background:var(--color-surface-alt);border-radius:10px;padding:11px 13px;margin-top:6px;}
+  .hwline{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;}
+  .hwline .ck{width:16px;height:16px;border-radius:5px;border:1.5px solid #CFD6E0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex-shrink:0;}
+  .hwline .ck.on{background:var(--color-success);border-color:var(--color-success);}
+  .hwline .bk{font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;flex-shrink:0;}
+  .hwline .bk.k1{background:#DCEEFF;color:#123D73;} .hwline .bk.k2{background:var(--color-extra-soft);color:#5B37A8;}
+  .hwline .bk.k3{background:var(--color-success-soft);color:#17855B;} .hwline .bk.k4{background:#FFE9D6;color:#8A4B00;}
+  .hwline .bk.k0{background:var(--color-primary);color:#fff;} .hwline .bk.k9{background:var(--color-surface-alt);color:#3B4557;}
+  .hwline .pg{flex:1;}
+  .hwline.done .pg{color:var(--color-text-muted);text-decoration:line-through;}
+  .hwfoot{font-size:11px;color:var(--color-text-muted);margin-top:7px;padding-top:7px;border-top:1px solid #E6EAF0;}
+  /* ===== 자료 요청 ===== */
+  .mr-row{display:flex;align-items:center;gap:11px;padding:11px 2px;border-top:1px solid #F1F3F7;}
+  .mr-row:first-of-type{border-top:none;}
+  .mr-row.ready{opacity:.6;}
+  .mr-m{flex:1;min-width:0;font-size:13px;line-height:1.5;}
+  .mr-t{font-size:11px;color:var(--color-text-muted);margin-top:2px;}
+  .mr-lv{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:3px;}
+  .mr-lv.기초{background:#DCEEFF;color:#123D73;}
+  .mr-lv.기본{background:var(--color-success-soft);color:#17855B;}
+  .mr-lv.계산력{background:#FFE9D6;color:#8A4B00;}
+  .mr-lv.기타{background:var(--color-extra-soft);color:#5B37A8;}
   .timetable-headcount .tt-elem-label{color:#1B6B4A;}
   .timetable-headcount tr.tt-sub{border-top:1px solid #F1F3F7;}
   .timetable-headcount tr.tt-sub td:first-child{padding-left:18px;font-weight:600;color:var(--color-text-muted);font-size:11.5px;}
@@ -1103,7 +1137,7 @@
     </nav>
     <div class="sidebar-footer">
       <span id="deltaWho"></span> · <a href="#" onclick="deltaLogout();return false" style="color:inherit">로그아웃</a>
-      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-20 (26) · 취소·거절 분리</div>
+      <div id="appVersionTag" style="margin-top:8px;font-size:10.5px;opacity:.75;letter-spacing:.2px;">버전 2026-12-20 (27) · 숙제 현황 · 자료 요청</div>
     </div>
   </aside>
 
@@ -1433,6 +1467,7 @@
       <section class="view" id="view-attendance">
 
         <div class="card" id="studentReqCard" style="margin-bottom:14px;"></div>
+        <div class="card" id="matReqCard" style="margin-bottom:14px;"></div>
         <div class="card" id="classTimesCard" style="margin-bottom:14px;"></div>
 
         <div class="card section-gap">
@@ -2421,6 +2456,15 @@ db.ref('absenceRequests').on('value', snap => {
 db.ref('homework').on('value', snap => {
   homeworkItems = snapshotToArray(snap.val());
   if(currentView === 'studentapp'){ renderStudentPageNameGroups(); renderParentPageNameGroups(); }
+  if(currentView === 'attendance') renderAttendance();
+});
+db.ref('basicDone').on('value', snap => {
+  basicDoneAll = snap.val() || {};
+  if(currentView === 'attendance') renderAttendance();
+});
+db.ref('materialRequests').on('value', snap => {
+  materialReqs = snapshotToArray(snap.val());
+  renderMatReqCard();
 });
 db.ref('elemMakeupProgress').on('value', snap => {
   elemMakeupProgress = snapshotToArray(snap.val());
@@ -3097,7 +3141,7 @@ function switchView(view){
   if(view === 'dashboard') renderDashboard();
   if(view === 'attendance'){ renderAttendance(); renderExtraMakeupSection(); renderManualMakeupStudentList(); renderMakeupSlotList(); renderRefTeacherCal(); renderExamMakeupPanel(); renderExamSlotList(); }
   if(view === 'dashboard' || view === 'attendance') renderStudentRequestCards();
-  if(view === 'attendance') renderClassTimesCard();
+  if(view === 'attendance'){ renderClassTimesCard(); renderMatReqCard(); }
   if(view === 'calendar'){ renderBigCalendar(); renderTeacherLegend(); renderTeacherList(); renderTeacherDaysPicker(); populateSchoolPeriodSchoolSelect(); renderSchoolPeriodList(); }
   if(view === 'students'){ renderStudents(); renderScheduleGrid(); renderTrashBin(); renderVacCard(); }
   if(view === 'sms'){ renderSmsFilterPickers(); renderSmsTimePicker(); applySmsFilter(); renderTimetableHeadcount('smsHeadcountRef'); }
@@ -5902,6 +5946,137 @@ function ctRemove(day, time){
   showToast(`${day} ${time} 뺐어요.`);
 }
 
+/* =============================================
+   숙제 현황 · 자료 요청
+   ============================================= */
+let basicDoneAll = {};         // basicDone/{studentId}/{spanKey}
+let materialReqs = [];         // materialRequests
+
+/* ---- 그 학생의 '지난 수업 → 오늘' 구간 ---- */
+function hwSpanKeyOf(s, date){
+  for(let i = 1; i <= 40; i++){
+    const d = addDaysStr(date, -i);
+    if(isHolidayDate(d)) continue;
+    if(getDayTimeOn(s, weekdayLabelOf(d), d)) return d;
+  }
+  return null;
+}
+function hwStatOf(s, date){
+  const key = hwSpanKeyOf(s, date);
+  if(!key) return null;
+  const list = homeworkItems.filter(h => h.studentId === s.id && (h.spanKey || '') === key);
+  const hw = list.filter(h => (h.kind || 'hw') === 'hw');
+  const prog = list.filter(h => h.kind === 'progress');
+  const basic = !!((basicDoneAll[s.id] || {})[key]);
+  const total = hw.length + 1;                     // 기본(개념 복습) 포함
+  const done = hw.filter(h => h.done).length + (basic ? 1 : 0);
+  return { key, hw, prog, basic, total, done, empty: hw.length === 0 && !basic };
+}
+function hwBookClass(b){
+  return ({ '개념원리':'k1', 'RPM':'k2', '쎈':'k3', '프린트':'k4' })[b] || 'k9';
+}
+let hwOpen = {};                                   // 펼친 학생
+function toggleHwPanel(sid, date){
+  const k = sid + '|' + date;
+  hwOpen[k] = !hwOpen[k];
+  renderAttendance();
+}
+function hwTagHtml(s, date){
+  const st = hwStatOf(s, date);
+  if(!st) return '';
+  if(st.empty) return `<span class="hwtag empty">숙제 없음</span>`;
+  const cls = st.done >= st.total ? 'done' : (st.done === 0 ? 'none' : 'part');
+  const dots = Array.from({ length: Math.min(st.total, 6) })
+    .map((_, i) => `<i class="${i < st.done ? 'on' : ''}"></i>`).join('');
+  return `<button type="button" class="hwtag ${cls}" onclick="event.stopPropagation();toggleHwPanel('${s.id}','${date}')">숙제 <span class="dots">${dots}</span> ${st.done}/${st.total}</button>`;
+}
+function hwPanelHtml(s, date){
+  if(!hwOpen[s.id + '|' + date]) return '';
+  const st = hwStatOf(s, date);
+  if(!st) return '';
+  const line = (book, text, done) =>
+    `<div class="hwline ${done ? 'done' : ''}"><span class="ck ${done ? 'on' : ''}">${done ? '✓' : ''}</span>` +
+    `<span class="bk ${hwBookClass(book)}">${escapeHtml(book || '')}</span><span class="pg">${escapeHtml(text || '')}</span></div>`;
+  const rows = line('기본', '수업 내용 개념 복습', st.basic)
+    + st.hw.map(h => line(h.book, h.text, !!h.done)).join('');
+  const prog = st.prog.length
+    ? ' · 진도 <b>' + st.prog.map(h => escapeHtml((h.book ? h.book + ' ' : '') + (h.text || ''))).join(', ') + '</b>' : '';
+  return `<div class="hwpanel">${rows}<div class="hwfoot">${srDateLabel(st.key)} 수업 → 오늘까지${prog}</div></div>`;
+}
+function hwGroupSummary(list, date){
+  let bad = 0, any = 0;
+  list.forEach(s => {
+    const st = hwStatOf(s, date);
+    if(!st || st.empty) return;
+    any++;
+    if(st.done < st.total) bad++;
+  });
+  if(!any) return '';
+  return bad
+    ? `<span class="hwsum warn">숙제 안 끝낸 학생 ${bad}명</span>`
+    : `<span class="hwsum ok">숙제 모두 완료</span>`;
+}
+
+/* ---- 자료 요청 카드 ---- */
+let mrOpen = false, mrFilter = 'open';
+function toggleMatReq(){ mrOpen = !mrOpen; renderMatReqCard(); }
+function setMrFilter(f){ mrFilter = f; renderMatReqCard(); }
+function mrReady(id){
+  db.ref('materialRequests/' + id).update({ status: 'ready', readyAt: Date.now() });
+  showToast('준비 완료로 바꿨어요. 학생 화면에 보입니다.');
+}
+function mrUndo(id){
+  db.ref('materialRequests/' + id).update({ status: 'open', readyAt: null });
+}
+function mrWhat(r){
+  if(r.kind === 'book')
+    return `${escapeHtml(r.text || '')}<span class="mr-lv 기타">기타</span>`;
+  return `${escapeHtml(r.targetGrade || '')} · ${escapeHtml(r.unit || '')}<span class="mr-lv ${escapeHtml(r.level || '')}">${escapeHtml(r.level || '')}</span>`;
+}
+function renderMatReqCard(){
+  const box = document.getElementById('matReqCard');
+  if(!box) return;
+  const all = materialReqs.slice().sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  const open = all.filter(r => r.status !== 'ready');
+  const ready = all.filter(r => r.status === 'ready');
+
+  const head = `
+    <div class="toolbar" style="margin:0;">
+      <div class="card-title" style="margin:0;cursor:pointer;" onclick="toggleMatReq()">
+        <span style="color:var(--color-text-muted);">${mrOpen ? '▾' : '▸'}</span> 📄 자료 요청
+        ${open.length ? `<span class="sr-new">새 ${open.length}</span>` : ''}
+      </div>
+      <span class="cell-muted" style="margin-left:auto;font-size:11.5px;">준비 전 ${open.length} · 완료 ${ready.length}</span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="toggleMatReq()">${mrOpen ? '접기' : '펼치기'}</button>
+    </div>`;
+  if(!mrOpen){ box.innerHTML = head; return; }
+
+  const chip = (k, label, n) =>
+    `<button type="button" class="weekday-chip ${mrFilter === k ? 'active' : ''}" style="width:auto;padding:7px 12px;" onclick="setMrFilter('${k}')">${label} ${n}</button>`;
+  const list = mrFilter === 'ready' ? ready : open;
+
+  const rows = list.length ? list.map(r => {
+    const stu = studentById(r.studentId);
+    const grade = (stu && stu.grade) || r.grade || '';
+    const sub = [r.memo, srDateLabel(String(r.createdAt || '').slice(0, 10)) + ' 요청'].filter(Boolean).reverse().join(' · ');
+    const act = r.status === 'ready'
+      ? `<span class="status-pill 출석">준비 완료</span><button class="btn btn-ghost btn-sm" onclick="mrUndo('${r.id}')">되돌리기</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="mrReady('${r.id}')">준비 완료</button>`;
+    return `<div class="mr-row ${r.status === 'ready' ? 'ready' : ''}">
+      <div class="sr-who"><b>${escapeHtml((stu && stu.name) || r.studentName || '')}</b><span>${escapeHtml(grade)}</span></div>
+      <div class="mr-m">${mrWhat(r)}<div class="mr-t">${escapeHtml(sub)}</div></div>
+      <div class="sr-acts">${act}</div>
+    </div>`;
+  }).join('') : `<div class="cell-muted" style="font-size:13px;padding:14px 2px;">${mrFilter === 'ready' ? '준비 완료한 요청이 없습니다.' : '새 요청이 없습니다.'}</div>`;
+
+  box.innerHTML = head + `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px;">
+      ${chip('open', '준비 전', open.length)}${chip('ready', '완료', ready.length)}
+    </div>
+    ${rows}
+    <p class="cell-muted" style="font-size:11.5px;margin:10px 0 0;">「준비 완료」를 누르면 학생 화면이 <b>초록 「준비됐어요」</b>로 바뀝니다.</p>`;
+}
+
 /* ---- 화면 ---- */
 let srOpen = false;              // 접힘이 기본
 let srFilter = 'all';            // all | wait | ok | off
@@ -6374,12 +6549,14 @@ function attRowHtml(s, date, isToday, nowTime, t){
         ${scheduleDays ? `<span class="cell-muted" style="font-size:10.5px;font-weight:400;">${escapeHtml(scheduleDays)}</span>` : ''}
         ${makeupSetTime ? `<span class="makeup-time-tag">🗓 ${escapeHtml(makeupSetTime)}</span>` : ''}
         ${overdue ? `<span class="att-overdue-tag">⏳ 미출석</span>` : ''}
+        ${hwTagHtml(s, date)}
       </div>
       <div class="status-group">
         <button class="status-btn ${status==='출석'?'active':''}" data-status="출석" onclick="setAttendanceStatus('${s.id}','${date}','출석')">출석</button>
         <button class="status-btn ${status==='지각'?'active':''}" data-status="지각" onclick="setAttendanceStatus('${s.id}','${date}','지각')">지각</button>
         <button class="status-btn ${status==='결석'?'active':''}" data-status="결석" onclick="setAttendanceStatus('${s.id}','${date}','결석')">결석</button>
       </div>
+      ${hwPanelHtml(s, date)}
       ${status === '결석' ? absentMakeupStripHtml(s, date) : ''}
       <div class="att-time-info">
         <span>등원 ${escapeHtml(rec && rec.checkInTime ? rec.checkInTime : '-')}</span>
@@ -6527,6 +6704,7 @@ function renderAttGroupsHtml(list, date, weekday, isToday, nowTime, emptyMsg){
     if(t === '99:99' && attMakeupCollapsed) return ''; // 임시·보강 없음 그룹은 기본적으로 숨김
     const groupStudents = groups[t].sort(compareByGradeThenName);
     const groupLabel = t === '99:99' ? '예정 없음 (임시·보강)' : t === 'MAKEUP' ? '🗓 보강 예정' : `${t} 타임`;
+    const hwSum = (t === '99:99' || t === 'MAKEUP') ? '' : hwGroupSummary(groupStudents, date);
 
     // 좌우 인원수를 균등하게: 앞쪽 절반 왼쪽, 나머지 오른쪽
     const half = Math.ceil(groupStudents.length / 2);
@@ -6537,7 +6715,7 @@ function renderAttGroupsHtml(list, date, weekday, isToday, nowTime, emptyMsg){
 
     return `
       <div class="att-group">
-        <div class="att-group-title">${groupLabel} <span class="cnt">${groupStudents.length}명</span></div>
+        <div class="att-group-title">${groupLabel} <span class="cnt">${groupStudents.length}명</span>${hwSum}</div>
         <div class="att-columns">
           <div class="att-column">${leftHtml}</div>
           <div class="att-column">${rightHtml}</div>
