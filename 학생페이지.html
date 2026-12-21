@@ -390,6 +390,72 @@
   .req-status.confirmed{background:var(--color-success-soft); color:var(--color-success);}
   .req-status.pending{background:var(--color-warning-soft); color:var(--color-warning);}
   .req-status.rejected{background:var(--color-danger-soft); color:var(--color-danger);}
+
+  /* ===== 2026-12-21 학생페이지 파스텔 ===== */
+  body{background:#FBF9FD;}
+  .top-greeting{background:#EDE7FB; border-radius:18px; padding:15px 16px; margin-bottom:13px;
+    position:relative; overflow:hidden;}
+  .top-greeting::before{content:''; position:absolute; right:-22px; top:-26px; width:84px; height:84px;
+    border-radius:50%; background:#FBDCE8;}
+  .top-greeting::after{content:''; position:absolute; right:34px; bottom:-32px; width:54px; height:54px;
+    border-radius:50%; background:#FDE7D2;}
+  .top-greeting > *{position:relative; z-index:1;}
+  .top-greeting h1{font-size:19px; color:#111; letter-spacing:-.4px;}
+  .top-greeting .sub{color:#333; font-weight:600;}
+  .logout-btn{color:#5B4A7A; font-weight:700;}
+  .sptabs{border:none; border-radius:15px; box-shadow:0 2px 7px rgba(90,80,120,.07);}
+  .sptabs button{color:#111;}
+  .sptabs button.on{background:#9F86E8; color:#fff;}
+  .sptabs .bdg{background:#F79BAE;}
+  .sptabs button.on .bdg{background:#fff; color:#7C5BD6;}
+  .card{border:none; border-radius:17px; box-shadow:0 2px 8px rgba(90,80,120,.07);}
+  .card-title{color:#111;}
+  .mstep{color:#111; font-size:11.5px;}
+  .mstep i{background:#EDE7FB; color:#111; width:18px; height:18px;}
+  .chip{border:1.5px solid #E7E2F0; color:#111; padding:6px 12px;}
+  .chip.on{background:#EDE7FB; border-color:#A78BFA; color:#111;}
+  .chip.me{border-color:#F6CFDC; background:#FDF1F5; color:#111;}
+  .chip.me.on{background:#FDF1F5; border-color:#F08FB0; color:#111;}
+  .types{gap:8px;}
+  .ty{border:1.5px solid transparent; border-radius:14px; color:#111;}
+  .ty b{color:#111;} .ty span{color:#444;}
+  .ty:nth-child(1){background:#FFF1E7;}
+  .ty:nth-child(2){background:#E7F6EF;}
+  .ty:nth-child(3){background:#EAF1FD;}
+  .ty.on{box-shadow:0 3px 9px rgba(120,110,150,.13);}
+  .ty:nth-child(1).on{border-color:#F3BE92;}
+  .ty:nth-child(2).on{border-color:#9DD8BE;}
+  .ty:nth-child(3).on{border-color:#A8C7F0;}
+  .ty.on b{color:#111;} .ty.on span{color:#444;}
+  .ty.on b::after{content:' \2713'; font-size:11px;}
+  .units{background:#F7F5FB; border-radius:13px; padding:6px; gap:5px; max-height:188px;}
+  .un{background:#fff; color:#111; border-radius:10px; padding:9px 10px;}
+  .un .no{color:#111; background:#EFEAF9; border-radius:6px; padding:3px 6px;}
+  .un.on{background:#EDE7FB; color:#111;}
+  .un.on .no{background:#A78BFA; color:#fff;}
+  .subs{display:flex; flex-direction:column; gap:6px; max-height:236px; overflow:auto;
+    background:#F7F5FB; border-radius:13px; padding:6px; -webkit-overflow-scrolling:touch;}
+  .sb{display:flex; align-items:center; gap:9px; background:#fff; border:1.5px solid transparent;
+    border-radius:11px; padding:10px 11px; font-size:12.5px; color:#111; line-height:1.35; cursor:pointer;}
+  .sb .no{flex:none; font-size:10px; font-weight:800; color:#111; background:#EFEAF9;
+    border-radius:6px; padding:4px 7px; letter-spacing:-.2px;}
+  .sb.on{background:#EDE7FB; border-color:#A78BFA; font-weight:800;}
+  .sb.on .no{background:#A78BFA; color:#fff;}
+  .msum{background:#FFF4EC; border-radius:13px; color:#111;}
+  .msum b{color:#111;}
+  .msum.warn{background:#FDF1F5; color:#111; font-weight:600;}
+  .cnt{font-size:10.5px; font-weight:800; color:#111; background:#EFEAF9;
+    border-radius:999px; padding:4px 9px; margin-left:auto;}
+  .nbtn{background:#9F86E8; border-radius:13px; padding:13px; font-size:13.5px;}
+  .nbtn:disabled{background:#EDEAF3; color:#B3AEBF;}
+  .memo{border:1.5px solid #E7E2F0; border-radius:11px;}
+  .hist{border-bottom:1px solid #F3F0F8; padding:11px 0;}
+  .hist .w{color:#111; line-height:1.5;}
+  .hist .t{color:#9B93AE;}
+  .hb{padding:5px 9px;}
+  .hb.ok{background:#D8F0E4; color:#111;}
+  .hb.wait{background:#FFE8D6; color:#111;}
+  .pact{color:#555; text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -800,6 +866,25 @@ function startApp(){
 }
 
 function attachListeners(){
+  db.ref('catalog/subunitsJson').on('value', snap => {
+    var m = {};
+    try{
+      var raw = snap.val();
+      var o = (typeof raw === 'string') ? JSON.parse(raw || '{}') : (raw || {});
+      (function walk(v){
+        if(typeof v === 'string'){
+          var p = v.split('|');
+          if(p.length >= 2){
+            var no = p[0].trim(), nm = p[1].trim();
+            if(no && nm && /^[0-9]/.test(no)){ (m[nm] = m[nm] || []).push(no); }
+          }
+        }else if(Array.isArray(v)){ v.forEach(walk); }
+        else if(v && typeof v === 'object'){ Object.keys(v).forEach(function(k){ walk(v[k]); }); }
+      })(o);
+    }catch(e){ m = {}; }
+    SUBNO = m;
+    renderMatCard(); renderMatHist();
+  });
   db.ref('announcements').on('value', snap => {
     announcements = snapshotToArray(snap.val());
     renderAnnounceBanner();
@@ -1699,6 +1784,15 @@ function unitList(){
   if(!b) return all;
   return all.filter(u => detailAllOf(u).some(x => (x.b & b)));
 }
+var SUBNO = {};
+/* 소단원 이름 -> 번호(2-1-1). 파이어베이스 catalog/subunitsJson 에서 읽어옴 */
+function subNo(name, grade){
+  var a = SUBNO[name];
+  if(!a || !a.length) return '';
+  var pre = {'중1':'1','중2':'2','중3':'3'}[grade];
+  if(pre){ for(var i=0;i<a.length;i++){ if(String(a[i]).split('-')[0] === pre) return a[i]; } }
+  return a[0];
+}
 function myOpenReqs(){
   return myMatReqs().filter(r => (r.status || 'open') !== 'ready');
 }
@@ -1723,13 +1817,14 @@ function renderMatCard(){
     box.innerHTML = `
       <div class="toprow" style="margin-bottom:9px;">
         <div class="card-title" style="margin:0;">프린트 더 받기</div>
+        <span class="cnt">${myOpenReqs().length} / ${MAX_OPEN_REQ}</span>
       </div>
       ${tabs}
       <div class="mstep"><i>1</i>무엇이 필요한가요?</div>
       <input type="text" class="memo" value="${escapeHtml(mrBook)}" oninput="onMrBook(this.value)"
              placeholder="예: 쎈 3단원 다시 풀고 싶어요">
       <div class="note gy" style="margin-top:9px;">교재 이름과 범위를 적어주면 선생님이 찾아서 준비해 주세요.</div>
-      ${myOpenReqs().length >= MAX_OPEN_REQ ? `<div class="msum" style="background:#FFF1EC;color:#B4472B;">지금 ${myOpenReqs().length}개를 부탁해 뒀어요. 한 번에 ${MAX_OPEN_REQ}개까지 부탁할 수 있어요</div>` : ''}
+      ${myOpenReqs().length >= MAX_OPEN_REQ ? `<div class="msum warn">지금 ${myOpenReqs().length}개를 부탁해 뒀어요 🧺<br>선생님이 준비해 주시면 또 부탁할 수 있어요</div>` : ''}
       <button class="nbtn" id="mrSend" style="margin-top:12px;" onclick="submitMatReq()" ${(mrBook.trim() && myOpenReqs().length < MAX_OPEN_REQ)?'':'disabled'}>선생님께 요청하기</button>`;
     return;
   }
@@ -1741,6 +1836,7 @@ function renderMatCard(){
   box.innerHTML = `
     <div class="toprow" style="margin-bottom:9px;">
       <div class="card-title" style="margin:0;">프린트 더 받기</div>
+      <span class="cnt">${open.length} / ${MAX_OPEN_REQ}</span>
     </div>
     ${tabs}
     <div class="mstep"><i>1</i>어느 학년 걸로 받을까요?</div>
@@ -1760,14 +1856,17 @@ function renderMatCard(){
       ${units.map((u, i) => `<div class="un ${mrUnit===u?'on':''}" onclick="setMrUnit('${u.replace(/'/g,"\\'")}')"><span class="no">${i+1}</span>${escapeHtml(u)}</div>`).join('')}
     </div>` : ''}
     ${(mrLevel && mrUnit) ? `
-    <div class="mstep"><i>4</i>어느 소단원이요? <span style="font-weight:400;color:#C0492A;">꼭 골라 주세요</span></div>
-    <div class="chips">
-      ${dl.map(t => `<button type="button" class="chip ${mrDetail===t?'on':''}" onclick="setMrDetail('${t.replace(/'/g,"\\'")}')">${escapeHtml(t)}</button>`).join('')}
+    <div class="mstep"><i>4</i>어느 소단원이요?</div>
+    <div class="subs">
+      ${dl.map(t => {
+        const no = subNo(t, mrGrade);
+        return `<div class="sb ${mrDetail===t?'on':''}" onclick="setMrDetail('${t.replace(/'/g,"\\'")}')">${no?`<span class="no">${escapeHtml(no)}</span>`:''}<span>${escapeHtml(t)}</span></div>`;
+      }).join('')}
     </div>` : ''}
     <div class="mstep"><i>5</i>한마디 (안 써도 돼요)</div>
     <input type="text" class="memo" value="${escapeHtml(mrMemo)}" oninput="onMrMemo(this.value)" placeholder="예: 인수분해가 자꾸 헷갈려요">
-    ${(mrUnit && mrLevel && mrDetail) ? `<div class="msum">요청할 것 → <b>${escapeHtml(mrGrade)} · ${escapeHtml(mrLevel)} · ${escapeHtml(mrUnit)} · ${escapeHtml(mrDetail)}</b></div>` : ''}
-    ${full ? `<div class="msum" style="background:#FFF1EC;color:#B4472B;">지금 ${open.length}개를 부탁해 뒀어요. 선생님이 준비해 주시면 또 부탁할 수 있어요 (한 번에 ${MAX_OPEN_REQ}개까지)</div>` : ''}
+    ${(mrUnit && mrLevel && mrDetail) ? `<div class="msum">요청할 것 → <b>${escapeHtml(mrGrade)} · ${escapeHtml(mrLevel)} · ${escapeHtml(mrUnit)}</b><br><b>${escapeHtml((subNo(mrDetail, mrGrade) ? subNo(mrDetail, mrGrade) + ' ' : '') + mrDetail)}</b></div>` : ''}
+    ${full ? `<div class="msum warn">지금 ${open.length}개를 부탁해 뒀어요 🧺<br>선생님이 준비해 주시면 또 부탁할 수 있어요</div>` : ''}
     <button class="nbtn" style="margin-top:12px;" onclick="submitMatReq()" ${(mrUnit && mrLevel && mrDetail && !full)?'':'disabled'}>선생님께 프린트 요청하기</button>`;
 }
 
@@ -1815,15 +1914,17 @@ function renderMatHist(){
   box.innerHTML = `
     <div class="card-title" style="margin-bottom:6px;">내가 요청한 것</div>
     ${list.slice(0, 12).map(r => {
+      const dno = r.detail ? subNo(r.detail, r.targetGrade) : '';
       const what = r.kind === 'book'
         ? escapeHtml(r.text || '')
-        : `${escapeHtml(r.targetGrade||'')} · ${escapeHtml(r.unit||'')} · <b>${escapeHtml(r.level||'')}</b>`;
+        : `${escapeHtml(r.targetGrade||'')} · ${escapeHtml(r.unit||'')} · <b>${escapeHtml(r.level||'')}</b>`
+          + (r.detail ? `<br><b>${escapeHtml((dno ? dno + ' ' : '') + r.detail)}</b>` : '');
       const sub = [r.memo, mdShort(String(r.createdAt||'').slice(0,10)) + ' 요청'].filter(Boolean).reverse().join(' · ');
       const badge = r.status === 'ready'
         ? '<span class="hb ok">준비됐어요</span>'
         : '<span class="hb wait">선생님 확인 중</span>';
       return `<div class="hist">
-        <div><div>${what}</div><div class="t">${escapeHtml(sub)}</div></div>
+        <div><div class="w">${what}</div><div class="t">${escapeHtml(sub)}</div></div>
         <div style="display:flex;align-items:center;gap:7px;">${badge}${r.status==='open'?`<span class="pact" onclick="cancelMatReq('${r.id}')">취소</span>`:''}</div>
       </div>`;
     }).join('')}`;
