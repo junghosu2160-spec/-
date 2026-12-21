@@ -6075,7 +6075,8 @@ function mrUndo(id){
 function mrWhat(r){
   if(r.kind === 'book')
     return `${escapeHtml(r.text || '')}<span class="mr-lv 기타">기타</span>`;
-  return `${escapeHtml(r.targetGrade || '')} · ${escapeHtml(r.unit || '')}<span class="mr-lv ${escapeHtml(r.level || '')}">${escapeHtml(r.level || '')}</span>`;
+  const dt = r.detail ? ` <b style="color:#C0492A;">› ${escapeHtml(r.detail)}</b>` : '';
+  return `${escapeHtml(r.targetGrade || '')} · ${escapeHtml(r.unit || '')}${dt}<span class="mr-lv ${escapeHtml(r.level || '')}">${escapeHtml(r.level || '')}</span>`;
 }
 function renderMatReqCard(){
   const box = document.getElementById('matReqCard');
