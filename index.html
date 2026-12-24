@@ -1077,6 +1077,12 @@
 .leave-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:100px;
            padding:2px 8px;margin-left:6px;background:#FFE8E0;color:#C0492A;vertical-align:middle;}
 tr.row-left{background:#FFFBFA !important;}
+
+  /* ===== 2026-12-24 숙제 내준 쌤 ===== */
+  .tgt{font-size:9.5px; font-weight:800; border-radius:999px; padding:3px 7px;
+       display:inline-flex; align-items:center; gap:4px; color:#111; white-space:nowrap;}
+  .tgt i{width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0;}
+  .hwline .tgt{margin-left:auto;}
 </style>
 </head>
 <body>
@@ -6016,6 +6022,21 @@ function hwStatOf(s, date){
   const done = hw.filter(h => h.done).length + (basic ? 1 : 0);
   return { key, hw, prog, basic, total, done, empty: hw.length === 0 && !basic };
 }
+function tgtHtml(nick, color){
+  if(!nick) return '';
+  const c = color || '#9AA1AE';
+  return `<span class="tgt" style="background:${c}22;"><i style="background:${c};"></i>${escapeHtml(nick)}${arguments[2] ? ' ' + arguments[2] : ''}</span>`;
+}
+/* 그 학생 그 구간 숙제를 쌤별로 센다 → [{nick,color,n}] */
+function hwByTeacher(st){
+  const m = {};
+  (st && st.hw || []).forEach(h => {
+    if(!h.byT) return;
+    if(!m[h.byT]) m[h.byT] = { nick: h.byT, color: h.byTC || '#9AA1AE', n: 0 };
+    m[h.byT].n++;
+  });
+  return Object.keys(m).map(k => m[k]).sort((a,b) => b.n - a.n);
+}
 function hwBookClass(b){
   return ({ '개념원리':'k1', 'RPM':'k2', '쎈':'k3', '프린트':'k4' })[b] || 'k9';
 }
@@ -6038,11 +6059,12 @@ function hwPanelHtml(s, date){
   if(!hwOpen[s.id + '|' + date]) return '';
   const st = hwStatOf(s, date);
   if(!st) return '';
-  const line = (book, text, done) =>
+  const line = (book, text, done, byT, byTC) =>
     `<div class="hwline ${done ? 'done' : ''}"><span class="ck ${done ? 'on' : ''}">${done ? '✓' : ''}</span>` +
-    `<span class="bk ${hwBookClass(book)}">${escapeHtml(book || '')}</span><span class="pg">${escapeHtml(text || '')}</span></div>`;
+    `<span class="bk ${hwBookClass(book)}">${escapeHtml(book || '')}</span><span class="pg">${escapeHtml(text || '')}</span>` +
+    `${byT ? tgtHtml(byT, byTC) : ''}</div>`;
   const rows = line('기본', '수업 내용 개념 복습', st.basic)
-    + st.hw.map(h => line(h.book, h.text, !!h.done)).join('');
+    + st.hw.map(h => line(h.book, h.text, !!h.done, h.byT, h.byTC)).join('');
   const prog = st.prog.length
     ? ' · 진도 <b>' + st.prog.map(h => escapeHtml((h.book ? h.book + ' ' : '') + (h.text || ''))).join(', ') + '</b>' : '';
   return `<div class="hwpanel">${rows}<div class="hwfoot">${srDateLabel(st.key)} 수업 → 오늘까지${prog}</div></div>`;
@@ -6595,6 +6617,7 @@ function attRowHtml(s, date, isToday, nowTime, t){
         ${makeupSetTime ? `<span class="makeup-time-tag">🗓 ${escapeHtml(makeupSetTime)}</span>` : ''}
         ${overdue ? `<span class="att-overdue-tag">⏳ 미출석</span>` : ''}
         ${hwTagHtml(s, date)}
+        ${hwByTeacher(hwStatOf(s, date)).map(t => tgtHtml(t.nick, t.color, t.n)).join('')}
       </div>
       <div class="status-group">
         <button class="status-btn ${status==='출석'?'active':''}" data-status="출석" onclick="setAttendanceStatus('${s.id}','${date}','출석')">출석</button>
