@@ -1254,7 +1254,7 @@ function shiftCalMonth(delta){
   if(m < 0){ m = 11; y--; }
   if(m > 11){ m = 0; y++; }
   const target = ymOfCal(y, m);
-  if(target < thisYm()) return;                              // 지난달 잠금
+  if(!isAdminView && target < thisYm()) return;              // 지난달 잠금 (원장님 화면은 제한 없음)
   if(reqMode === 'move' && reqFromDate){                     // 옮기는 중엔 이번 달 ~ 다음 달까지만
     const base = ymOf(reqFromDate);
     if(target < base || target > nextYm(base)) return;
@@ -1280,7 +1280,7 @@ function renderAttCalendar(){
   const curYm = calYm();
   const moving = (reqMode === 'move' && reqFromDate);
   const baseYm = moving ? ymOf(reqFromDate) : null;
-  if(prev) prev.disabled = (curYm <= thisYm()) || (moving && curYm <= baseYm);
+  if(prev) prev.disabled = (!isAdminView && curYm <= thisYm()) || (moving && curYm <= baseYm);
   if(next){
     next.disabled = moving && curYm >= nextYm(baseYm);
     next.classList.toggle('hl', !!moving && curYm === baseYm && !next.disabled);
