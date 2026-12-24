@@ -539,6 +539,20 @@
   .rp-h{color:#111;}
   .rp-b{font-size:10.5px; font-weight:800; background:#EFEAF9; color:#111;
     border-radius:999px; padding:4px 9px;}
+
+  /* ===== 2026-12-24 숙제 내준 쌤 ===== */
+  .bk-t{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .bk.done .bk-t{text-decoration:none;}
+  .bk.done .bk-t .nm2{text-decoration:line-through;}
+  .tg{font-size:9.5px; font-weight:800; border-radius:999px; padding:3px 7px;
+      display:inline-flex; align-items:center; gap:4px; color:#111; white-space:nowrap;}
+  .tg i{width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0;}
+  .tsep{width:1px; height:18px; background:#DED8E8; margin:0 3px; display:inline-block;}
+  .tchip{font-size:11px; font-weight:800; border:1.5px solid #E7E2F0; background:#fff;
+         border-radius:999px; padding:5px 11px; color:#111;
+         display:inline-flex; align-items:center; gap:6px;}
+  .tchip i{width:9px; height:9px; border-radius:50%; display:inline-block; flex-shrink:0;}
+  .tchip.on{border-width:2px;}
 </style>
 </head>
 <body>
@@ -949,6 +963,13 @@ function startApp(){
 }
 
 function attachListeners(){
+  db.ref('teachers').on('value', snap => {
+    const v = snap.val();
+    if(!v) return;
+    const arr = Object.keys(v).map(k => v[k])
+      .filter(t => t && t.name && T_SKIP.indexOf(t.name) < 0);
+    if(arr.length){ TEACHERS = arr; renderWorkCard(); }
+  }, () => {});
   db.ref('catalog/subunitsJson').on('value', snap => {
     var m = {};
     try{
@@ -1664,7 +1685,7 @@ function itemsOf(spanKey, kind){
 }
 function bookClass(b){ return BOOK_CLASS[b] || 'bk9'; }
 
-function setAddKind(k){ addKind = k; renderWorkCard(); }
+function setAddKind(k){ addKind = k; if(k !== 'hw') addT = null; renderWorkCard(); }
 function setAddBook(b){ addBook = b; renderWorkCard(); }
 function toggleWork(id){
   const h = homeworkItems.find(x => x.id === id);
@@ -1681,8 +1702,10 @@ function addWork(){
   if(!input) return;
   const text = input.value.trim();
   if(!text){ input.focus(); return; }
-  const sp = spanList()[openSpanMode === 'next' ? 'next' : 'now'];
-  db.ref('homework').push({
+  const all = spanList();
+  const sp = openSpanMode === 'pick' ? spanFromDate(pickedSpanFrom)
+           : (openSpanMode === 'next' ? all.next : (openSpanMode === 'past' ? all.past : all.now));
+  const row = {
     studentId: currentStudent.id,
     spanKey: spanKeyOf(sp),
     kind: addKind,
@@ -1690,7 +1713,9 @@ function addWork(){
     text,
     done: false,
     createdAt: Date.now()
-  });
+  };
+  if(addKind === 'hw' && addT){ row.byT = addT.nick; row.byTC = addT.color; }
+  db.ref('homework').push(row);
   input.value = '';
 }
 function setSpanMode(m){ pickedSpanFrom = null; openSpanMode = (openSpanMode === m) ? 'now' : m; renderWorkCard(); }
@@ -1723,7 +1748,7 @@ function renderWorkCard(){
       <div class="bk-h">
         <div class="bk-ic ${icon(h.book)}">${short(h.book)}</div>
         <div class="bk-m">
-          <div class="bk-t">${escapeHtml(h.book || '교재')}</div>
+          <div class="bk-t"><span class="nm2">${escapeHtml(h.book || '교재')}</span>${(kind === 'hw' && h.byT) ? tTag(h.byT, h.byTC) : ''}</div>
           <div class="bk-s">${escapeHtml(h.text || '')}</div>
         </div>
         ${kind === 'hw'
@@ -1773,6 +1798,10 @@ function renderWorkCard(){
       <div class="chips" style="margin-bottom:7px;">
         <button type="button" class="chip sm ${addKind === 'progress' ? 'on' : ''}" onclick="setAddKind('progress')">진도</button>
         <button type="button" class="chip sm ${addKind === 'hw' ? 'on' : ''}" onclick="setAddKind('hw')">숙제</button>
+        ${addKind === 'hw' && teachersOn(cur.from).length ? `<span class="tsep"></span>` + teachersOn(cur.from).map(t =>
+          `<button type="button" class="tchip ${(addT && addT.nick === t.nick) ? 'on' : ''}"
+             style="${(addT && addT.nick === t.nick) ? `border-color:${t.color};background:${t.color}1A;` : ''}"
+             onclick="setAddT('${t.nick}','${t.color}')"><i style="background:${t.color};"></i>${t.nick}</button>`).join('') : ''}
       </div>
       <div class="chips" style="margin-bottom:7px;">
         ${BOOKS.map(b => `<button type="button" class="chip sm ${addBook === b ? 'on' : ''}" onclick="setAddBook('${b}')">${b}</button>`).join('')}
@@ -1916,6 +1945,39 @@ function unitList(){
   if(!b) return all;
   return all.filter(u => detailAllOf(u).some(x => (x.b & b)));
 }
+/* ===== 숙제 내준 쌤 ===== */
+const T_OWNER = { name:'정호수', color:'#FF69B4', days:['월','화','수','목','금','토'] };
+const T_SKIP  = ['장자엽','조연진'];
+let TEACHERS = [
+  { name:'경도윤', color:'#D9A404', days:['월','수','금'] },
+  { name:'이석준', color:'#2E9E58', days:['토'] },
+  { name:'장예지', color:'#3568D4', days:['화','목','금','토'] },
+  { name:'최은강', color:'#D81B72', days:['월','화','목'] }
+];
+function tNick(t, all){
+  const nm = String(t.name || '');
+  const sur = nm.slice(0, 1);
+  const dup = all.filter(x => String(x.name || '').slice(0,1) === sur).length > 1;
+  return (dup ? nm.slice(0, 2) : sur) + 'T';
+}
+/* 그 날짜에 출근하는 쌤 [{nick, color}] */
+function teachersOn(dateStr){
+  if(!dateStr) return [];
+  const d = dayLabelOf(dateStr);
+  const all = TEACHERS.concat([T_OWNER]);
+  return all.filter(t => (t.days || []).indexOf(d) >= 0)
+            .map(t => ({ nick: tNick(t, all), color: t.color || '#9AA1AE' }));
+}
+function tTag(nick, color){
+  const c = color || '#9AA1AE';
+  return `<span class="tg" style="background:${c}22;"><i style="background:${c};"></i>${escapeHtml(nick)}</span>`;
+}
+let addT = null;            // {nick, color}
+function setAddT(nick, color){
+  addT = (addT && addT.nick === nick) ? null : { nick: nick, color: color };
+  renderWorkCard();
+}
+
 var SUBNO = {};
 /* 소단원 이름 -> 번호(2-1-1). 파이어베이스 catalog/subunitsJson 에서 읽어옴 */
 function subNo(name, grade){
