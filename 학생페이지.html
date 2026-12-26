@@ -99,6 +99,7 @@
   .cal-day{flex-direction:column; gap:1px; line-height:1.2;}
   .cal-day .tm{font-size:10px; font-weight:800; letter-spacing:-.3px;}
   .cal-day.pickday{background:#FFF6DC; color:#8A6400; font-weight:800;}
+  .cal-day.makeup{background:#FFEFE2; color:#B5661F; font-weight:800; box-shadow:inset 0 0 0 1.5px #F0CFA8;}
   .cal-day.openday{color:#8E96A3; position:relative; cursor:pointer;}
   .cal-day.openday::after{content:"+"; position:absolute; bottom:4px; font-size:10px; font-weight:800; color:#C6CCD6;}
   .cal-day.chosen{background:var(--color-primary); color:#fff; font-weight:800;}
@@ -275,6 +276,7 @@
   .legend .sw{width:13px; height:13px; border-radius:4px; flex-shrink:0; display:inline-block;}
   .sw.att{background:var(--color-success-soft);} .sw.abs{background:var(--color-danger-soft);}
   .sw.mv{background:var(--color-extra-soft);} .sw.pk{background:#FFF6DC;}
+  .sw.mk{background:#FFEFE2; box-shadow:inset 0 0 0 1.5px #F0CFA8;}
   .sw.up{border:1.5px solid var(--color-primary);} .sw.op{border:1px dashed #C6CCD6;}
   .rp{border:1.5px solid var(--color-primary); border-radius:12px; padding:13px; margin-top:12px;}
   .rp-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
@@ -626,6 +628,7 @@
         <span class="lg"><i class="sw abs"></i>결석</span>
         <span class="lg"><i class="sw mv"></i>옮겨서 온 날</span>
         <span class="lg"><i class="sw pk"></i>내가 고른 수업</span>
+        <span class="lg"><i class="sw mk"></i>선생님이 잡아준 보강</span>
         <span class="lg"><i class="sw up"></i>앞으로 올 날</span>
         <span class="lg"><i class="sw op"></i>고를 수 있는 날</span>
       </div>
@@ -968,6 +971,13 @@ function attachListeners(){
     const v = snap.val();
     if(v && typeof v === 'object'){ classTimes = v; renderAttCalendar(); renderReqPanel(); }
   }, () => {});
+  db.ref('makeupSchedules').on('value', snap => {
+    const v = snap.val() || {};
+    myMakeups = Object.keys(v)
+      .map(k => Object.assign({ id: k }, v[k]))
+      .filter(m => m && m.date && currentStudent && m.studentId === currentStudent.id);
+    renderAttCalendar(); renderReqPanel(); renderTodayLine();
+  }, () => {});
   db.ref('examBonus').on('value', snap => {
     const v = snap.val();
     examBonus = (v && typeof v === 'object') ? v : {};
@@ -1164,13 +1174,26 @@ function myBaseTime(dateStr){
   return sc[day] || null;
 }
 /* 그날 실제로 가는 시간 */
+/* 선생님이 직접 잡아준 보강 (원장님 프로그램의 「보강 추가」) */
+function myMakeupOn(dateStr){
+  if(!dateStr) return null;
+  return myMakeups.find(m => m.date === dateStr) || null;
+}
 function myTimeOn(dateStr){
   if(!currentStudent || !dateStr) return null;
   if(holidayNameOf(dateStr)) return null;
   const inT = myMoveInTime(dateStr);
   if(inT) return inT;
+  const mk = myMakeupOn(dateStr);
+  if(mk) return mk.time || myBaseTime(dateStr) || '시간 미정';
   if(myMovedOut(dateStr)) return null;
   return myBaseTime(dateStr);
+}
+function showMakeupInfo(dateStr){
+  const m = myMakeupOn(dateStr);
+  if(!m) return;
+  const tm = m.time ? m.time : '시간은 선생님께 물어보세요';
+  alert(`${mdLabel(dateStr)} 보강\n${tm}\n\n선생님이 잡아준 보강이에요. 이 날은 꼭 오세요.`);
 }
 function isPickDay(dateStr){
   return myReqs().some(r => r.type === 'pick' && r.status === 'confirmed' && r.toDate === dateStr);
@@ -1408,6 +1431,9 @@ function renderAttCalendar(){
       cls += ' pickday';
     }else if(isMovedInDay(ds)){
       cls += ' extra';
+    }else if(myMakeupOn(ds)){
+      cls += ' makeup';
+      if(ds > today) click = ` onclick="showMakeupInfo('${ds}')"`;
     }else if(t && ds > today){
       cls += ' upcoming';
       click = ` onclick="onCalDayClick('${ds}')"`;
