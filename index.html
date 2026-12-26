@@ -1482,14 +1482,24 @@ tr.row-left{background:#FFFBFA !important;}
 
         <div class="card" id="studentReqCard" style="margin-bottom:14px;"></div>
         <div class="card" id="matReqCard" style="margin-bottom:14px;"></div>
-        <div class="card" id="classTimesCard" style="margin-bottom:14px;"></div>
 
         <style>
-          .slot-base-table{border-collapse:separate;border-spacing:0;font-size:12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);}
-          .slot-base-table th{padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);white-space:nowrap;}
-          .slot-base-table td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--color-border);}
+          .slot-base-table{border-collapse:separate;border-spacing:0;font-size:12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);width:100%;max-width:880px;}
+          .slot-base-table th{padding:8px 6px;font-size:12px;font-weight:800;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);white-space:nowrap;text-align:center;background:var(--color-surface-alt);}
+          .slot-base-table th.sat{color:#378ADD;}
+          .slot-base-table td{padding:5px;text-align:center;border-bottom:1px solid var(--color-border);vertical-align:middle;}
           .slot-base-table tr:last-child td{border-bottom:none;}
-          .slot-base-table input{width:52px;text-align:center;font-weight:800;font-size:13px;padding:5px 2px;border:1px solid var(--color-border);border-radius:7px;background:var(--color-surface);}
+          .slot-base-table td.t{font-weight:800;font-size:12.5px;text-align:right;padding-right:12px;background:var(--color-surface-alt);width:72px;white-space:nowrap;}
+          .sb-cell{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--color-border);border-radius:8px;padding:5px 8px 6px;background:var(--color-surface);min-width:68px;}
+          .sb-cell .who{font-size:10px;color:var(--color-text-muted);font-weight:700;line-height:1;}
+          .sb-cell .who b{color:var(--color-text);}
+          .sb-cell input{width:46px;text-align:center;font-weight:800;font-size:12.5px;padding:3px 0;border:1px solid #E9D3B6;border-radius:6px;background:#FFFCF7;color:#B5661F;}
+          .sb-cell .x{position:absolute;top:-6px;right:-6px;width:16px;height:16px;line-height:14px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:9px;cursor:pointer;}
+          .sb-cell.ghost{border-style:dashed;background:var(--color-surface-alt);}
+          .sb-cell.ghost .who{color:#C9CDD4;}
+          .sb-off{display:inline-flex;align-items:center;justify-content:center;min-width:68px;height:40px;border:1px dashed #DDE1E6;border-radius:8px;color:#C9CDD4;font-size:15px;font-weight:700;cursor:pointer;background:#FBFCFD;}
+          .sb-off:hover{border-color:var(--color-primary);color:var(--color-primary);}
+          .sb-add{border:1.5px dashed var(--color-border);background:var(--color-surface);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;color:var(--color-text-muted);cursor:pointer;font-family:inherit;}
           .slot-two{display:grid;grid-template-columns:minmax(250px,1fr) minmax(400px,1.9fr);gap:16px;align-items:start;}
           @media(max-width:960px){ .slot-two{grid-template-columns:1fr;} }
         </style>
@@ -1499,10 +1509,10 @@ tr.row-left{background:#FFFBFA !important;}
 
           <div style="background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:13px 14px;margin-bottom:14px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-              <span style="font-weight:800;font-size:13.5px;">① 요일 기본값</span>
+              <span style="font-weight:800;font-size:13.5px;">① 보강 시간 · 보강 자리</span>
               <span style="background:#EEE9FF;color:#6B4FD8;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;">한 번 정하면 한 달 내내</span>
             </div>
-            <p class="cell-muted" style="font-size:11.5px;margin:0 0 10px;">요일마다 타임별로 <b>보강을 몇 명 더 받을지</b> 적고 「이번 달 전체에 적용」을 누르면 그 달 모든 날에 깔립니다 · <b>중·고등부 기준</b></p>
+            <p class="cell-muted" style="font-size:11.5px;margin:0 0 10px;"><b>＋</b> 를 누르면 그 시간에 <b>보강을 받기 시작</b>하고, 주황 칸에 <b>몇 자리 열지</b> 적습니다 · <b>중·고등부 기준</b></p>
             <div id="slotBaseTable" style="overflow-x:auto;"></div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:11px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="slotApplyBaseToMonth(0)">이번 달 전체에 적용</button>
@@ -9910,25 +9920,58 @@ function slotEditableTimes(day){
 function renderSlotBaseTable(){
   const box = document.getElementById('slotBaseTable');
   if(!box) return;
-  const editable = {};
-  const colSet = new Set();
-  SLOT_BASE_DAYS.forEach(d => { editable[d] = slotEditableTimes(d); editable[d].forEach(t => colSet.add(t)); });
-  const cols = [...colSet].sort();
-  if(!cols.length){ box.innerHTML = `<div class="cell-muted" style="font-size:12px;">등록된 수업 시간이 없습니다.</div>`; return; }
+  const rowSet = new Set();
+  SLOT_BASE_DAYS.forEach(d => slotEditableTimes(d).forEach(t => rowSet.add(t)));
+  const rows = [...rowSet].sort();
+  if(!rows.length){ box.innerHTML = `<div class="cell-muted" style="font-size:12px;">등록된 수업 시간이 없습니다.</div>`; return; }
   const configured = slotBaseSet();
-  const head = `<tr><th style="width:42px;"></th>${cols.map(t => `<th>${t}</th>`).join('')}</tr>`;
-  const rows = SLOT_BASE_DAYS.map(d => `
+
+  const head = `<tr><th style="width:72px;">시간</th>${SLOT_BASE_DAYS.map(d =>
+    `<th${d === '토' ? ' class="sat"' : ''}>${d}</th>`).join('')}</tr>`;
+
+  const body = rows.map(t => `
     <tr>
-      <td style="font-weight:800;">${d}</td>
-      ${cols.map(t => {
-        if(!editable[d].has(t)) return `<td class="cell-muted">·</td>`;
+      <td class="t">${t}</td>
+      ${SLOT_BASE_DAYS.map(d => {
+        const open = classTimesOf(d).indexOf(t) >= 0;     // 보강 받는 시간인가
+        const n = ctCountOn(d, t);                        // 그 시간 원래 다니는 중·고등부 수
         const cur = (slotBase[d] || {})[t];
-        const regular = classTimesOf(d).indexOf(t) >= 0;
-        const v = cur !== undefined ? Number(cur) : ((configured || !regular) ? 0 : slotLegacyExtra(d, t));
-        return `<td><input type="number" min="0" class="slot-base-in" data-day="${d}" data-time="${t}" value="${v}" style="${regular ? '' : 'background:var(--color-surface-alt);color:var(--color-text-muted);'}"></td>`;
+        if(!open && !n && cur === undefined){
+          return `<td><span class="sb-off" title="누르면 이 시간에 보강을 받습니다" onclick="ctAdd('${d}','${t}')">＋</span></td>`;
+        }
+        const v = cur !== undefined ? Number(cur) : ((configured || !open) ? 0 : slotLegacyExtra(d, t));
+        return `<td><span class="sb-cell${open ? '' : ' ghost'}">
+          ${open ? `<span class="x" title="이 시간엔 보강을 안 받습니다" onclick="ctRemove('${d}','${t}')">✕</span>` : ''}
+          <span class="who"><b>${n}</b>명</span>
+          <input type="number" min="0" class="slot-base-in" data-day="${d}" data-time="${t}" value="${v}">
+        </span></td>`;
       }).join('')}
     </tr>`).join('');
-  box.innerHTML = `<table class="slot-base-table">${head}${rows}</table>`;
+
+  const addRow = `
+    <tr>
+      <td class="t" style="padding:6px 8px;"><button type="button" class="sb-add" onclick="sbAddTimeRow()">＋ 시간</button></td>
+      <td colspan="${SLOT_BASE_DAYS.length}" style="text-align:left;padding-left:12px;color:var(--color-text-muted);font-size:11.5px;">보강을 받을 새 시간을 한 줄 더 만듭니다 (예: 20:00)</td>
+    </tr>`;
+
+  box.innerHTML = `<table class="slot-base-table">${head}${body}${addRow}</table>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--color-text-muted);align-items:center;">
+      <span style="display:inline-flex;align-items:center;gap:5px;"><span class="sb-cell" style="min-width:0;padding:2px 6px;"><span class="who"><b>8</b>명</span></span> 보강 받는 시간</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;"><span class="sb-cell ghost" style="min-width:0;padding:2px 6px;"><span class="who"><b>8</b>명</span></span> 수업은 있지만 보강은 안 받는 시간</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;"><span class="sb-off" style="min-width:30px;height:22px;font-size:12px;">＋</span> 아무도 없는 시간</span>
+      <span>위의 숫자 = 원래 다니는 인원 · 주황 칸 = <b>보강으로 더 받을 자리</b></span>
+    </div>`;
+}
+/* 표에 새 시간 줄 추가 — 그 시간에 다니는 요일이 없으면 월요일에 열어 둔다 */
+function sbAddTimeRow(){
+  const raw = prompt('보강을 받을 시간을 적어주세요.  (예: 20:00, 저녁 8시)');
+  if(!raw) return;
+  const t = normalizeSlotInput(raw);
+  if(!/^\d{2}:\d{2}$/.test(t)){ showToast('시간을 9:00 처럼 적어주세요.'); return; }
+  const already = SLOT_BASE_DAYS.some(d => slotEditableTimes(d).has(t));
+  if(already){ showToast('이미 표에 있는 시간이에요.'); return; }
+  ctAdd('월', t);
+  showToast(`${t} 줄을 만들었어요. 필요한 요일의 ＋ 를 눌러 주세요.`);
 }
 function readSlotBaseInputs(){
   const next = {};
@@ -10003,7 +10046,7 @@ function renderRefTeacherCal(){
     else if(dateStr === tToday) style += 'outline:2px solid var(--color-primary);outline-offset:-2px;';
     const names = working.map(t => {
       const p = teacherPastel(t.color);
-      return `<span style="display:block;background:${p.bg};color:${p.text};font-size:9px;font-weight:700;padding:1px 4px;border-radius:4px;overflow:hidden;white-space:nowrap;" title="${escapeHtml(t.name)}">${escapeHtml(t.name.slice(0,1))}</span>`;
+      return `<span style="display:block;background:${p.bg};color:${p.text};font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</span>`;
     }).join('');
     const foot = !open
       ? `<div style="font-size:8.5px;color:var(--color-text-muted);line-height:1.2;">${hol ? escapeHtml(hol) + ' · 휴원' : '선생님 없음 · 휴원'}</div>`
