@@ -1484,30 +1484,33 @@ tr.row-left{background:#FFFBFA !important;}
         <div class="card" id="matReqCard" style="margin-bottom:14px;"></div>
 
         <style>
-          .slot-base-table{border-collapse:separate;border-spacing:0;font-size:12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);width:100%;max-width:880px;}
+          .slot-base-table{border-collapse:separate;border-spacing:0;font-size:11.5px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);width:100%;}
           .slot-base-table th{padding:8px 6px;font-size:12px;font-weight:800;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);white-space:nowrap;text-align:center;background:var(--color-surface-alt);}
           .slot-base-table th.sat{color:#378ADD;}
-          .slot-base-table td{padding:5px;text-align:center;border-bottom:1px solid var(--color-border);vertical-align:middle;}
+          .slot-base-table td{padding:4px 2px;text-align:center;border-bottom:1px solid var(--color-border);vertical-align:middle;}
           .slot-base-table tr:last-child td{border-bottom:none;}
-          .slot-base-table td.t{font-weight:800;font-size:12.5px;text-align:right;padding-right:12px;background:var(--color-surface-alt);width:72px;white-space:nowrap;}
-          .sb-cell{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--color-border);border-radius:8px;padding:5px 8px 6px;background:var(--color-surface);min-width:68px;}
+          .slot-base-table td.t{font-weight:800;font-size:12px;text-align:right;padding-right:9px;background:var(--color-surface-alt);width:58px;white-space:nowrap;}
+          .sb-cell{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--color-border);border-radius:7px;padding:4px 5px 5px;background:var(--color-surface);min-width:54px;}
           .sb-cell .who{font-size:10px;color:var(--color-text-muted);font-weight:700;line-height:1;}
           .sb-cell .who b{color:var(--color-text);}
-          .sb-cell input{width:46px;text-align:center;font-weight:800;font-size:12.5px;padding:3px 0;border:1px solid #E9D3B6;border-radius:6px;background:#FFFCF7;color:#B5661F;}
+          .sb-cell input{width:40px;text-align:center;font-weight:800;font-size:12px;padding:2px 0;border:1px solid #E9D3B6;border-radius:6px;background:#FFFCF7;color:#B5661F;}
           .sb-cell .x{position:absolute;top:-6px;right:-6px;width:16px;height:16px;line-height:14px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-muted);font-size:9px;cursor:pointer;}
           .sb-cell.ghost{border-style:dashed;background:var(--color-surface-alt);}
           .sb-cell.ghost .who{color:#C9CDD4;}
-          .sb-off{display:inline-flex;align-items:center;justify-content:center;min-width:68px;height:40px;border:1px dashed #DDE1E6;border-radius:8px;color:#C9CDD4;font-size:15px;font-weight:700;cursor:pointer;background:#FBFCFD;}
+          .sb-off{display:inline-flex;align-items:center;justify-content:center;min-width:54px;height:36px;border:1px dashed #DDE1E6;border-radius:7px;color:#C9CDD4;font-size:14px;font-weight:700;cursor:pointer;background:#FBFCFD;}
           .sb-off:hover{border-color:var(--color-primary);color:var(--color-primary);}
           .sb-add{border:1.5px dashed var(--color-border);background:var(--color-surface);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;color:var(--color-text-muted);cursor:pointer;font-family:inherit;}
-          .slot-two{display:grid;grid-template-columns:minmax(250px,1fr) minmax(400px,1.9fr);gap:16px;align-items:start;}
-          @media(max-width:960px){ .slot-two{grid-template-columns:1fr;} }
+          .slot-two{display:grid;grid-template-columns:minmax(500px,1.35fr) minmax(290px,0.8fr) minmax(540px,1.45fr);gap:14px;align-items:start;}
+          @media(max-width:1700px){ .slot-two{grid-template-columns:minmax(500px,1.4fr) minmax(290px,1fr);} }
+          @media(max-width:1000px){ .slot-two{grid-template-columns:1fr;} }
         </style>
         <div class="card section-gap">
           <div class="card-title" style="margin-bottom:2px;">보강 자리 관리</div>
           <p class="hint" style="margin:0 0 12px;">① 요일 기본값으로 한 달 깔기 → ② 캘린더에서 특정 날만 손보기</p>
 
-          <div style="background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:13px 14px;margin-bottom:14px;">
+          <div class="slot-two">
+            <div>
+          <div style="background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:13px 14px;margin-bottom:0;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
               <span style="font-weight:800;font-size:13.5px;">① 보강 시간 · 보강 자리</span>
               <span style="background:#EEE9FF;color:#6B4FD8;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;">한 번 정하면 한 달 내내</span>
@@ -1522,7 +1525,8 @@ tr.row-left{background:#FFFBFA !important;}
             </div>
           </div>
 
-          <div class="slot-two">
+            </div>
+
             <div>
               <div class="cell-muted" style="font-size:12px;font-weight:700;margin-bottom:6px;">타임별 등원 인원 <span style="font-weight:400;">· 숫자를 누르면 명단</span></div>
               <div id="slotHeadcountRef" style="overflow-x:auto;"></div>
@@ -1546,9 +1550,9 @@ tr.row-left{background:#FFFBFA !important;}
               </div>
               <div class="bigcal-grid" id="refTeacherCalGrid" style="gap:3px;"></div>
               <div id="slotCalLegend" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;font-size:11px;"></div>
-              <div id="slotDayPanel" style="display:none;margin-top:12px;"></div>
             </div>
           </div>
+          <div id="slotDayPanel" style="display:none;margin-top:14px;"></div>
         </div>
 
         <div class="card section-gap" style="padding:10px 14px;">
@@ -10039,7 +10043,7 @@ function renderRefTeacherCal(){
     const open = academyOpenOnAdmin(dateStr);
     const seats = open ? slotOpenDayTotal(dateStr) : 0;
     const numColor = dow === 0 ? '#D64550' : dow === 6 ? '#378ADD' : 'inherit';
-    let style = 'min-height:58px;flex-direction:column;align-items:stretch;gap:2px;padding:4px 5px;cursor:pointer;';
+    let style = 'min-height:54px;flex-direction:column;align-items:stretch;gap:1px;padding:3px 4px;cursor:pointer;';
     if(!open && !hol) style += 'background:var(--color-surface-alt);';
     else if(open && seats > 0) style += 'background:#FFF7EE;border-color:#F0CFA8;';
     if(dateStr === selectedSlotDate) style += 'outline:2px solid var(--color-text);outline-offset:-2px;';
