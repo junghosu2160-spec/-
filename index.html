@@ -5897,13 +5897,15 @@ function slotOpenAt(dateStr, time){
 }
 // 그 요일 / 그 날에 열려 있는 시간 목록
 function slotTimesOfDay(day){
-  const set = new Set(classTimesOf(day));
-  Object.keys(slotBase[day] || {}).forEach(t => set.add(t));
+  const set = new Set(classTimesOf(day));            // 정규 수업 시간은 항상 포함
+  const bn = slotBase[day] || {};
+  Object.keys(bn).forEach(t => { if(Number(bn[t]) > 0) set.add(t); });   // 0명이면 열지 않는다
   return set;
 }
 function slotTimesOfDate(dateStr){
   const set = slotTimesOfDay(weekdayLabelOf(dateStr));
-  Object.keys(slotDate[dateStr] || {}).forEach(t => set.add(t));
+  const dn = slotDate[dateStr] || {};
+  Object.keys(dn).forEach(t => { if(Number(dn[t]) > 0) set.add(t); });
   return [...set].sort();
 }
 // 학원 여는 날 = 공휴일이 아니고, 출근하는 선생님이 한 명이라도 있는 날
@@ -9814,8 +9816,9 @@ function renderSlotBaseTable(){
       ${cols.map(t => {
         if(!editable[d].has(t)) return `<td class="cell-muted">·</td>`;
         const cur = (slotBase[d] || {})[t];
-        const v = cur !== undefined ? Number(cur) : (configured ? 0 : slotLegacyExtra(d, t));
-        return `<td><input type="number" min="0" class="slot-base-in" data-day="${d}" data-time="${t}" value="${v}"></td>`;
+        const regular = classTimesOf(d).indexOf(t) >= 0;
+        const v = cur !== undefined ? Number(cur) : ((configured || !regular) ? 0 : slotLegacyExtra(d, t));
+        return `<td><input type="number" min="0" class="slot-base-in" data-day="${d}" data-time="${t}" value="${v}" style="${regular ? '' : 'background:var(--color-surface-alt);color:var(--color-text-muted);'}"></td>`;
       }).join('')}
     </tr>`).join('');
   box.innerHTML = `<table class="slot-base-table">${head}${rows}</table>`;
