@@ -246,6 +246,7 @@
   .pickbar{background:linear-gradient(180deg,#FFFBF0,#FFF8E6); border:1.5px solid var(--color-accent); border-radius:12px; padding:11px 12px; margin:0 0 11px;}
   .pickbar .pb-t{font-size:12px; font-weight:800; color:#8A6400; display:flex; align-items:center; gap:7px; margin-bottom:7px; flex-wrap:wrap;}
   .pickbar .pb-n{font-weight:800; color:#5C4300;}
+  .pickbar .pb-x{font-size:10.5px; font-weight:800; color:#B5661F; background:#FFF0DD; border:1px solid #F0CFA8; padding:1px 7px; border-radius:999px;}
   .pickbar .pb-why{font-size:11.5px; color:#8A6400; margin:-2px 0 8px; line-height:1.5;}
   .pickbar .pb-why b{color:#5C4300;}
   .dots{display:inline-flex; gap:4px;}
@@ -967,6 +968,11 @@ function attachListeners(){
     const v = snap.val();
     if(v && typeof v === 'object'){ classTimes = v; renderAttCalendar(); renderReqPanel(); }
   }, () => {});
+  db.ref('examBonus').on('value', snap => {
+    const v = snap.val();
+    examBonus = (v && typeof v === 'object') ? v : {};
+    renderAttCalendar(); renderPickBar(); renderReqPanel(); renderGoalBar();
+  }, () => {});
   db.ref('teachers').on('value', snap => {
     const v = snap.val();
     if(!v) return;
@@ -1092,6 +1098,16 @@ function monthBaseOf(){
   }
   return 8;                                 // 중·고등 기본
 }
+/* 시험보강 — 원장님이 달마다 넣어준 추가 횟수 */
+let examBonus = {};                        // { 학생id: { 'YYYY-MM': 회수 } }
+function examBonusOf(ym){
+  if(!currentStudent) return 0;
+  const n = (examBonus[currentStudent.id] || {})[ym || calYm()];
+  return Number(n) || 0;
+}
+/* 그 달 기준 횟수 = 정규 기준 + 시험보강 */
+function monthBaseOfYm(ym){ return monthBaseOf() + examBonusOf(ym); }
+
 const CROSS_MONTH_FREE = 1;                // (안 씀) 예전 규칙
 const CROSS_DAYS = 14;                     // 다음 달은 오늘부터 2주 안까지 — 그 대신 선생님 승인
 /* 요일별 수업 시간 — 원장님 프로그램과 같은 값. DB에서 읽히면 그걸 쓴다 */
@@ -1197,7 +1213,7 @@ function regularCountOfMonth(ym){
   return n;
 }
 function pickQuotaOfMonth(ym){
-  return Math.max(0, monthBaseOf() - regularCountOfMonth(ym));
+  return Math.max(0, monthBaseOfYm(ym) - regularCountOfMonth(ym));
 }
 function myPicksOfMonth(ym){
   return myReqs()
@@ -1472,15 +1488,17 @@ function renderPickBar(){
   const ym = calYm();
   const quota = pickQuotaOfMonth(ym);
   const reg = regularCountOfMonth(ym);
-  const base = monthBaseOf();
+  const base = monthBaseOfYm(ym);
+  const bonus = examBonusOf(ym);
+  const bonusTag = bonus ? ` <span class="pb-x">시험보강 +${bonus}회 포함</span>` : '';
   const mine = myPicksOfMonth(ym);
   const monthNo = Number(ym.slice(5,7));
 
   if(quota === 0){
     box.innerHTML = `
       <div class="pickbar zero">
-        <div class="pb-t">${monthNo}월 수업 <b>${reg}/${base}회</b><span class="pb-n">다 채워졌어요 ✓</span></div>
-        <div class="pb-why">${monthNo}월은 <b>정규수업 ${base}회</b>예요<br>시간표만으로 채워져서 따로 고를 날이 없어요</div>
+        <div class="pb-t">${monthNo}월 수업 <b>${reg}/${base}회</b>${bonusTag}<span class="pb-n">다 채워졌어요 ✓</span></div>
+        <div class="pb-why">${monthNo}월은 <b>수업 ${base}회</b>예요<br>시간표만으로 채워져서 따로 고를 날이 없어요</div>
       </div>`;
     return;
   }
@@ -1606,7 +1624,7 @@ function renderReqPanel(){
   const slots = slotsOn(reqToDate);
   box.innerHTML = `
     <div class="rp">
-      <div class="rp-h"><b>${mdLabel(reqToDate)} 수업</b><span class="rp-b">${Number(ym.slice(5,7))}월 ${regularCountOfMonth(ym) + mine.length}/${monthBaseOf()}회</span></div>
+      <div class="rp-h"><b>${mdLabel(reqToDate)} 수업</b><span class="rp-b">${Number(ym.slice(5,7))}월 ${regularCountOfMonth(ym) + mine.length}/${monthBaseOfYm(ym)}회</span></div>
       <div class="fld" style="margin-top:0;">
         <label>올 수 있는 시간</label>
         ${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 수업이 없어요.</div>'}
