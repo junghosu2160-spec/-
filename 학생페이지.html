@@ -1217,6 +1217,11 @@ function nextYm(ym){
   const d = new Date(y, m, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
+function prevYm(ym){
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
 /* 옮길 날로 고를 수 있나 — null(못 고름) | 'ok'(이번 달) | 'next'(다음 달) | 'needok'(다음 달·선생님 승인) */
 function moveTargetState(ds){
   if(!reqFromDate || ds === reqFromDate) return null;
@@ -1224,6 +1229,7 @@ function moveTargetState(ds){
   if(!academyOpenOn(ds)) return null;
   if(myTimeOn(ds)) return null;                 // 그날 이미 수업이 있으면 못 옮김
   if(ymOf(ds) === ymOf(reqFromDate)) return 'ok';            // 같은 달 — 자유
+  if(ymOf(ds) === prevYm(ymOf(reqFromDate))) return 'ok';    // 지난 달 — 미리 당겨 듣기, 자유
   if(ds <= shiftDateStr(todayStr(), CROSS_DAYS)) return 'needok';  // 다음 달이라도 2주 안이면 — 승인
   return null;
 }
@@ -1294,9 +1300,9 @@ function shiftCalMonth(delta){
   if(m > 11){ m = 0; y++; }
   const target = ymOfCal(y, m);
   if(!isAdminView && target < thisYm()) return;              // 지난달 잠금 (원장님 화면은 제한 없음)
-  if(reqMode === 'move' && reqFromDate){                     // 옮기는 중엔 이번 달 ~ 다음 달까지만
+  if(reqMode === 'move' && reqFromDate){                     // 옮기는 중엔 앞 달 ~ 다음 달까지
     const base = ymOf(reqFromDate);
-    if(target < base || target > nextYm(base)) return;
+    if(target < prevYm(base) || target > nextYm(base)) return;
   }
   calYear = y; calMonth = m;
   if(reqMode === 'pick') closeReqPanel();                    // 선택 수업은 그 달 안에서만
@@ -1428,14 +1434,19 @@ function renderMoveBar(){
   if(reqMode !== 'move' || !reqFromDate){ box.innerHTML = ''; return; }
 
   const base = ymOf(reqFromDate);
-  const onNext = calYm() !== base;
+  const cur = calYm();
+  const onNext = cur === nextYm(base);
+  const onPrev = cur === prevYm(base);
   const nextLabel = `${Number(nextYm(base).slice(5,7))}월`;
+  const prevLabel = `${Number(prevYm(base).slice(5,7))}월`;
   const lastDay = shiftDateStr(todayStr(), CROSS_DAYS);
   const lastLbl = `${Number(lastDay.slice(5,7))}/${Number(lastDay.slice(8,10))}`;
 
   const note = onNext
     ? `<span class="warn">지금 보는 <b>${nextLabel}</b>은 다음 달이에요 · 고르면 <b>선생님 승인</b>을 받아요</span>`
-    : `같은 달은 어디든 고를 수 있어요 · › 를 누르면 <b>${nextLabel}</b>은 <b>${lastLbl}</b>까지 (승인 필요)`;
+    : onPrev
+      ? `<b>${prevLabel}</b>에 <b>미리 당겨서</b> 들을 수 있어요 · 승인 없이 바로 돼요`
+      : `같은 달은 어디든 고를 수 있어요 · ‹ 는 <b>${prevLabel}</b>에 미리 듣기 · › 는 <b>${nextLabel}</b> <b>${lastLbl}</b>까지 (승인 필요)`;
 
   const to = reqToDate
     ? `<span class="to">${mdLabel(reqToDate)}${reqToTime ? ' ' + reqToTime : ''}</span> 로 옮기는 중`
