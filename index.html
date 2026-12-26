@@ -1585,7 +1585,7 @@ tr.row-left{background:#FFFBFA !important;}
               <span class="exam-mk-count" id="examMakeupCount"></span>
             </div>
             <div class="exam-mk-tools" id="examMakeupTools">
-              <select id="examMakeupTermFilter" onchange="setExamMakeupTerm(this.value)"></select>
+              <select id="examMakeupTermFilter" onchange="setExamBonusMonth(this.value)"></select>
               <select id="examMakeupSchoolFilter" onchange="setExamMakeupSchool(this.value)"></select>
               <span class="emk-grades" id="examMakeupGradeChips"></span>
               <select id="examMakeupSortMode" onchange="renderExamMakeupPanel()">
@@ -1598,11 +1598,12 @@ tr.row-left{background:#FFFBFA !important;}
               <label class="exam-slot-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="켜면 학생페이지에 이 기간 시험보강 신청 카드가 보입니다">
                 <input type="checkbox" id="studentApplyExam" onchange="setStudentApplyExam(this.checked)" style="margin:0;"> 학생 신청 받기
               </label>
-              <span class="hint exam-mk-desc" style="margin-left:auto;">학교별 시험 기간에 미리 몰아서 배정</span>
+              <span class="hint exam-mk-desc" style="margin-left:auto;">시험 달에 보강을 몇 회 더 받을지 정해 두세요</span>
             </div>
           </div>
           <div id="examMakeupCardBody" style="display:block;margin-top:10px;">
           <div id="examMakeupPickInfo" class="exam-mk-pick" style="display:none;"></div>
+          <div id="examBonusBulk"></div>
           <div id="examSlotPanel" style="display:none;margin-bottom:14px;padding:10px 12px;background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);">
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
               <input type="date" id="examSlotDateInput" style="flex:1;min-width:120px;padding:7px 9px;border:1px solid var(--color-border);border-radius:8px;font-size:12.5px;">
@@ -1615,6 +1616,7 @@ tr.row-left{background:#FFFBFA !important;}
           </div>
 
           <div id="examMakeupGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;"></div>
+          <div id="examBonusFoot"></div>
           <div id="examMakeupEditPanel"></div>
           </div>
         </div>
@@ -7778,7 +7780,98 @@ function deleteExamSlot(id){
   db.ref('examSlotOptions/' + id).remove();
 }
 
-/* ===== 시험(학기)별 보강 회차 ===== */
+/* =========================================================
+   시험보강 회차 — 달마다 「그 달 몇 회 더 받을지」만 정한다
+   examBonus/<학생id>/<YYYY-MM> = 회수
+========================================================= */
+let examBonus = {};            // { 학생id: { 'YYYY-MM': 회수 } }
+let examBonusMonth = null;     // 지금 보고 있는 달
+let examBonusEditId = null;    // 그 자리에서 고치는 중인 학생
+let ebList = [];               // 지금 화면에 보이는 학생들 (한 번에 넣기 대상)
+
+db.ref('examBonus').on('value', snap => {
+  examBonus = snap.val() || {};
+  if(currentView === 'attendance' && typeof renderExamMakeupPanel === 'function') renderExamMakeupPanel();
+}, () => {});
+
+function ebMonth(){
+  if(!examBonusMonth){
+    const d = new Date();
+    examBonusMonth = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  }
+  return examBonusMonth;
+}
+function ebMonthNo(ym){ return Number(String(ym || ebMonth()).slice(5,7)); }
+function ebOf(sid, ym){ return Number((examBonus[sid] || {})[ym || ebMonth()]) || 0; }
+function setExamBonusMonth(ym){
+  examBonusMonth = ym; examBonusEditId = null;
+  renderExamMakeupPanel(); syncStudentApplyBox();
+}
+function ebSet(sid, n){
+  const v = Math.max(0, parseInt(n, 10) || 0);
+  db.ref('examBonus/' + sid + '/' + ebMonth()).set(v > 0 ? v : null);
+}
+function ebStep(sid, d){ ebSet(sid, ebOf(sid) + d); }
+function ebOpen(sid){
+  examBonusEditId = (examBonusEditId === sid) ? null : sid;
+  renderExamMakeupPanel();
+}
+function ebBulkStep(d){
+  const el = document.getElementById('examBonusBulkN');
+  if(!el) return;
+  el.value = Math.max(0, (parseInt(el.value, 10) || 0) + d);
+}
+function ebBulkApply(){
+  const el = document.getElementById('examBonusBulkN');
+  const n = Math.max(0, parseInt(el ? el.value : 0, 10) || 0);
+  if(!ebList.length){ showToast('해당하는 학생이 없어요.'); return; }
+  const ym = ebMonth();
+  if(!confirm(`지금 보이는 ${ebList.length}명에게 ${ebMonthNo(ym)}월 시험보강 ${n}회를 넣을까요?\n이미 횟수가 있는 학생은 덮어씁니다.`)) return;
+  const upd = {};
+  ebList.forEach(s => { upd[s.id + '/' + ym] = n > 0 ? n : null; });
+  db.ref('examBonus').update(upd);
+  showToast(`${ebList.length}명에게 ${ebMonthNo(ym)}월 ${n}회를 넣었어요.`);
+}
+function ebBulkClear(){
+  if(!ebList.length) return;
+  const ym = ebMonth();
+  if(!confirm(`지금 보이는 ${ebList.length}명의 ${ebMonthNo(ym)}월 시험보강 횟수를 0으로 지울까요?`)) return;
+  const upd = {};
+  ebList.forEach(s => { upd[s.id + '/' + ym] = null; });
+  db.ref('examBonus').update(upd);
+  showToast('0회로 지웠어요.');
+}
+function renderExamBonusBulk(n){
+  const box = document.getElementById('examBonusBulk');
+  if(!box) return;
+  const bs = 'width:22px;height:22px;border-radius:6px;border:1px solid #E9D3B6;background:#fff;color:#B5661F;font-weight:800;cursor:pointer;line-height:1;font-size:12px;';
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#FFF6EC;border:1px solid #F6DCC0;border-radius:10px;padding:9px 12px;margin:11px 0 0;font-size:12px;color:#8A5A2B;">
+      <b>지금 보이는 ${n}명에게 한 번에</b>
+      <span style="display:inline-flex;align-items:center;gap:3px;">
+        <button type="button" style="${bs}" onclick="ebBulkStep(-1)">−</button>
+        <input type="number" id="examBonusBulkN" value="2" min="0" style="width:42px;text-align:center;font-weight:800;padding:4px 0;font-size:12.5px;border:1px solid #E9D3B6;border-radius:6px;background:#fff;color:#B5661F;">
+        <button type="button" style="${bs}" onclick="ebBulkStep(1)">＋</button>
+      </span>
+      <span>회</span>
+      <button type="button" class="btn btn-primary btn-sm" onclick="ebBulkApply()">넣기</button>
+      <button type="button" class="btn btn-sm" style="border:1px solid #F0A868;color:#C4722A;background:#fff;font-weight:700;" onclick="ebBulkClear()">0회로 지우기</button>
+      <span style="margin-left:auto;">학년·학교를 먼저 고르면 <b>그 학생들에게만</b> 들어갑니다</span>
+    </div>`;
+}
+function renderExamBonusFoot(list, ym){
+  const box = document.getElementById('examBonusFoot');
+  if(!box) return;
+  const tot = list.reduce((a, s) => a + ebOf(s.id, ym), 0);
+  const cnt = list.filter(s => ebOf(s.id, ym) > 0).length;
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--color-text-muted);">
+      <span>이름을 누르면 그 자리에서 <b>− / ＋</b> 로 고칠 수 있어요</span>
+      <span style="margin-left:auto;background:#FFF6EC;color:#B5661F;font-weight:800;padding:3px 10px;border-radius:999px;">${ebMonthNo(ym)}월 합계 ${tot}회 · ${cnt}명</span>
+    </div>`;
+}
+
+/* ===== 시험(학기)별 보강 회차 (예전 기록을 읽을 때만 씀) ===== */
 let examMakeupTerm = null;   // 't2m' 등
 function examMakeupTermKey(){
   if(!examMakeupTerm){
@@ -7792,13 +7885,13 @@ function setExamMakeupTerm(k){ examMakeupTerm = k; examMakeupOpenStudentId = nul
 
 /* ===== 학생페이지에서 시험보강 신청 받기 켜고 끄기 ===== */
 let studentApplyExamCfg = { on:false, term:'' };
-function examMakeupTermLabel(){ return (EXAM_MAKEUP_TERMS.find(t => t.key === examMakeupTermKey()) || {}).label || ''; }
+function examMakeupTermLabel(){ return ebMonthNo(ebMonth()) + '월'; }
 function syncStudentApplyBox(){
   const el = document.getElementById('studentApplyExam');
-  if(el) el.checked = !!studentApplyExamCfg.on && studentApplyExamCfg.term === examMakeupTermKey();
+  if(el) el.checked = !!studentApplyExamCfg.on && studentApplyExamCfg.term === ebMonth();
 }
 function setStudentApplyExam(on){
-  const term = examMakeupTermKey();
+  const term = ebMonth();
   db.ref('studentApply/exam').set({ on: !!on, term: term, at: Date.now() });
   showToast(on ? (examMakeupTermLabel() + ' 신청을 학생페이지에서 받습니다.') : '학생페이지 시험보강 신청을 닫았습니다.');
 }
@@ -7823,14 +7916,23 @@ function examMakeupsOf(studentId){
 function renderExamMakeupTermSelect(){
   const sel = document.getElementById('examMakeupTermFilter');
   if(!sel) return;
-  const cur = examMakeupTermKey();
-  sel.innerHTML = EXAM_MAKEUP_TERMS.map(t => {
-    const n = makeupSchedules.filter(m => m.note === '시험기간 보강' && makeupTermOf(m) === t.key).length;
-    return `<option value="${t.key}"${t.key === cur ? ' selected' : ''}>${t.label}${n ? ` (${n}건)` : ''}</option>`;
+  const cur = ebMonth();
+  const now = new Date();
+  const opts = [];
+  for(let i = -6; i <= 2; i++){
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    opts.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  if(opts.indexOf(cur) < 0) opts.push(cur);
+  opts.sort();
+  sel.innerHTML = opts.map(ym => {
+    const tot = students.reduce((a, s) => a + ebOf(s.id, ym), 0);
+    return `<option value="${ym}"${ym === cur ? ' selected' : ''}>${Number(ym.slice(0,4))}년 ${Number(ym.slice(5,7))}월${tot ? ` (${tot}회)` : ''}</option>`;
   }).join('');
-  sel.style.background = '#161616';
-  sel.style.color = '#ffffff';
-  sel.style.borderColor = '#161616';
+  sel.style.background = '#FFF6EC';
+  sel.style.color = '#B5661F';
+  sel.style.borderColor = '#F0A868';
+  sel.style.fontWeight = '800';
 }
 
 function examGroupLabel(school, grade){
@@ -7948,39 +8050,42 @@ function renderExamMakeupPanel(){
          </div>`
       : `<div class="cell-muted" style="font-size:13px;grid-column:1/-1;">해당하는 학생이 없습니다.</div>`;
     editBox.innerHTML = '';
+    ebList = [];
+    const bb = document.getElementById('examBonusBulk'); if(bb) bb.innerHTML = '';
+    const bf = document.getElementById('examBonusFoot'); if(bf) bf.innerHTML = '';
     return;
   }
 
-  const today = todayStr();
+  ebList = list.slice();
+  renderExamBonusBulk(list.length);
+  const ebYm = ebMonth();
+  const ebLab = ebMonthNo(ebYm) + '월';
   grid.innerHTML = list.map(s => {
-    const days = WEEKDAYS.filter(d => s.schedule && s.schedule[d]).join('');
-    const mine = examMakeupsOf(s.id);
-    const open = examMakeupOpenStudentId === s.id;
-    const borderStyle = open ? 'border:1.5px solid var(--color-primary);' : 'border:1px solid var(--color-border);';
-    if(mine.length){
-      const done = mine.length >= EXAM_MAKEUP_MAX;
-      const c = EXAM_MAKEUP_ROUND_COLORS[mine.length - 1] || EXAM_MAKEUP_ROUND_COLORS[EXAM_MAKEUP_ROUND_COLORS.length - 1];
-      const badgeBg = done ? 'var(--color-success-soft,#DFF7E9)' : c.bg;
-      const badgeText = done ? 'var(--color-success,#1B6B4A)' : c.text;
+    const n = ebOf(s.id, ebYm);
+    if(examBonusEditId === s.id){
+      const bs = 'width:19px;height:19px;border-radius:5px;border:1px solid #E9D3B6;background:#fff;color:#B5661F;font-weight:800;cursor:pointer;line-height:1;font-size:11px;';
       return `
-        <div style="display:flex;align-items:center;gap:4px;${borderStyle}border-radius:7px;padding:5px 7px;background:var(--color-surface-alt);cursor:pointer;" onclick="openExamMakeupEditor('${s.id}')">
-          <span style="font-size:12px;font-weight:700;color:${done ? 'var(--color-success)' : 'var(--color-text)'};">${done ? '✓' : ''} ${escapeHtml(s.name)}</span>
-          <span style="font-size:9px;font-weight:800;background:${badgeBg};color:${badgeText};padding:1px 5px;border-radius:6px;margin-left:auto;">${mine.length}/${EXAM_MAKEUP_MAX}</span>
+        <div style="display:flex;align-items:center;gap:4px;border:2px solid var(--color-text);border-radius:7px;padding:4px 6px;background:var(--color-surface);">
+          <span style="font-size:12px;font-weight:700;">${escapeHtml(s.name)}</span>
+          <span style="margin-left:auto;display:inline-flex;align-items:center;gap:3px;">
+            <button type="button" style="${bs}" onclick="ebStep('${s.id}',-1)">−</button>
+            <input type="number" min="0" value="${n}" onchange="ebSet('${s.id}', this.value)"
+              style="width:32px;text-align:center;font-weight:800;font-size:11.5px;padding:2px 0;border:1px solid #E9D3B6;border-radius:5px;background:#fff;color:#B5661F;">
+            <button type="button" style="${bs}" onclick="ebStep('${s.id}',1)">＋</button>
+            <span style="font-size:11px;color:var(--color-text-muted);cursor:pointer;padding:0 2px;" onclick="ebOpen('${s.id}')">✕</span>
+          </span>
         </div>`;
     }
+    const has = n > 0;
     return `
-      <div style="display:flex;align-items:center;gap:4px;${borderStyle}border-radius:7px;padding:5px 7px;cursor:pointer;" onclick="openExamMakeupEditor('${s.id}')">
+      <div style="display:flex;align-items:center;gap:4px;border:1px solid ${has ? '#F0CFA8' : 'var(--color-border)'};border-radius:7px;padding:5px 7px;cursor:pointer;background:${has ? '#FFF7EE' : 'var(--color-surface)'};" onclick="ebOpen('${s.id}')">
         <span style="font-size:12px;font-weight:700;">${escapeHtml(s.name)}</span>
-        ${gradeBadge(s.grade)}
-        <span style="font-size:10.5px;color:var(--color-text-muted);">${escapeHtml(days)}</span>
+        <span style="margin-left:auto;font-size:10.5px;font-weight:800;white-space:nowrap;color:${has ? '#C4722A' : '#C9CDD4'};">${has ? ebLab + ' +' + n + '회' : '·'}</span>
       </div>`;
   }).join('');
 
-  if(examMakeupOpenStudentId && list.some(s => s.id === examMakeupOpenStudentId)){
-    renderExamMakeupEditPanel();
-  }else{
-    editBox.innerHTML = '';
-  }
+  renderExamBonusFoot(list, ebYm);
+  editBox.innerHTML = '';
 }
 
 function openExamMakeupEditor(studentId){
