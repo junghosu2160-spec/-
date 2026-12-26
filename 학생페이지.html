@@ -1165,12 +1165,13 @@ function isMovedInDay(dateStr){
 /* 학원이 그날 수업을 여는가 (자리표에 그 날짜가 있으면 연다) */
 function academyOpenOn(dateStr){
   if(holidayNameOf(dateStr)) return false;
-  if(slotPlan[dateStr]) return true;                        // 원장님이 깔아둔 날
+  const node = slotPlan[dateStr];
+  if(node) return !node.__closed;                           // 원장님이 깔아둔 날 (__closed = 휴원)
   return classTimesOf(dayLabelOf(dateStr)).length > 0;      // 없으면 요일로 판단
 }
 function slotsOn(dateStr){
   const node = slotPlan[dateStr];
-  if(node) return Object.keys(node).sort().map(t => ({ time: t, cap: node[t].cap || 0, now: node[t].now || 0 }));
+  if(node) return Object.keys(node).filter(t => t !== '__closed').sort().map(t => ({ time: t, cap: node[t].cap || 0, now: node[t].now || 0 }));
   /* 아직 안 깔린 날 — 요일 시간표로 보여주되 자리 수는 모른다 */
   return classTimesOf(dayLabelOf(dateStr)).map(t => ({ time: t, cap: -1, now: 0 }));
 }
