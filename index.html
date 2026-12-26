@@ -1076,6 +1076,8 @@
   @media (max-width:760px){ .mc-two{grid-template-columns:1fr;} }
 .leave-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:100px;
            padding:2px 8px;margin-left:6px;background:#FFE8E0;color:#C0492A;vertical-align:middle;}
+.join-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:100px;
+           padding:2px 8px;margin-left:6px;background:#E3F5E9;color:#1B6B4A;vertical-align:middle;}
 tr.row-left{background:#FFFBFA !important;}
 
   /* ===== 2026-12-24 숙제 내준 쌤 ===== */
@@ -1366,6 +1368,11 @@ tr.row-left{background:#FFFBFA !important;}
           <div class="field" style="margin-bottom:14px;">
             <label>메모 (선택) <span class="hint">선생님께 항상 보여줄 내용 — 예: "화·목은 1시간반 수업"</span></label>
             <input type="text" id="stuMemo" placeholder="예: 화·목은 1시간반 수업, 나머지는 1시간">
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label>🎒 등록일 (선택) <span class="hint">이 날부터 다니기 시작 — 그 전 날짜엔 출결·타임별 등원 인원에 안 나옵니다</span></label>
+            <input type="date" id="stuJoinDate" onchange="updateJoinHint()">
+            <div id="stuJoinHint" style="display:none;margin-top:8px;background:#EAF7EE;border:1px solid #AFD9BF;border-radius:8px;padding:9px 11px;font-size:12.5px;color:#1B6B4A;"></div>
           </div>
           <div class="field" style="margin-bottom:14px;">
             <label>🚪 퇴원일 (선택) <span class="hint">이 날까지 다니고 끝 — 다음 날부터 출결·타임별 등원 인원에서 빠집니다</span></label>
@@ -3085,6 +3092,17 @@ function reqMovedIn(s, dateStr){         // 이 날 들어온 수업(옮겨 온 
 function hasLeft(s, dateStr){
   return !!(s && s.leaveDate && dateStr && dateStr > s.leaveDate);
 }
+// joinDate(등록일) = "이 날부터 다니기 시작". 그 전 날짜에는 아직 안 다니는 학생으로 본다.
+function notYetJoined(s, dateStr){
+  return !!(s && s.joinDate && dateStr && dateStr < s.joinDate);
+}
+function joinBadgeHtml(s){
+  if(!s || !s.joinDate) return '';
+  const [y,m,d] = s.joinDate.split('-');
+  const future = s.joinDate > todayStr();
+  const txt = parseInt(m,10) + '/' + parseInt(d,10) + (future ? ' 등록예정' : ' 등록');
+  return `<span class="join-tag">${escapeHtml(txt)}</span>`;
+}
 // 오늘 기준으로 이미 퇴원한 학생인가 (명단에서 숨길지 판단할 때 쓴다)
 function leftAlready(s){
   return hasLeft(s, todayStr());
@@ -3098,6 +3116,7 @@ function leaveBadgeHtml(s){
 
 function getDayTimeOn(s, dayLabel, dateStr){
   if(hasLeft(s, dateStr)) return null;
+  if(notYetJoined(s, dateStr)) return null;
   if(!dateStr) return getDayTime(s, dayLabel);
   const incoming = reqMovedIn(s, dateStr);
   if(incoming) return incoming;
@@ -5215,6 +5234,7 @@ function submitStudent(){
   const parentPhone = document.getElementById('stuParentPhone').value.trim();
   const memo = document.getElementById('stuMemo').value.trim();
   const leaveDate = document.getElementById('stuLeaveDate').value || null;
+  const joinDate = document.getElementById('stuJoinDate').value || null;
 
   if(!name){ alert('이름을 입력해 주세요.'); return; }
   if(!school){ alert('학교를 입력해 주세요.'); return; }
@@ -5222,10 +5242,10 @@ function submitStudent(){
   const { schedule, scheduleDuration } = readScheduleFromForm();
 
   if(editingStudentId){
-    db.ref('students/' + editingStudentId).update({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration, leaveDate });
+    db.ref('students/' + editingStudentId).update({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration, leaveDate, joinDate });
     showToast('학생 정보가 수정되었습니다.');
   }else{
-    db.ref('students').push({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration, leaveDate, createdAt: Date.now() });
+    db.ref('students').push({ name, grade, school, phone, parentPhone, memo, schedule, scheduleDuration, leaveDate, joinDate, createdAt: Date.now() });
     showToast('학생이 등록되었습니다.');
   }
   cancelStudentEdit();
@@ -5242,7 +5262,9 @@ function editStudent(id){
   document.getElementById('stuParentPhone').value = stu.parentPhone || '';
   document.getElementById('stuMemo').value = stu.memo || '';
   document.getElementById('stuLeaveDate').value = stu.leaveDate || '';
+  document.getElementById('stuJoinDate').value = stu.joinDate || '';
   updateLeaveHint();
+  updateJoinHint();
   fillScheduleForm(stu.schedule, stu.scheduleDuration);
   document.getElementById('studentFormTitle').firstChild.textContent = '학생 정보 수정 ';
   document.getElementById('stuSubmitBtn').textContent = '수정 완료';
@@ -5263,6 +5285,18 @@ function updateLeaveHint(){
   box.textContent = `${parseInt(m,10)}월 ${parseInt(d,10)}일까지 다니고, ${nm2}월 ${ndd}일부터 출결·타임별 등원 인원에서 빠집니다. 그때까지의 기록은 그대로 남습니다.`;
 }
 
+function updateJoinHint(){
+  const el = document.getElementById('stuJoinDate');
+  const box = document.getElementById('stuJoinHint');
+  if(!el || !box) return;
+  const v = el.value;
+  if(!v){ box.style.display = 'none'; return; }
+  const [y,m,d] = v.split('-');
+  const pd = new Date(v + 'T00:00:00'); pd.setDate(pd.getDate() - 1);
+  box.style.display = 'block';
+  box.textContent = `${parseInt(m,10)}월 ${parseInt(d,10)}일부터 다니기 시작합니다. ${pd.getMonth()+1}월 ${pd.getDate()}일까지는 출결·타임별 등원 인원에 나오지 않습니다.`;
+}
+
 function cancelStudentEdit(){
   editingStudentId = null;
   document.getElementById('stuName').value = '';
@@ -5271,6 +5305,7 @@ function cancelStudentEdit(){
   document.getElementById('stuParentPhone').value = '';
   document.getElementById('stuMemo').value = '';
   document.getElementById('stuLeaveDate').value = '';
+  const jd = document.getElementById('stuJoinDate'); if(jd){ jd.value = ''; updateJoinHint(); }
   updateLeaveHint();
   document.getElementById('stuGrade').selectedIndex = 0;
   fillScheduleForm({});
@@ -6493,7 +6528,7 @@ function renderStudents(){
     const checked = selectedStudentIds.has(s.id);
     return `
     <tr class="${s.leaveDate ? 'row-left' : ''}" style="background:${s.leaveDate ? '' : c.bg + '90'};">
-      <td><strong>${escapeHtml(s.name)}</strong>${leaveBadgeHtml(s)}</td>
+      <td><strong>${escapeHtml(s.name)}</strong>${joinBadgeHtml(s)}${leaveBadgeHtml(s)}</td>
       <td>${gradeBadge(s.grade)}</td>
       <td>${escapeHtml(s.school)}</td>
       <td class="cell-muted">${escapeHtml(s.phone || '-')}</td>
