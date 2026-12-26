@@ -1484,62 +1484,59 @@ tr.row-left{background:#FFFBFA !important;}
         <div class="card" id="matReqCard" style="margin-bottom:14px;"></div>
         <div class="card" id="classTimesCard" style="margin-bottom:14px;"></div>
 
+        <style>
+          .slot-base-table{border-collapse:separate;border-spacing:0;font-size:12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);}
+          .slot-base-table th{padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--color-text-muted);border-bottom:1px solid var(--color-border);white-space:nowrap;}
+          .slot-base-table td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--color-border);}
+          .slot-base-table tr:last-child td{border-bottom:none;}
+          .slot-base-table input{width:52px;text-align:center;font-weight:800;font-size:13px;padding:5px 2px;border:1px solid var(--color-border);border-radius:7px;background:var(--color-surface);}
+          .slot-two{display:grid;grid-template-columns:minmax(250px,1fr) minmax(400px,1.9fr);gap:16px;align-items:start;}
+          @media(max-width:960px){ .slot-two{grid-template-columns:1fr;} }
+        </style>
         <div class="card section-gap">
-          <div class="card-title">
-            보강 시간대 관리 <span class="hint">참고 자료와 함께 정원을 정해보세요</span>
+          <div class="card-title" style="margin-bottom:2px;">보강 자리 관리</div>
+          <p class="hint" style="margin:0 0 12px;">① 요일 기본값으로 한 달 깔기 → ② 캘린더에서 특정 날만 손보기</p>
+
+          <div style="background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:13px 14px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+              <span style="font-weight:800;font-size:13.5px;">① 요일 기본값</span>
+              <span style="background:#EEE9FF;color:#6B4FD8;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;">한 번 정하면 한 달 내내</span>
+            </div>
+            <p class="cell-muted" style="font-size:11.5px;margin:0 0 10px;">요일마다 타임별로 <b>보강을 몇 명 더 받을지</b> 적고 「이번 달 전체에 적용」을 누르면 그 달 모든 날에 깔립니다</p>
+            <div id="slotBaseTable" style="overflow-x:auto;"></div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:11px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="slotApplyBaseToMonth(0)">이번 달 전체에 적용</button>
+              <button type="button" class="btn btn-sm" style="border:1px solid #F0A868;color:#C4722A;background:#FFF6EC;font-weight:700;" onclick="slotApplyBaseToMonth(1)">다음 달에도 적용</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="slotSaveBaseOnly()">기본값만 저장</button>
+              <span class="cell-muted" style="font-size:11px;">이미 따로 정해 둔 날은 <b>물어본 뒤</b> 덮어씁니다</span>
+            </div>
           </div>
-          <div class="grid grid-3" style="align-items:start;gap:14px;">
+
+          <div class="slot-two">
             <div>
-              <div class="cell-muted" style="font-size:12px;font-weight:700;margin-bottom:6px;">보강 정원 달력</div>
-              <div class="toolbar" style="margin-bottom:8px;">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="shiftSlotCalMonth(-1)">‹</button>
-                <span id="slotCalMonthLabel" style="font-size:13px;font-weight:800;">-</span>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="shiftSlotCalMonth(1)">›</button>
-              </div>
-              <div class="cal-weekdays">
-                <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-              </div>
-              <div class="cal-grid" id="slotCalGrid"></div>
-          <div id="slotEditor" class="slot-editor-mini" style="display:none;background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:10px 11px;margin-top:10px;">
-            <div id="slotEditorTitle" style="font-weight:800;font-size:12.5px;margin-bottom:2px;"></div>
-            <p class="cell-muted" style="font-size:11px;margin:0 0 8px;line-height:1.45;">이날 출근 선생님을 참고해서 정원을 정해보세요.</p>
-
-            <div id="slotTeacherChips" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px;"></div>
-
-            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:2px 9px;">
-              <div id="slotInputRows"></div>
-            </div>
-
-            <div class="form-row" style="margin-top:9px;gap:6px;">
-              <div class="field" style="flex:1;">
-                <label>새 시간대 (선택)</label>
-                <input type="text" id="newSlotTime" placeholder="예: 저녁 8시">
-              </div>
-              <div class="field" style="flex:0 0 62px;">
-                <label>정원</label>
-                <input type="number" id="newSlotCapacity" placeholder="3" min="1">
-              </div>
-            </div>
-            <button class="btn btn-primary" style="width:100%;margin-top:7px;font-size:12.5px;padding:8px;" onclick="saveSlotEditor()">저장</button>
-          </div>
-            </div>
-
-            <div>
-              <div class="cell-muted" style="font-size:12px;font-weight:700;margin-bottom:6px;">이번 주 타임별 등원 인원 <span class="hint">숫자 클릭 시 명단</span></div>
+              <div class="cell-muted" style="font-size:12px;font-weight:700;margin-bottom:6px;">타임별 등원 인원 <span style="font-weight:400;">· 숫자를 누르면 명단</span></div>
               <div id="slotHeadcountRef" style="overflow-x:auto;"></div>
+              <div style="background:#FFF6EC;border:1px solid #F6DCC0;border-radius:var(--radius-sm);padding:8px 10px;margin-top:9px;font-size:11.5px;color:#8A5A2B;">
+                보기 전용 · <b style="color:#E8833A;">주황 +숫자</b> = 열어둔 보강 자리
+              </div>
             </div>
 
             <div>
-              <div class="cell-muted" style="font-size:12px;font-weight:700;margin-bottom:6px;">선생님 출근 캘린더</div>
-              <div class="toolbar" style="margin-bottom:8px;">
-                <button type="button" class="btn btn-ghost btn-sm" onclick="shiftRefTeacherCalMonth(-1)">‹</button>
-                <span id="refTeacherCalMonthLabel" style="font-size:13px;font-weight:800;">-</span>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="shiftRefTeacherCalMonth(1)">›</button>
+              <div class="toolbar" style="margin-bottom:4px;justify-content:space-between;">
+                <span style="font-weight:800;font-size:13.5px;">② 선생님 캘린더</span>
+                <span style="display:flex;align-items:center;gap:4px;">
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="shiftRefTeacherCalMonth(-1)">‹</button>
+                  <span id="refTeacherCalMonthLabel" style="font-size:13px;font-weight:800;">-</span>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="shiftRefTeacherCalMonth(1)">›</button>
+                </span>
               </div>
+              <p class="cell-muted" style="font-size:11.5px;margin:0 0 9px;">선생님이 한 명이라도 있는 날 = <b>학원 여는 날</b>. 아무도 없으면 <b>휴원</b>이라 학생이 그 날을 못 고릅니다</p>
               <div class="cal-weekdays">
                 <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
               </div>
               <div class="bigcal-grid" id="refTeacherCalGrid" style="gap:3px;"></div>
+              <div id="slotCalLegend" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;font-size:11px;"></div>
+              <div id="slotDayPanel" style="display:none;margin-top:12px;"></div>
             </div>
           </div>
         </div>
@@ -2429,6 +2426,17 @@ db.ref('teachers').on('value', snap => {
   if(currentView === 'staff'){ renderStaffList(); renderStaffDayStatus(); renderStaffCal(); }
   if(currentView === 'attendance') renderRefTeacherCal();
 });
+db.ref('slotBase').on('value', snap => {
+  slotBase = snap.val() || {};
+  scheduleSlotPlanSync();
+  if(currentView === 'attendance'){ if(typeof renderSlotBaseTable === 'function') renderSlotBaseTable(); if(typeof renderRefTeacherCal === 'function') renderRefTeacherCal(); }
+}, () => {});
+db.ref('slotDate').on('value', snap => {
+  slotDate = snap.val() || {};
+  scheduleSlotPlanSync();
+  if(currentView === 'attendance' && typeof renderRefTeacherCal === 'function') renderRefTeacherCal();
+}, () => {});
+
 db.ref('teacherExceptions').on('value', snap => {
   teacherExceptions = snapshotToArray(snap.val());
   if(currentView === 'dashboard') renderDashCalendar();
@@ -3427,7 +3435,9 @@ function renderTimetableHeadcount(targetId){
       <td class="tt-sub-time">${t}</td>
       ${allDays.map((d,i) => {
         const n = countElemAt(d, t, weekDates[i]);
-        return `<td>${n ? `<button type="button" class="tc-count tc-elem" onclick="showTimetableStudents('${d}','E:${t}','${popupId}','${weekDates[i]}')">${n}</button>` : `<span class="tc-empty">-</span>`}</td>`;
+        const op = slotOpenAt(weekDates[i], t);
+        const opHtml = op > 0 ? `<div style="font-size:9px;color:#E8833A;font-weight:800;line-height:1.15;">+${op}</div>` : '';
+        return `<td>${n ? `<button type="button" class="tc-count tc-elem" onclick="showTimetableStudents('${d}','E:${t}','${popupId}','${weekDates[i]}')">${n}</button>` : `<span class="tc-empty">-</span>`}${opHtml}</td>`;
       }).join('')}
     </tr>`).join('');
 
@@ -3448,7 +3458,9 @@ function renderTimetableHeadcount(targetId){
         const n = countSecAt(d, t, weekDates[i]);
         const extra = extraCountAt(weekDates[i], t);
         const label = extra > 0 ? `${n} <span style="color:var(--color-primary);font-weight:800;">(${extra})</span>` : `${n}`;
-        return `<td>${(n || extra) ? `<button type="button" class="tc-count" onclick="showTimetableStudents('${d}','${t}','${popupId}','${weekDates[i]}')">${label}</button>` : `<span class="tc-empty">-</span>`}</td>`;
+        const op = slotOpenAt(weekDates[i], t);
+        const opHtml = op > 0 ? `<div style="font-size:9px;color:#E8833A;font-weight:800;line-height:1.15;">+${op}</div>` : '';
+        return `<td>${(n || extra) ? `<button type="button" class="tc-count" onclick="showTimetableStudents('${d}','${t}','${popupId}','${weekDates[i]}')">${label}</button>` : `<span class="tc-empty">-</span>`}${opHtml}</td>`;
       }).join('')}
     </tr>`).join('');
 
@@ -3485,6 +3497,15 @@ function renderTimetableHeadcount(targetId){
       }).join('')}
     </tr>`;
 
+  const openSeatRow = `
+    <tr class="tt-total">
+      <td style="color:#C4722A;">보강</td>
+      ${allDays.map((d,i) => {
+        const tot = slotOpenDayTotal(weekDates[i]);
+        return `<td style="color:#E8833A;font-weight:800;">${tot ? '+' + tot : '·'}</td>`;
+      }).join('')}
+    </tr>`;
+
   box.innerHTML = weekNav + `
     <table class="timetable-headcount">
       <thead>
@@ -3498,6 +3519,7 @@ function renderTimetableHeadcount(targetId){
         ${middleTotalRow}
         ${highTotalRow}
         ${combinedTotalRow}
+        ${openSeatRow}
       </tbody>
     </table>
     <div id="${popupId}"></div>`;
@@ -5852,11 +5874,46 @@ function classTimesOf(day){
 const CT_QUICK = ['09:00','12:00','15:30','16:00','16:30','17:30','18:30','19:30'];
 let ctOpenDay = null;
 
-const SLOT_EXTRA_DEFAULT = 3;                       // 평일 모든 타임 +3명
+/* ---- 보강 자리 : 요일 기본값(slotBase) + 그 날만 따로(slotDate) ---- */
+let slotBase = {};        // slotBase/<요일>/<시간>  = 보강으로 더 받을 인원
+let slotDate = {};        // slotDate/<날짜>/<시간>  = 그 날만 쓰는 값 (있으면 기본값보다 우선)
+
+const SLOT_EXTRA_DEFAULT = 3;                       // 아직 기본값을 한 번도 안 정했을 때만 쓰는 예전 값
 const SLOT_EXTRA_SPECIAL = { '토09:00': 6, '토12:00': 15 };
-function slotExtraFor(dayLabel, time){
+function slotLegacyExtra(dayLabel, time){
   const k = dayLabel + time;
   return SLOT_EXTRA_SPECIAL[k] !== undefined ? SLOT_EXTRA_SPECIAL[k] : SLOT_EXTRA_DEFAULT;
+}
+function slotBaseSet(){ return Object.keys(slotBase || {}).length > 0; }
+
+// 그 날 · 그 시간에 열어둔 보강 자리 수
+function slotOpenAt(dateStr, time){
+  const dn = slotDate[dateStr];
+  if(dn && dn[time] !== undefined) return Number(dn[time]) || 0;
+  const day = weekdayLabelOf(dateStr);
+  const bn = slotBase[day];
+  if(bn && bn[time] !== undefined) return Number(bn[time]) || 0;
+  return slotBaseSet() ? 0 : slotLegacyExtra(day, time);
+}
+// 그 요일 / 그 날에 열려 있는 시간 목록
+function slotTimesOfDay(day){
+  const set = new Set(classTimesOf(day));
+  Object.keys(slotBase[day] || {}).forEach(t => set.add(t));
+  return set;
+}
+function slotTimesOfDate(dateStr){
+  const set = slotTimesOfDay(weekdayLabelOf(dateStr));
+  Object.keys(slotDate[dateStr] || {}).forEach(t => set.add(t));
+  return [...set].sort();
+}
+// 학원 여는 날 = 공휴일이 아니고, 출근하는 선생님이 한 명이라도 있는 날
+function academyOpenOnAdmin(dateStr){
+  if(isHolidayDate(dateStr)) return false;
+  return teachers.some(t => isTeacherWorking(t, dateStr));
+}
+function slotOpenDayTotal(dateStr){
+  if(!academyOpenOnAdmin(dateStr)) return 0;
+  return slotTimesOfDate(dateStr).reduce((a, t) => a + slotOpenAt(dateStr, t), 0);
 }
 const SLOT_PLAN_DAYS = 70;                          // 오늘부터 70일치만 계산
 
@@ -5874,8 +5931,8 @@ function syncSlotPlan(){
 
   for(let i = 0; i <= SLOT_PLAN_DAYS; i++){
     const date = addDaysStr(today, i);
-    if(isHolidayDate(date)) continue;
     const day = weekdayLabelOf(date);
+    if(!academyOpenOnAdmin(date)){ plan[date] = { __closed: true }; continue; }
     const reg = {};   // 원래 시간표 인원 (정원 계산의 기준)
     const now = {};   // 실제로 그날 올 사람
     students.forEach(s => {
@@ -5887,12 +5944,12 @@ function syncSlotPlan(){
       if(rec && rec.status === '결석') return;       // 결석 처리된 사람은 자리를 비워준다
       now[t] = (now[t] || 0) + 1;
     });
-    const times = classTimesOf(day);                // 원장님이 정한 요일별 수업 시간만
-    if(!times.length) continue;
+    const times = slotTimesOfDate(date);            // 요일 기본값 + 그 날만 따로 연 시간
+    if(!times.length){ plan[date] = { __closed: true }; continue; }
     const node = {};
     times.forEach(t => {
       const r = reg[t] || 0;
-      node[t] = { cap: r + slotExtraFor(day, t), now: now[t] || 0 };
+      node[t] = { cap: r + slotOpenAt(date, t), now: now[t] || 0 };
     });
     plan[date] = node;
   }
@@ -9699,27 +9756,19 @@ function toggleStaffExceptionForDate(teacherId){
    (makeupSlots / absenceRequests / homework Firebase 컬렉션)
 ========================================================= */
 
-/* ===== 보강 가능 시간대 (달력형) ===== */
-let slotCalYear = new Date().getFullYear();
-let slotCalMonth = new Date().getMonth();
+/* ===== 보강 자리 관리 — ① 요일 기본값  ② 선생님 캘린더 + 날짜별 손보기 ===== */
 let selectedSlotDate = null;
-
-function shiftSlotCalMonth(delta){
-  slotCalMonth += delta;
-  if(slotCalMonth < 0){ slotCalMonth = 11; slotCalYear--; }
-  if(slotCalMonth > 11){ slotCalMonth = 0; slotCalYear++; }
-  renderMakeupSlotList();
-}
+let slotDayDraft = null;                 // 날짜 패널에서 고치는 중인 값 {시간: 인원}
+let refTeacherCalYear = new Date().getFullYear();
+let refTeacherCalMonth = new Date().getMonth();
 
 function slotBookedCountAdmin(slotId){
   return absenceRequests.filter(r => r.makeupSlotId === slotId && r.status !== 'rejected').length;
 }
-
 function slotsOnDate(dateStr){
   return studentMakeupSlots.filter(s => s.date === dateStr);
 }
-
-// 그 요일에 정규로 등원하는 중·고등부 학생 수를 시간대별로 집계 (정원 정할 때 참고용)
+// 그 요일에 정규로 등원하는 중·고등부 학생 수를 시간대별로 집계 (추가보강 등록에서 사용)
 function weekdayHeadcountRef(dateStr){
   const dLbl = weekdayLabelOf(dateStr);
   const secondary = students.filter(s => {
@@ -9734,10 +9783,6 @@ function weekdayHeadcountRef(dateStr){
   return byTime;
 }
 
-/* ===== 참고용: 선생님 출근 이름 캘린더 (한 달 전체) ===== */
-let refTeacherCalYear = new Date().getFullYear();
-let refTeacherCalMonth = new Date().getMonth();
-
 function shiftRefTeacherCalMonth(delta){
   refTeacherCalMonth += delta;
   if(refTeacherCalMonth < 0){ refTeacherCalMonth = 11; refTeacherCalYear--; }
@@ -9745,121 +9790,263 @@ function shiftRefTeacherCalMonth(delta){
   renderRefTeacherCal();
 }
 
+/* ---------- ① 요일 기본값 표 ---------- */
+const SLOT_BASE_DAYS = ['월','화','수','목','금','토'];
+function slotEditableTimes(day){
+  const set = new Set(classTimesOf(day));
+  students.forEach(s => { const t = getDayTime(s, day); if(t) set.add(t); });
+  Object.keys(slotBase[day] || {}).forEach(t => set.add(t));
+  return set;
+}
+function renderSlotBaseTable(){
+  const box = document.getElementById('slotBaseTable');
+  if(!box) return;
+  const editable = {};
+  const colSet = new Set();
+  SLOT_BASE_DAYS.forEach(d => { editable[d] = slotEditableTimes(d); editable[d].forEach(t => colSet.add(t)); });
+  const cols = [...colSet].sort();
+  if(!cols.length){ box.innerHTML = `<div class="cell-muted" style="font-size:12px;">등록된 수업 시간이 없습니다.</div>`; return; }
+  const configured = slotBaseSet();
+  const head = `<tr><th style="width:42px;"></th>${cols.map(t => `<th>${t}</th>`).join('')}</tr>`;
+  const rows = SLOT_BASE_DAYS.map(d => `
+    <tr>
+      <td style="font-weight:800;">${d}</td>
+      ${cols.map(t => {
+        if(!editable[d].has(t)) return `<td class="cell-muted">·</td>`;
+        const cur = (slotBase[d] || {})[t];
+        const v = cur !== undefined ? Number(cur) : (configured ? 0 : slotLegacyExtra(d, t));
+        return `<td><input type="number" min="0" class="slot-base-in" data-day="${d}" data-time="${t}" value="${v}"></td>`;
+      }).join('')}
+    </tr>`).join('');
+  box.innerHTML = `<table class="slot-base-table">${head}${rows}</table>`;
+}
+function readSlotBaseInputs(){
+  const next = {};
+  document.querySelectorAll('#slotBaseTable .slot-base-in').forEach(el => {
+    const d = el.dataset.day, t = el.dataset.time;
+    const v = parseInt(el.value, 10);
+    if(!next[d]) next[d] = {};
+    next[d][t] = (isNaN(v) || v < 0) ? 0 : v;
+  });
+  return next;
+}
+function slotSaveBaseOnly(){
+  const next = readSlotBaseInputs();
+  slotBase = next;
+  db.ref('slotBase').set(next);
+  scheduleSlotPlanSync();
+  renderSlotBaseTable();
+  showToast('요일 기본값을 저장했어요.');
+}
+function slotApplyBaseToMonth(monthOffset){
+  const next = readSlotBaseInputs();
+  const base = new Date(refTeacherCalYear, refTeacherCalMonth + (monthOffset || 0), 1);
+  const y = base.getFullYear(), m = base.getMonth();
+  const days = new Date(y, m + 1, 0).getDate();
+  const dates = [];
+  for(let d = 1; d <= days; d++) dates.push(`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+  const already = dates.filter(ds => slotDate[ds]);
+
+  slotBase = next;
+  db.ref('slotBase').set(next);
+
+  if(already.length && !confirm(`${y}년 ${m+1}월에 따로 정해 둔 날이 ${already.length}일 있어요.\n요일 기본값으로 덮어쓸까요?\n\n[취소] 를 누르면 그 날들은 그대로 둡니다.`)){
+    scheduleSlotPlanSync();
+    renderSlotBaseTable();
+    showToast(`기본값을 저장했어요. 따로 정해 둔 ${already.length}일은 그대로 둡니다.`);
+    return;
+  }
+  const upd = {};
+  dates.forEach(ds => { upd[ds] = null; });     // 날짜별 예외를 지우면 요일 기본값이 그대로 적용된다
+  db.ref('slotDate').update(upd);
+  scheduleSlotPlanSync();
+  renderSlotBaseTable();
+  showToast(`${y}년 ${m+1}월 전체에 요일 기본값을 적용했어요.`);
+}
+
+/* ---------- ② 선생님 캘린더 ---------- */
 function renderRefTeacherCal(){
+  renderSlotBaseTable();
   const label = document.getElementById('refTeacherCalMonthLabel');
   const grid = document.getElementById('refTeacherCalGrid');
   if(!label || !grid) return;
   label.textContent = `${refTeacherCalYear}년 ${refTeacherCalMonth + 1}월`;
 
-  const today = new Date();
-  const todayStr2 = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  const tToday = todayStr();
   const firstDay = new Date(refTeacherCalYear, refTeacherCalMonth, 1).getDay();
   const daysInMonth = new Date(refTeacherCalYear, refTeacherCalMonth + 1, 0).getDate();
 
   let html = '';
-  for(let i = 0; i < firstDay; i++) html += `<div class="bigcal-cell" style="min-height:44px;"></div>`;
+  for(let i = 0; i < firstDay; i++) html += `<div class="bigcal-cell empty" style="min-height:58px;"></div>`;
   for(let d = 1; d <= daysInMonth; d++){
     const dateStr = `${refTeacherCalYear}-${String(refTeacherCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const dow = new Date(dateStr + 'T00:00:00').getDay();
-    const isToday = dateStr === todayStr2;
-    const working = teachers.filter(t => isTeacherWorking(t, dateStr));
+    const hol = holidayNameOf(dateStr);
+    const working = hol ? [] : teachers.filter(t => isTeacherWorking(t, dateStr));
+    const open = academyOpenOnAdmin(dateStr);
+    const seats = open ? slotOpenDayTotal(dateStr) : 0;
     const numColor = dow === 0 ? '#D64550' : dow === 6 ? '#378ADD' : 'inherit';
-    const todayStyle = isToday ? 'outline:2px solid var(--color-primary);outline-offset:-2px;' : '';
+    let style = 'min-height:58px;flex-direction:column;align-items:stretch;gap:2px;padding:4px 5px;cursor:pointer;';
+    if(!open && !hol) style += 'background:var(--color-surface-alt);';
+    else if(open && seats > 0) style += 'background:#FFF7EE;border-color:#F0CFA8;';
+    if(dateStr === selectedSlotDate) style += 'outline:2px solid var(--color-text);outline-offset:-2px;';
+    else if(dateStr === tToday) style += 'outline:2px solid var(--color-primary);outline-offset:-2px;';
     const names = working.map(t => {
       const p = teacherPastel(t.color);
-      return `<span class="bc-teacher-name" style="background:${p.bg};color:${p.text};font-size:9px;padding:1px 4px;" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</span>`;
+      return `<span style="display:block;background:${p.bg};color:${p.text};font-size:9px;font-weight:700;padding:1px 4px;border-radius:4px;overflow:hidden;white-space:nowrap;" title="${escapeHtml(t.name)}">${escapeHtml(t.name.slice(0,1))}</span>`;
     }).join('');
-    html += `<div class="bigcal-cell${holidayClass(dateStr)}" style="min-height:44px;${todayStyle}"><div class="bc-dateline"><span class="bc-num" style="font-size:11px;color:${numColor};">${d}</span>${names}</div>${holidayMiniHtml(dateStr)}</div>`;
-  }
-  grid.innerHTML = html;
-}
-
-function renderMakeupSlotList(){
-  const label = document.getElementById('slotCalMonthLabel');
-  const grid = document.getElementById('slotCalGrid');
-  if(!label || !grid) return;
-  label.textContent = `${slotCalYear}년 ${slotCalMonth + 1}월`;
-  renderTimetableHeadcount('slotHeadcountRef');
-
-  const today = new Date().toISOString().slice(0,10);
-  const firstDay = new Date(slotCalYear, slotCalMonth, 1).getDay();
-  const daysInMonth = new Date(slotCalYear, slotCalMonth + 1, 0).getDate();
-
-  let html = '';
-  for(let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty" style="aspect-ratio:auto;min-height:38px;"></div>`;
-  for(let d = 1; d <= daysInMonth; d++){
-    const dateStr = `${slotCalYear}-${String(slotCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const slots = slotsOnDate(dateStr);
-    const totalCap = slots.reduce((sum, s) => sum + (s.capacity || 0), 0);
-    const totalBooked = slots.reduce((sum, s) => sum + slotBookedCountAdmin(s.id), 0);
-    const remain = totalCap - totalBooked;
-    const isPast = dateStr < today;
-    let cls = 'cal-cell';
-    if(totalCap > 0) cls += ' teacher-cal-work';
-    if(dateStr === selectedSlotDate) cls += ' selected';
-    cls += holidayClass(dateStr);
-    html += `<div class="${cls}" style="aspect-ratio:auto;min-height:38px;flex-direction:column;${isPast ? 'opacity:0.4;' : ''}" onclick="selectSlotDate('${dateStr}')">
-      <span class="cal-num" style="font-size:11px;">${d}</span>
-      ${holidayMiniHtml(dateStr)}
-      ${totalCap > 0 ? `<div style="font-size:8.5px;color:${remain <= 0 ? 'var(--color-danger)' : 'var(--color-primary)'};font-weight:800;">${remain <= 0 ? '마감' : `${remain}/${totalCap}자리`}</div>` : ''}
-    </div>`;
+    const foot = !open
+      ? `<div style="font-size:8.5px;color:var(--color-text-muted);line-height:1.2;">${hol ? escapeHtml(hol) + ' · 휴원' : '선생님 없음 · 휴원'}</div>`
+      : (seats > 0 ? `<div style="font-size:9.5px;color:#E8833A;font-weight:800;">+${seats}</div>` : '');
+    html += `<div class="bigcal-cell${holidayClass(dateStr)}" style="${style}" onclick="selectSlotDate('${dateStr}')">
+      <div class="bc-dateline"><span class="bc-num" style="font-size:11px;color:${numColor};">${d}</span></div>
+      ${names}${foot}</div>`;
   }
   grid.innerHTML = html;
 
-  if(selectedSlotDate) renderSlotEditor();
+  const leg = document.getElementById('slotCalLegend');
+  if(leg){
+    leg.innerHTML = teachers.map(t => `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:${t.color};display:inline-block;"></span>${escapeHtml(t.name)}</span>`).join('')
+      + `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#FFE3C4;display:inline-block;"></span>보강 자리 있는 날</span>`
+      + `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--color-surface-alt);border:1px solid var(--color-border);display:inline-block;"></span>휴원</span>`;
+  }
+  renderSlotDayPanel();
 }
 
 function selectSlotDate(dateStr){
-  selectedSlotDate = dateStr;
-  renderMakeupSlotList();
-  // 보강 정원 달력에서 날짜를 누르면 아래 출결 명단도 그 날짜로 함께 이동
+  selectedSlotDate = (selectedSlotDate === dateStr) ? null : dateStr;
+  slotDayDraft = null;
+  renderRefTeacherCal();
   const attInput = document.getElementById('attDate');
-  if(attInput && attInput.value !== dateStr){
+  if(selectedSlotDate && attInput && attInput.value !== dateStr){
     attInput.value = dateStr;
     if(typeof renderAttendance === 'function') renderAttendance();
   }
 }
 
-function renderSlotEditor(){
-  const box = document.getElementById('slotEditor');
-  if(!box || !selectedSlotDate) return;
+/* ---------- 날짜별 손보기 패널 ---------- */
+function slotRegularCountAt(dateStr, time){
+  const day = weekdayLabelOf(dateStr);
+  return students.filter(s => getDayTimeOn(s, day, dateStr) === time).length;
+}
+function renderSlotDayPanel(){
+  const box = document.getElementById('slotDayPanel');
+  if(!box) return;
+  if(!selectedSlotDate){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = 'block';
 
-  const dLbl = weekdayLabelOf(selectedSlotDate);
-  document.getElementById('slotEditorTitle').textContent = `${selectedSlotDate} (${dLbl}) 보강 정원`;
+  const ds = selectedSlotDate;
+  const day = weekdayLabelOf(ds);
+  const hol = holidayNameOf(ds);
+  const custom = !!slotDate[ds];
 
-  // 참고: 이 날짜 출근하는 선생님
-  const workingTeachers = teachers.filter(t => isTeacherWorking(t, selectedSlotDate));
-  document.getElementById('slotTeacherChips').innerHTML = workingTeachers.length
-    ? workingTeachers.map(t => `<span class="teacher-chip" style="cursor:default;background:${t.color}18;border-color:${t.color};color:${teacherPastel(t.color).text};"><span style="width:7px;height:7px;border-radius:50%;background:${t.color};display:inline-block;margin-right:4px;"></span>${escapeHtml(t.name)}</span>`).join('')
-    : `<span class="cell-muted" style="font-size:11.5px;">이날 출근 예정인 선생님이 없습니다.</span>`;
-
-  // 시간대별 정원 입력 — 기존 정규 시간 + 이미 설정된 보강 시간을 합쳐서 표시
-  const ref = weekdayHeadcountRef(selectedSlotDate);
-  const refTimes = Object.keys(ref);
-  const existing = slotsOnDate(selectedSlotDate);
-  const existingByTime = {};
-  existing.forEach(s => { existingByTime[s.time] = s; });
-  const allTimes = [...new Set([...refTimes, ...Object.keys(existingByTime)])].sort();
-
-  const rowsEl = document.getElementById('slotInputRows');
-  if(!allTimes.length){
-    rowsEl.innerHTML = `<p class="cell-muted" style="font-size:12px;">이 날짜에 해당하는 정규 시간대가 없어요. 아래에서 새 시간대를 직접 추가해 주세요.</p>`;
-  }else{
-    rowsEl.innerHTML = allTimes.map((t, i) => {
-      const s = existingByTime[t];
-      const booked = s ? slotBookedCountAdmin(s.id) : 0;
-      return `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;${i < allTimes.length - 1 ? 'border-bottom:1px solid var(--color-border);' : ''}">
-          <div>
-            <div style="font-size:15px;font-weight:700;">${escapeHtml(t)}</div>
-            ${booked ? `<div class="cell-muted" style="font-size:11.5px;margin-top:2px;">신청 ${booked}명 · 이 이하로는 못 줄여요</div>` : ''}
-          </div>
-          <input type="number" class="slot-cap-input" data-time="${escapeHtml(t)}" data-min="${booked}" min="${booked}" value="${s ? s.capacity : ''}" placeholder="0"
-            style="width:70px;text-align:center;font-size:16px;font-weight:700;flex-shrink:0;">
-        </div>`;
-    }).join('');
+  if(!slotDayDraft){
+    slotDayDraft = {};
+    slotTimesOfDate(ds).forEach(t => { slotDayDraft[t] = slotOpenAt(ds, t); });
   }
+  const times = Object.keys(slotDayDraft).sort();
+
+  const badge = custom
+    ? `<span style="background:#FFE9D6;color:#B5661F;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;">이 날만 따로 정함</span>`
+    : `<span style="background:#EEE9FF;color:#6B4FD8;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;">요일 기본값 적용됨</span>`;
+
+  const chips = [...teachers].sort((x, y) => (isTeacherWorking(y, ds) ? 1 : 0) - (isTeacherWorking(x, ds) ? 1 : 0)).map(t => {
+    const on = isTeacherWorking(t, ds);
+    return `<button type="button" onclick="slotToggleTeacher('${t.id}')" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid ${on ? 'var(--color-text)' : 'var(--color-border)'};background:${on ? 'var(--color-surface)' : 'var(--color-surface-alt)'};color:${on ? 'var(--color-text)' : 'var(--color-text-muted)'};">
+      <span style="width:8px;height:8px;border-radius:50%;background:${on ? t.color : '#C9CDD4'};display:inline-block;"></span>${escapeHtml(t.name)}${on ? '' : ' <span style="font-size:10.5px;font-weight:400;">쉼</span>'}</button>`;
+  }).join('');
+
+  const cards = times.map(t => `
+    <div style="border:1px solid var(--color-border);border-radius:var(--radius-md);padding:9px 11px;min-width:152px;background:var(--color-surface);">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px;">
+        <span style="font-weight:800;font-size:13px;">${escapeHtml(t)}</span>
+        <span style="background:#EAF1FB;color:#3568D4;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;">올 사람 ${slotRegularCountAt(ds, t)}명</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 10px;font-weight:800;" onclick="slotDraftStep('${t}',-1)">−</button>
+        <input type="number" min="0" class="slot-day-in" data-time="${escapeHtml(t)}" value="${slotDayDraft[t]}" oninput="slotDraftSet('${t}', this.value)" style="width:48px;text-align:center;font-weight:800;">
+        <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 10px;font-weight:800;" onclick="slotDraftStep('${t}',1)">＋</button>
+        <span class="cell-muted" style="font-size:11px;">명 더</span>
+      </div>
+    </div>`).join('');
+
+  box.innerHTML = `
+    <div style="background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:13px 14px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:800;font-size:14px;">${Number(ds.slice(5,7))}월 ${Number(ds.slice(8,10))}일 (${day})</span>${badge}
+        ${hol ? `<span style="color:#AE5560;font-size:11.5px;font-weight:700;">${escapeHtml(hol)} · 휴원</span>` : ''}
+      </div>
+      <p class="cell-muted" style="font-size:11.5px;margin:3px 0 10px;">이 날만 다르게 하고 싶으면 여기서 고치세요</p>
+
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">출근 선생님 <span class="cell-muted" style="font-weight:400;">— 눌러서 켜고 끄기. 아무도 없으면 그 날은 휴원</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">${chips || '<span class="cell-muted" style="font-size:11.5px;">등록된 조교 선생님이 없습니다.</span>'}</div>
+
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">보강 자리</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        ${cards}
+        <div style="border:1.5px dashed var(--color-border);border-radius:var(--radius-md);padding:9px 11px;min-width:152px;display:flex;flex-direction:column;justify-content:center;">
+          <button type="button" class="btn btn-ghost btn-sm" style="font-weight:700;" onclick="slotAddTimeToDay()">＋ 시간대 추가</button>
+          <span class="cell-muted" style="font-size:10.5px;margin-top:3px;">없는 시간도 열 수 있어요</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="slotSaveDay()">이 날만 저장</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="slotResetDay()">요일 기본값으로 되돌리기</button>
+        <button type="button" class="btn btn-sm" style="margin-left:auto;border:1px solid #E4AEB3;color:#AE5560;background:var(--color-surface);font-weight:700;" onclick="slotCloseDay()">이 날 휴원으로</button>
+      </div>
+    </div>`;
+}
+function slotDraftSet(t, v){
+  if(!slotDayDraft) return;
+  const n = parseInt(v, 10);
+  slotDayDraft[t] = (isNaN(n) || n < 0) ? 0 : n;
+}
+function slotDraftStep(t, d){
+  if(!slotDayDraft) return;
+  slotDayDraft[t] = Math.max(0, (slotDayDraft[t] || 0) + d);
+  renderSlotDayPanel();
+}
+function slotAddTimeToDay(){
+  const raw = prompt('열고 싶은 시간을 적어주세요.  (예: 20:00, 저녁 8시)');
+  if(!raw) return;
+  const t = normalizeSlotInput(raw);
+  if(!/^\d{2}:\d{2}$/.test(t)){ showToast('시간을 9:00 처럼 적어주세요.'); return; }
+  if(!slotDayDraft) slotDayDraft = {};
+  if(slotDayDraft[t] === undefined) slotDayDraft[t] = 1;
+  renderSlotDayPanel();
+}
+function slotToggleTeacher(id){
+  if(!selectedSlotDate) return;
+  toggleTeacherWorkDate(id, selectedSlotDate);   // teacherExceptions 리스너가 화면을 다시 그린다
+}
+function slotSaveDay(){
+  if(!selectedSlotDate || !slotDayDraft) return;
+  const node = {};
+  Object.keys(slotDayDraft).forEach(t => { node[t] = slotDayDraft[t] || 0; });
+  db.ref('slotDate/' + selectedSlotDate).set(node);
+  scheduleSlotPlanSync();
+  showToast(`${selectedSlotDate} 보강 자리를 저장했어요.`);
+}
+function slotResetDay(){
+  if(!selectedSlotDate) return;
+  db.ref('slotDate/' + selectedSlotDate).remove();
+  slotDayDraft = null;
+  scheduleSlotPlanSync();
+  showToast('요일 기본값으로 되돌렸어요.');
+}
+function slotCloseDay(){
+  if(!selectedSlotDate) return;
+  const working = teachers.filter(t => isTeacherWorking(t, selectedSlotDate));
+  if(!working.length){ showToast('이미 휴원인 날이에요.'); return; }
+  if(!confirm(`${selectedSlotDate} 을(를) 휴원으로 바꿀까요?\n출근 선생님 ${working.length}명이 모두 빠지고, 학생이 그 날을 고를 수 없게 됩니다.`)) return;
+  working.forEach(t => toggleTeacherWorkDate(t.id, selectedSlotDate));
+  showToast('휴원으로 바꿨어요.');
+}
+
+function renderMakeupSlotList(){
+  renderTimetableHeadcount('slotHeadcountRef');
+  renderRefTeacherCal();
 }
 
 function renderExtraMakeupSection(){
@@ -9976,42 +10163,6 @@ function normalizeSlotInput(raw){
   if(am && h === 12) h = 0;
   if(h > 23 || mi > 59) return v;
   return String(h).padStart(2,'0') + ':' + String(mi).padStart(2,'0');
-}
-
-function saveSlotEditor(){
-  if(!selectedSlotDate) return;
-  const inputs = document.querySelectorAll('#slotInputRows .slot-cap-input');
-  inputs.forEach(input => {
-    const time = input.dataset.time;
-    const min = parseInt(input.dataset.min, 10) || 0;
-    const val = parseInt(input.value, 10) || 0;
-    const existing = slotsOnDate(selectedSlotDate).find(s => s.time === time);
-    if(val < min){
-      alert(`${time} 시간대는 이미 ${min}명이 신청해서, ${min}명 미만으로 줄일 수 없어요.`);
-      return;
-    }
-    if(val > 0){
-      if(existing) db.ref('makeupSlots/' + existing.id).update({ capacity: val });
-      else db.ref('makeupSlots').push({ date: selectedSlotDate, time, capacity: val, createdAt: Date.now() });
-    }else if(existing){
-      if(slotBookedCountAdmin(existing.id) > 0){
-        alert(`${time} 시간대는 신청한 학생이 있어서 0으로 만들 수 없어요.`);
-      }else{
-        db.ref('makeupSlots/' + existing.id).remove();
-      }
-    }
-  });
-
-  const newTime = normalizeSlotInput(document.getElementById('newSlotTime').value);
-  const newCap = parseInt(document.getElementById('newSlotCapacity').value, 10);
-  if(newTime && newCap > 0){
-    db.ref('makeupSlots').push({ date: selectedSlotDate, time: newTime, capacity: newCap, createdAt: Date.now() });
-    document.getElementById('newSlotTime').value = '';
-    document.getElementById('newSlotCapacity').value = '';
-  }
-
-  showToast('보강 정원이 저장되었습니다.');
-  renderExtraMakeupSection();
 }
 
 /* ===== 보강 승인 대기 / 확정 명단 ===== */
