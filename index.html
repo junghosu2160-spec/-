@@ -1480,6 +1480,51 @@ tr.row-left{background:#FFFBFA !important;}
       <!-- ================= 출결 관리 ================= -->
       <section class="view" id="view-attendance">
 
+        <!-- ===== 시험기간 보강관리 (맨 위 · 기본은 접힘) ===== -->
+        <div class="card section-gap">
+          <div class="exam-mk-head">
+            <div class="exam-mk-title" onclick="toggleExamMakeupCard()">
+              <span id="examMakeupToggleIcon">▸</span>
+              <b>시험기간 보강관리</b>
+              <span class="exam-mk-count" id="examMakeupCount"></span>
+            </div>
+            <div class="exam-mk-tools" id="examMakeupTools" style="display:none;">
+              <select id="examMakeupTermFilter" onchange="setExamBonusMonth(this.value)"></select>
+              <select id="examMakeupSchoolFilter" onchange="setExamMakeupSchool(this.value)"></select>
+              <span class="emk-grades" id="examMakeupGradeChips"></span>
+              <select id="examMakeupSortMode" onchange="renderExamMakeupPanel()">
+                <option value="grade">학년순</option>
+                <option value="school">학교순</option>
+              </select>
+              <button type="button" class="exam-slot-btn" onclick="toggleExamSlotPanel()">
+                <span id="examSlotToggleIcon">▸</span> 시간대 설정
+              </button>
+              <label class="exam-slot-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="켜면 학생페이지에 이 기간 시험보강 신청 카드가 보입니다">
+                <input type="checkbox" id="studentApplyExam" onchange="setStudentApplyExam(this.checked)" style="margin:0;"> 학생 신청 받기
+              </label>
+              <span class="hint exam-mk-desc" style="margin-left:auto;">시험 달에 보강을 몇 회 더 받을지 정해 두세요</span>
+            </div>
+          </div>
+          <div id="examMakeupCardBody" style="display:none;margin-top:10px;">
+          <div id="examMakeupPickInfo" class="exam-mk-pick" style="display:none;"></div>
+          <div id="examBonusBulk"></div>
+          <div id="examSlotPanel" style="display:none;margin-bottom:14px;padding:10px 12px;background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <input type="date" id="examSlotDateInput" style="flex:1;min-width:120px;padding:7px 9px;border:1px solid var(--color-border);border-radius:8px;font-size:12.5px;">
+              <input type="time" id="examSlotTimeInput" style="flex:1;min-width:100px;padding:7px 9px;border:1px solid var(--color-border);border-radius:8px;font-size:12.5px;">
+              <input type="number" id="examSlotCapacityInput" placeholder="정원" value="5" min="1" style="width:70px;padding:7px 9px;border:1px solid var(--color-border);border-radius:8px;font-size:12.5px;">
+              <button class="btn btn-primary btn-sm" id="examSlotSubmitBtn" onclick="addExamSlot()">추가</button>
+              <button class="btn btn-ghost btn-sm" id="examSlotCancelEditBtn" style="display:none;" onclick="cancelEditExamSlot()">취소</button>
+            </div>
+            <div id="examSlotList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+
+          <div id="examMakeupGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;"></div>
+          <div id="examBonusFoot"></div>
+          <div id="examMakeupEditPanel"></div>
+          </div>
+        </div>
+
         <div class="card" id="studentReqCard" style="margin-bottom:14px;"></div>
         <div class="card" id="matReqCard" style="margin-bottom:14px;"></div>
 
@@ -1588,50 +1633,6 @@ tr.row-left{background:#FFFBFA !important;}
               </div>
               <div class="cal-grid" id="attDatePopupGrid"></div>
             </div>
-          </div>
-        </div>
-        <!-- ===== 시험기간 보강관리 (펼침 · 출결 위) ===== -->
-        <div class="card section-gap">
-          <div class="exam-mk-head">
-            <div class="exam-mk-title" onclick="toggleExamMakeupCard()">
-              <span id="examMakeupToggleIcon">▾</span>
-              <b>시험기간 보강관리</b>
-              <span class="exam-mk-count" id="examMakeupCount"></span>
-            </div>
-            <div class="exam-mk-tools" id="examMakeupTools">
-              <select id="examMakeupTermFilter" onchange="setExamBonusMonth(this.value)"></select>
-              <select id="examMakeupSchoolFilter" onchange="setExamMakeupSchool(this.value)"></select>
-              <span class="emk-grades" id="examMakeupGradeChips"></span>
-              <select id="examMakeupSortMode" onchange="renderExamMakeupPanel()">
-                <option value="grade">학년순</option>
-                <option value="school">학교순</option>
-              </select>
-              <button type="button" class="exam-slot-btn" onclick="toggleExamSlotPanel()">
-                <span id="examSlotToggleIcon">▸</span> 시간대 설정
-              </button>
-              <label class="exam-slot-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="켜면 학생페이지에 이 기간 시험보강 신청 카드가 보입니다">
-                <input type="checkbox" id="studentApplyExam" onchange="setStudentApplyExam(this.checked)" style="margin:0;"> 학생 신청 받기
-              </label>
-              <span class="hint exam-mk-desc" style="margin-left:auto;">시험 달에 보강을 몇 회 더 받을지 정해 두세요</span>
-            </div>
-          </div>
-          <div id="examMakeupCardBody" style="display:block;margin-top:10px;">
-          <div id="examMakeupPickInfo" class="exam-mk-pick" style="display:none;"></div>
-          <div id="examBonusBulk"></div>
-          <div id="examSlotPanel" style="display:none;margin-bottom:14px;padding:10px 12px;background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:var(--radius-md);">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-              <input type="date" id="examSlotDateInput" style="flex:1;min-width:120px;padding:7px 9px;border:1px solid var(--color-border);border-radius:8px;font-size:12.5px;">
-              <input type="time" id="examSlotTimeInput" style="flex:1;min-width:100px;padding:7px 9px;border:1px solid var(--color-border);border-radius:8px;font-size:12.5px;">
-              <input type="number" id="examSlotCapacityInput" placeholder="정원" value="5" min="1" style="width:70px;padding:7px 9px;border:1px solid var(--color-border);border-radius:8px;font-size:12.5px;">
-              <button class="btn btn-primary btn-sm" id="examSlotSubmitBtn" onclick="addExamSlot()">추가</button>
-              <button class="btn btn-ghost btn-sm" id="examSlotCancelEditBtn" style="display:none;" onclick="cancelEditExamSlot()">취소</button>
-            </div>
-            <div id="examSlotList" style="display:flex;flex-direction:column;gap:5px;"></div>
-          </div>
-
-          <div id="examMakeupGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;"></div>
-          <div id="examBonusFoot"></div>
-          <div id="examMakeupEditPanel"></div>
           </div>
         </div>
 
