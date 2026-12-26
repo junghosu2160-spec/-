@@ -1502,7 +1502,7 @@ tr.row-left{background:#FFFBFA !important;}
               <span style="font-weight:800;font-size:13.5px;">① 요일 기본값</span>
               <span style="background:#EEE9FF;color:#6B4FD8;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;">한 번 정하면 한 달 내내</span>
             </div>
-            <p class="cell-muted" style="font-size:11.5px;margin:0 0 10px;">요일마다 타임별로 <b>보강을 몇 명 더 받을지</b> 적고 「이번 달 전체에 적용」을 누르면 그 달 모든 날에 깔립니다</p>
+            <p class="cell-muted" style="font-size:11.5px;margin:0 0 10px;">요일마다 타임별로 <b>보강을 몇 명 더 받을지</b> 적고 「이번 달 전체에 적용」을 누르면 그 달 모든 날에 깔립니다 · <b>중·고등부 기준</b></p>
             <div id="slotBaseTable" style="overflow-x:auto;"></div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:11px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="slotApplyBaseToMonth(0)">이번 달 전체에 적용</button>
@@ -1517,7 +1517,7 @@ tr.row-left{background:#FFFBFA !important;}
               <div class="cell-muted" style="font-size:12px;font-weight:700;margin-bottom:6px;">타임별 등원 인원 <span style="font-weight:400;">· 숫자를 누르면 명단</span></div>
               <div id="slotHeadcountRef" style="overflow-x:auto;"></div>
               <div style="background:#FFF6EC;border:1px solid #F6DCC0;border-radius:var(--radius-sm);padding:8px 10px;margin-top:9px;font-size:11.5px;color:#8A5A2B;">
-                보기 전용 · <b style="color:#E8833A;">주황 +숫자</b> = 열어둔 보강 자리
+                보기 전용 · <b style="color:#D9342B;">빨간 +숫자</b> = 그 날 실제로 보강 오는 인원 (합계에 포함)
               </div>
             </div>
 
@@ -3435,9 +3435,9 @@ function renderTimetableHeadcount(targetId){
       <td class="tt-sub-time">${t}</td>
       ${allDays.map((d,i) => {
         const n = countElemAt(d, t, weekDates[i]);
-        const op = slotOpenAt(weekDates[i], t);
-        const opHtml = op > 0 ? `<div style="font-size:9px;color:#E8833A;font-weight:800;line-height:1.15;">+${op}</div>` : '';
-        return `<td>${n ? `<button type="button" class="tc-count tc-elem" onclick="showTimetableStudents('${d}','E:${t}','${popupId}','${weekDates[i]}')">${n}</button>` : `<span class="tc-empty">-</span>`}${opHtml}</td>`;
+        const ex = extraCountAt(weekDates[i], t);
+        const lb = ex > 0 ? `${n} <span style="color:#D9342B;font-weight:800;">+${ex}</span>` : `${n}`;
+        return `<td>${(n || ex) ? `<button type="button" class="tc-count tc-elem" onclick="showTimetableStudents('${d}','E:${t}','${popupId}','${weekDates[i]}')">${lb}</button>` : `<span class="tc-empty">-</span>`}</td>`;
       }).join('')}
     </tr>`).join('');
 
@@ -3457,10 +3457,8 @@ function renderTimetableHeadcount(targetId){
       ${allDays.map((d,i) => {
         const n = countSecAt(d, t, weekDates[i]);
         const extra = extraCountAt(weekDates[i], t);
-        const label = extra > 0 ? `${n} <span style="color:var(--color-primary);font-weight:800;">(${extra})</span>` : `${n}`;
-        const op = slotOpenAt(weekDates[i], t);
-        const opHtml = op > 0 ? `<div style="font-size:9px;color:#E8833A;font-weight:800;line-height:1.15;">+${op}</div>` : '';
-        return `<td>${(n || extra) ? `<button type="button" class="tc-count" onclick="showTimetableStudents('${d}','${t}','${popupId}','${weekDates[i]}')">${label}</button>` : `<span class="tc-empty">-</span>`}${opHtml}</td>`;
+        const label = extra > 0 ? `${n} <span style="color:#D9342B;font-weight:800;">+${extra}</span>` : `${n}`;
+        return `<td>${(n || extra) ? `<button type="button" class="tc-count" onclick="showTimetableStudents('${d}','${t}','${popupId}','${weekDates[i]}')">${label}</button>` : `<span class="tc-empty">-</span>`}</td>`;
       }).join('')}
     </tr>`).join('');
 
@@ -3499,10 +3497,10 @@ function renderTimetableHeadcount(targetId){
 
   const openSeatRow = `
     <tr class="tt-total">
-      <td style="color:#C4722A;">보강</td>
+      <td style="color:#D9342B;">보강</td>
       ${allDays.map((d,i) => {
-        const tot = slotOpenDayTotal(weekDates[i]);
-        return `<td style="color:#E8833A;font-weight:800;">${tot ? '+' + tot : '·'}</td>`;
+        const tot = extraCountDayForGrade(weekDates[i], () => true);
+        return `<td style="color:#D9342B;font-weight:800;">${tot ? '+' + tot : '·'}</td>`;
       }).join('')}
     </tr>`;
 
@@ -9796,7 +9794,11 @@ function shiftRefTeacherCalMonth(delta){
 const SLOT_BASE_DAYS = ['월','화','수','목','금','토'];
 function slotEditableTimes(day){
   const set = new Set(classTimesOf(day));
-  students.forEach(s => { const t = getDayTime(s, day); if(t) set.add(t); });
+  students.forEach(s => {                                  // 보강은 중·고등부만 받는다
+    if(String(s.grade || '').startsWith('초')) return;
+    const t = getDayTime(s, day);
+    if(t) set.add(t);
+  });
   Object.keys(slotBase[day] || {}).forEach(t => set.add(t));
   return set;
 }
