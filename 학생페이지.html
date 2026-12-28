@@ -1634,6 +1634,7 @@ function renderReqPanel(){
           <input type="text" value="${escapeHtml(reqMemo)}" oninput="onReqMemo(this.value)" placeholder="예: 감기 때문에 병원 가요">
         </div>
         <button class="nbtn" onclick="submitRequest()" ${(!reqTag || !reqToTime) ? 'disabled' : ''}>${btnLabel}</button>
+        ${(!reqToTime || !reqTag) ? `<div class="note gy" style="margin-top:7px;">${!reqToTime ? '위에서 <b>올 시간</b>을 먼저 눌러주세요.' : '<b>왜 못 오는지</b>를 눌러주세요.'}</div>` : ''}
         <button class="nbtn g" style="margin-top:7px;" onclick="closeReqPanel()">그만두기</button>
       </div>`;
     return;
@@ -1660,6 +1661,7 @@ function renderReqPanel(){
         ${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 수업이 없어요.</div>'}
       </div>
       <button class="nbtn" onclick="submitRequest()" ${!reqToTime ? 'disabled' : ''}>이 날로 수업 잡기</button>
+      ${!reqToTime ? '<div class="note gy" style="margin-top:7px;">위에서 <b>올 시간</b>을 먼저 눌러주세요.</div>' : ''}
       <button class="nbtn g" style="margin-top:6px;" onclick="closeReqPanel()">취소</button>
       <div class="note amb" style="margin-top:8px;"><b>선착순</b>이에요. 꽉 찼으면 <b>대기</b>로 걸리고, 빈자리가 나면 순서대로 자동 확정돼요.</div>
     </div>`;
@@ -1672,7 +1674,7 @@ function submitRequest(){
 
   const needOk = (reqMode === 'move') && (moveTargetState(reqToDate) === 'needok');
 
-  const finish = (gotSeat) => {
+  const finish = (gotSeat, seatErr) => {
     const status = needOk ? 'pending' : (gotSeat ? 'confirmed' : 'waiting');
 
     const payload = {
@@ -1694,17 +1696,24 @@ function submitRequest(){
       payload.ym = ymOf(reqToDate);
     }
     if(needOk) payload.needApproval = true;
-    db.ref('absenceRequests').push(payload);
-    if(reqMode === 'move' && status === 'confirmed'){
-      db.ref('slotPlan/' + reqFromDate + '/' + payload.fromTime + '/now')
-        .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
-    }
-    alert(status === 'pending'
-      ? `선생님께 신청을 보냈어요. 확인하시면 확정돼요.`
-      : status === 'confirmed'
-        ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
-        : `자리가 꽉 차서 대기로 신청했어요. 자리가 나면 순서대로 확정돼요.`);
-    closeReqPanel();
+    if(seatErr) payload.seatError = String((seatErr && seatErr.message) || seatErr);
+
+    const ref = db.ref('absenceRequests').push();
+    ref.set(payload).then(() => {
+      if(reqMode === 'move' && status === 'confirmed'){
+        db.ref('slotPlan/' + reqFromDate + '/' + payload.fromTime + '/now')
+          .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
+      }
+      alert(status === 'pending'
+        ? `선생님께 신청을 보냈어요. 확인하시면 확정돼요.`
+        : status === 'confirmed'
+          ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
+          : `자리가 꽉 차서 대기로 신청했어요. 자리가 나면 순서대로 확정돼요.`);
+      closeReqPanel();
+    }).catch(err => {
+      alert('❗ 신청이 저장되지 않았어요.\n\n' + String((err && err.message) || err)
+        + '\n\n이 문구를 선생님께 그대로 보여주세요.');
+    });
   };
 
   if(needOk){ finish(false); return; }            // 승인 건은 자리를 미리 잡지 않는다
@@ -1715,7 +1724,7 @@ function submitRequest(){
     if(now >= cap) return;                        // 꽉 참 → 중단 → 대기
     cur.now = now + 1;
     return cur;                                   // 자리 확보
-  }, (err, committed) => finish(!err && committed));
+  }, (err, committed) => finish(!err && committed, err));
 }
 
 function cancelMyRequest(id){
