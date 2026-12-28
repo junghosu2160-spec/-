@@ -565,6 +565,10 @@
   .pact.ing{color:#2C5FA8; background:#EAF2FF; border-radius:7px; padding:5px 9px;
     font-weight:800; cursor:default; text-decoration:none;}
 
+  /* 수업 구간 줄 — 한 줄로 */
+  .spanhd .sh-t{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .spanhd .sh-t b{font-size:12.5px; letter-spacing:-.2px;}
+
   /* ===== 2026-12-24 숙제 내준 쌤 ===== */
   .bk-t{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .bk.done .bk-t{text-decoration:none;}
@@ -1874,7 +1878,7 @@ function renderWorkCard(){
       <button type="button" onclick="backToNow()">지금으로</button>
     </div>` : ''}
     <div class="spanhd">
-      <div>${cur.from ? `<b>${mdShort(cur.from)} 수업</b>` : '<b>수업 전</b>'} <span class="arw">→</span> ${cur.to ? `<b>${mdShort(cur.to)} 수업까지</b>` : '<b>다음 수업까지</b>'}</div>
+      <div class="sh-t">${cur.from ? `<b>${mdShort(cur.from)}</b>` : '<b>수업 전</b>'}<span class="arw">→</span>${cur.to ? `<b>${mdShort(cur.to)} 수업까지</b>` : '<b>다음 수업까지</b>'}</div>
       ${dday ? `<span class="dday">${dday}</span>` : ''}
     </div>
 
