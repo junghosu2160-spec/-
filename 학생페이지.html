@@ -1364,7 +1364,11 @@ function renderAttCalendar(){
   const curYm = calYm();
   const moving = (reqMode === 'move' && reqFromDate);
   const baseYm = moving ? ymOf(reqFromDate) : null;
-  if(prev) prev.disabled = (!isAdminView && curYm <= thisYm()) || (moving && curYm <= baseYm);
+  if(prev){
+    // 옮기는 중엔 '앞 달'까지 갈 수 있다 — 1월 수업을 12월에 미리 듣기
+    prev.disabled = (!isAdminView && curYm <= thisYm()) || (moving && curYm <= prevYm(baseYm));
+    prev.classList.toggle('hl', !!moving && curYm === baseYm && !prev.disabled);
+  }
   if(next){
     next.disabled = moving && curYm >= nextYm(baseYm);
     next.classList.toggle('hl', !!moving && curYm === baseYm && !next.disabled);
