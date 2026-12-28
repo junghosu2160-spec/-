@@ -543,6 +543,12 @@
   .rp-b{font-size:10.5px; font-weight:800; background:#EFEAF9; color:#111;
     border-radius:999px; padding:4px 9px;}
 
+  /* ===== 2026-12-28 수업 옮기기 화면 ===== */
+  .slot.on{border:2px solid #7C5BD6; background:#E9E0FD; padding:9px 11px;}
+  .slot.on .seat{color:#5B3FB0; font-weight:800;}
+  .chips.rsn{flex-wrap:nowrap;}
+  .chips.rsn .chip{white-space:nowrap;}
+
   /* ===== 2026-12-24 숙제 내준 쌤 ===== */
   .bk-t{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .bk.done .bk-t{text-decoration:none;}
@@ -1095,7 +1101,7 @@ let mrGrade = null, mrUnit = null, mrLevel = null, mrMemo = '', mrBook = '', mrD
 const SUNEUNG_DATE = '2027-11-18';         // 2028학년도 수능 (현 고2가 치는 시험)
 let myGoal = {};                            // { naesin, suneung, score }
 let spTab = 'cal';
-const REASON_TAGS = ['가족 여행','병가','학교 일정','다른 학원','그 밖에'];
+const REASON_TAGS = ['여행','병가','학교','학원','기타'];
 /* 이 학생의 한 달 기준 횟수 — 원장님 프로그램(한 달 멘트)의 「기준」 칸과 같은 값 */
 function monthBaseOf(){
   const st = currentStudent;
@@ -1623,15 +1629,15 @@ function renderReqPanel(){
         ${slots.length ? slots.map(slotLine).join('') : '<div class="note gy">이 날은 <b>올 수 있는 시간이 없어요.</b> 다른 날을 골라 주세요.</div>'}
         ${needOk ? '<div class="note amb" style="margin-top:9px;"><b>다음 달</b>로 옮기는 거예요. 보내면 <b>선생님이 확인한 뒤</b> 확정돼요.</div>' : ''}
         <div class="fld">
-          <label>왜 못 오나요?</label>
-          <div class="chips">${REASON_TAGS.map(t => `<button type="button" class="chip ${reqTag === t ? 'on' : ''}" onclick="pickReqTag('${t}')">${t}</button>`).join('')}</div>
+          <label>변경 사유</label>
+          <div class="chips rsn">${REASON_TAGS.map(t => `<button type="button" class="chip ${reqTag === t ? 'on' : ''}" onclick="pickReqTag('${t}')">${t}</button>`).join('')}</div>
         </div>
         <div class="fld">
           <label>사유</label>
           <input type="text" value="${escapeHtml(reqMemo)}" oninput="onReqMemo(this.value)" placeholder="예: 감기 때문에 병원 가요">
         </div>
         <button class="nbtn" onclick="submitRequest()" ${(!reqTag || !reqToTime) ? 'disabled' : ''}>${btnLabel}</button>
-        ${(!reqToTime || !reqTag) ? `<div class="note gy" style="margin-top:7px;">${!reqToTime ? '위에서 <b>올 시간</b>을 먼저 눌러주세요.' : '<b>왜 못 오는지</b>를 눌러주세요.'}</div>` : ''}
+        ${(!reqToTime || !reqTag) ? `<div class="note gy" style="margin-top:7px;">${!reqToTime ? '위에서 <b>올 시간</b>을 먼저 눌러주세요.' : '<b>변경 사유</b>를 눌러주세요.'}</div>` : ''}
         <button class="nbtn g" style="margin-top:7px;" onclick="closeReqPanel()">그만두기</button>
       </div>`;
     return;
