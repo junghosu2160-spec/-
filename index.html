@@ -1085,6 +1085,44 @@ tr.row-left{background:#FFFBFA !important;}
        display:inline-flex; align-items:center; gap:4px; color:#111; white-space:nowrap;}
   .tgt i{width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0;}
   .hwline .tgt{margin-left:auto;}
+
+  /* ===== 2026-12-28 공지 · 특정 학생 ===== */
+  .annstu{margin-top:15px;padding-top:13px;border-top:1px dashed var(--color-border);}
+  .annrow{position:relative;}
+  .anninput{width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;font-size:13.5px;}
+  .annsug{position:absolute;left:0;right:0;top:42px;background:#fff;border:1px solid var(--color-border);
+    border-radius:9px;box-shadow:0 6px 18px rgba(20,30,50,.12);padding:5px;z-index:40;max-height:230px;overflow-y:auto;}
+  .annsug .sg{display:block;padding:8px 10px;font-size:13px;font-weight:700;color:var(--color-text);
+    border-radius:7px;cursor:pointer;}
+  .annsug .sg:hover{background:var(--color-surface-alt);}
+  .annsug .sg.none{color:var(--color-text-muted);font-weight:600;cursor:default;}
+  .annsug .sg i{font-style:normal;font-size:11px;font-weight:700;color:var(--color-text-muted);margin-left:6px;}
+  .annpicked{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .annpicked .pk{font-size:12px;font-weight:800;background:#E9E0FD;color:#4B2E9E;
+    border-radius:999px;padding:6px 11px;display:inline-flex;align-items:center;gap:5px;}
+  .annpicked .pk b{color:#7C5BD6;cursor:pointer;}
+  .annnote{font-size:11.5px;font-weight:700;color:#8A6400;background:#FFF6DC;
+    border-radius:8px;padding:8px 11px;margin-top:9px;}
+  .annwrap{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;}
+  @media(max-width:1100px){ .annwrap{grid-template-columns:1fr;} .annright{max-width:320px;} }
+  .pvhd{font-size:11.5px;font-weight:800;color:var(--color-text-muted);margin-bottom:8px;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .pvln{font-size:11px;font-weight:900;background:#E8F3EC;color:#17603F;border-radius:999px;
+    padding:3px 9px;white-space:nowrap;}
+  .pvln.warn{background:#FDEBEA;color:#9B2C22;}
+  .pvphone{border:7px solid #2B2F38;border-radius:22px;background:#EDEAF4;overflow:hidden;}
+  .pvtop{background:#2B2F38;height:17px;display:flex;align-items:center;justify-content:center;gap:4px;}
+  .pvdot{width:3px;height:3px;border-radius:50%;background:#6B7280;}
+  .pvbody{padding:11px;}
+  .pvann{background:#FFF6DC;border:1.5px solid #F0CFA8;border-radius:10px;padding:10px 12px;
+    font-size:13px;color:#4A3A00;line-height:1.5;word-break:keep-all;white-space:pre-wrap;}
+  .pvann .pvempty{color:#B9A57A;}
+  .pvnb{display:inline-block;font-size:10px;font-weight:900;background:var(--color-danger);color:#fff;
+    border-radius:999px;padding:2px 8px;margin-right:7px;vertical-align:1px;}
+  .pvdate{font-size:10.5px;color:#8A6400;opacity:.8;margin-top:4px;}
+  .pvghost{margin-top:9px;background:#fff;border-radius:11px;height:52px;display:flex;
+    align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#C3C7D1;}
+  .pvtip{font-size:11px;font-weight:700;color:var(--color-text-muted);margin-top:9px;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -2063,9 +2101,11 @@ tr.row-left{background:#FFFBFA !important;}
 
         <div class="card">
           <div class="card-title">공지사항 보내기 <span class="hint">학생페이지·학부모페이지 맨 위에 표시돼요 · 조건 비워두면 전체에게 보여요</span></div>
+          <div class="annwrap">
+          <div class="annleft">
           <div class="field">
             <label>내용</label>
-            <textarea id="announceMessage" rows="2" placeholder="예: 이번 주 금요일은 학교 행사로 휴원합니다" style="width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;font-size:13.5px;resize:vertical;"></textarea>
+            <textarea id="announceMessage" rows="3" placeholder="예: 이번 주 금요일은 학교 행사로 휴원합니다" oninput="renderAnnouncePreview()" style="width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;font-size:13.5px;resize:vertical;"></textarea>
           </div>
           <div class="grid grid-3" style="gap:14px;">
             <div>
@@ -2081,7 +2121,31 @@ tr.row-left{background:#FFFBFA !important;}
               <div id="announceSchoolChips" style="display:flex;flex-wrap:wrap;gap:5px;max-height:90px;overflow-y:auto;"></div>
             </div>
           </div>
-          <button class="btn btn-primary" style="margin-top:12px;" onclick="sendAnnouncement()">보내기</button>
+          <div class="annstu">
+            <div class="cell-muted" style="font-size:11.5px;font-weight:700;margin-bottom:6px;">특정 학생에게만 <span style="font-weight:600;">— 이름을 쳐서 고르세요</span></div>
+            <div class="annrow">
+              <input type="text" id="announceStuInput" class="anninput" placeholder="이름 일부를 치세요 (예: 수빈)"
+                     autocomplete="off" oninput="renderAnnounceStuSuggest()" onfocus="renderAnnounceStuSuggest()">
+              <div id="announceStuSuggest" class="annsug" style="display:none;"></div>
+            </div>
+            <div id="announceStuPicked" class="annpicked"></div>
+            <div class="annnote" id="announceStuNote" style="display:none;">학생을 고르면 <b>위 학년·요일·학교는 무시되고</b> 고른 학생에게만 갑니다</div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:13px;" onclick="sendAnnouncement()">보내기</button>
+          </div>
+
+          <div class="annright">
+            <div class="pvhd">학생 폰에서 이렇게 보여요 <span class="pvln" id="announcePvLines">0줄</span></div>
+            <div class="pvphone">
+              <div class="pvtop"><span class="pvdot"></span><span class="pvdot"></span><span class="pvdot"></span></div>
+              <div class="pvbody">
+                <div class="pvann" id="announcePvBox"><span class="pvnb">새 공지</span><span id="announcePvText" class="pvempty">여기에 내용이 보여요</span><div class="pvdate" id="announcePvDate"></div></div>
+                <div class="pvghost">달력 · 신청 …</div>
+              </div>
+            </div>
+            <div class="pvtip" id="announcePvTip">3줄이 넘으면 길다는 뜻이에요 — 글을 줄여보세요</div>
+          </div>
+          </div>
           <div id="announceList" style="margin-top:14px;"></div>
         </div>
 
@@ -10456,22 +10520,97 @@ function toggleAnnounceChip(type, value){
   renderAnnounceChips();
 }
 
+/* ===== 공지 미리보기 ===== */
+function renderAnnouncePreview(){
+  const ta = document.getElementById('announceMessage');
+  const tx = document.getElementById('announcePvText');
+  const ln = document.getElementById('announcePvLines');
+  const dt = document.getElementById('announcePvDate');
+  const tip = document.getElementById('announcePvTip');
+  const box = document.getElementById('announcePvBox');
+  if(!ta || !tx || !box) return;
+  const v = ta.value.trim();
+  tx.textContent = v || '여기에 내용이 보여요';
+  tx.className = v ? '' : 'pvempty';
+  if(dt) dt.textContent = v ? new Date().toLocaleDateString('ko-KR', { month:'numeric', day:'numeric' }) : '';
+  // 줄 수 : 글자 높이로 센다
+  const cs = getComputedStyle(box);
+  const lh = parseFloat(cs.lineHeight) || 19.5;
+  const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const dh = dt && dt.textContent ? dt.offsetHeight + 4 : 0;
+  const n = v ? Math.max(1, Math.round((box.offsetHeight - pad - dh) / lh)) : 0;
+  if(ln){ ln.textContent = n + '줄'; ln.className = 'pvln' + (n >= 4 ? ' warn' : ''); }
+  if(tip) tip.textContent = n >= 4
+    ? '좀 길어요 — 폰에서 ' + n + '줄을 차지합니다'
+    : '3줄이 넘으면 길다는 뜻이에요 — 글을 줄여보세요';
+}
+
+/* ===== 특정 학생에게만 ===== */
+let announceSelectedStudents = [];          // [{id, name, grade}]
+
+function renderAnnounceStuSuggest(){
+  const box = document.getElementById('announceStuSuggest');
+  const inp = document.getElementById('announceStuInput');
+  if(!box || !inp) return;
+  const q = inp.value.trim();
+  if(!q){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const picked = new Set(announceSelectedStudents.map(x => x.id));
+  const list = students
+    .filter(s => !picked.has(s.id) && !hasLeft(s, todayStr()) && String(s.name || '').includes(q))
+    .sort((a,b) => String(a.name).localeCompare(String(b.name), 'ko'))
+    .slice(0, 8);
+  if(!list.length){ box.innerHTML = `<span class="sg none">그런 이름이 없어요</span>`; box.style.display = 'block'; return; }
+  box.innerHTML = list.map(s =>
+    `<span class="sg" onclick="pickAnnounceStu('${s.id}')">${escapeHtml(s.name)} <i>${escapeHtml(s.grade || '')}</i></span>`).join('');
+  box.style.display = 'block';
+}
+function pickAnnounceStu(id){
+  const s = students.find(x => x.id === id);
+  if(!s) return;
+  if(!announceSelectedStudents.some(x => x.id === id)) announceSelectedStudents.push({ id, name: s.name, grade: s.grade || '' });
+  document.getElementById('announceStuInput').value = '';
+  document.getElementById('announceStuSuggest').style.display = 'none';
+  renderAnnounceStuPicked();
+}
+function removeAnnounceStu(id){
+  announceSelectedStudents = announceSelectedStudents.filter(x => x.id !== id);
+  renderAnnounceStuPicked();
+}
+function renderAnnounceStuPicked(){
+  const box = document.getElementById('announceStuPicked');
+  const note = document.getElementById('announceStuNote');
+  if(!box) return;
+  box.innerHTML = announceSelectedStudents.map(x =>
+    `<span class="pk">${escapeHtml(x.name)}<b onclick="removeAnnounceStu('${x.id}')">✕</b></span>`).join('');
+  if(note) note.style.display = announceSelectedStudents.length ? 'block' : 'none';
+}
+
 function sendAnnouncement(){
   const message = document.getElementById('announceMessage').value.trim();
   if(!message){ alert('공지 내용을 입력해 주세요.'); return; }
+  const stu = announceSelectedStudents.slice();
+  if(stu.length){
+    const names = stu.map(x => x.name).join(', ');
+    if(!confirm(`${names} ${stu.length > 1 ? '학생들' : '학생'}에게만 보냅니다.\n\n${message}`)) return;
+  }
   db.ref('announcements').push({
     message,
-    targetGrades: [...announceSelectedGrades],
-    targetWeekdays: [...announceSelectedWeekdays],
-    targetSchools: [...announceSelectedSchools],
+    targetGrades:   stu.length ? [] : [...announceSelectedGrades],
+    targetWeekdays: stu.length ? [] : [...announceSelectedWeekdays],
+    targetSchools:  stu.length ? [] : [...announceSelectedSchools],
+    targetStudents: stu.map(x => x.id),
+    targetStudentNames: stu.map(x => x.name),
     createdAt: Date.now()
   });
   document.getElementById('announceMessage').value = '';
   announceSelectedGrades = new Set();
   announceSelectedWeekdays = new Set();
   announceSelectedSchools = new Set();
+  announceSelectedStudents = [];
   renderAnnounceChips();
-  showToast('공지사항을 보냈습니다.');
+  renderAnnounceStuPicked();
+  renderAnnouncePreview();
+  showToast(stu.length ? `${stu.length}명에게 보냈습니다.` : '공지사항을 보냈습니다.');
 }
 
 function renderAnnounceList(){
@@ -10482,6 +10621,7 @@ function renderAnnounceList(){
 
   box.innerHTML = list.map(a => {
     const tags = [
+      ...(a.targetStudentNames || []),
       ...(a.targetGrades || []),
       ...(a.targetWeekdays || []).map(d => d + '요일'),
       ...(a.targetSchools || [])
