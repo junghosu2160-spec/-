@@ -1264,7 +1264,7 @@ function prevYm(ym){
 /* 옮길 날로 고를 수 있나 — null(못 고름) | 'ok'(이번 달) | 'next'(다음 달) | 'needok'(다음 달·선생님 승인) */
 function moveTargetState(ds){
   if(!reqFromDate || ds === reqFromDate) return null;
-  if(ds <= todayStr()) return null;
+  if(ds < todayStr()) return null;                // 오늘도 고를 수 있다
   if(!academyOpenOn(ds)) return null;
   if(myTimeOn(ds)) return null;                 // 그날 이미 수업이 있으면 못 옮김
   if(ymOf(ds) === ymOf(reqFromDate)) return 'ok';            // 같은 달 — 자유
@@ -1443,7 +1443,7 @@ function renderAttCalendar(){
       click = ` onclick="onCalDayClick('${ds}')"`;
     }else if(t && ds === today){
       cls += ' today-lock';
-    }else if(!t && ds > today && academyOpenOn(ds) && pickEligible(calYm()) && !isPickDay(ds)){
+    }else if(!t && ds >= today && academyOpenOn(ds) && pickEligible(calYm()) && !isPickDay(ds)){
       cls += ' openday';
       click = ` onclick="onCalDayClick('${ds}')"`;
       tm = '';
