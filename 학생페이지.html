@@ -67,8 +67,16 @@
   .top-greeting .sub{font-size:12px; color:var(--color-text-muted); margin-top:2px;}
   .logout-btn{font-size:12px; color:var(--color-text-muted); background:none; border:none; padding:4px 8px; font-weight:500;}
 
-  .announce-item{background:#FFF6DC; border:1px solid var(--color-accent); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13px; color:#4A3A00; line-height:1.5;}
+  .announce-item{background:#FFF6DC; border:1px solid var(--color-accent); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13px; color:#4A3A00; line-height:1.5; word-break:keep-all; white-space:pre-wrap;}
   .announce-item .date{font-size:10.5px; color:#8A6400; opacity:0.8; margin-top:4px;}
+  .announce-item.new{border-width:1.5px;}
+  .announce-item.old{background:#FFFCF4; border-color:#F0E3C0; opacity:.92;}
+  .an-nb{display:inline-block; font-size:10px; font-weight:900; background:var(--color-danger); color:#fff;
+    border-radius:999px; padding:2px 8px; margin-right:7px; vertical-align:1px;}
+  .an-more{display:flex; align-items:center; justify-content:space-between; font-size:11.5px; font-weight:800;
+    color:#8A6400; background:#FFFBF0; border:1px solid #F0E3C0; border-radius:9px;
+    padding:8px 11px; margin-bottom:8px; cursor:pointer;}
+  .an-more i{font-style:normal;}
 
   .card-title{font-size:14.5px; font-weight:800; margin-bottom:2px;}
   .card-sub{font-size:12px; color:var(--color-text-muted); margin-bottom:12px;}
@@ -2557,12 +2565,10 @@ function renderAnnounceBanner(){
   const box = document.getElementById('announceBanner');
   if(!box || !currentStudent) return;
 
-  const d14 = new Date(); d14.setDate(d14.getDate() - 14);
-  const cutoff = d14.getTime();
-
   const mySchedule = currentStudent.schedule || {};
   const list = announcements.filter(a => {
-    if(a.createdAt < cutoff) return false;
+    const stu = a.targetStudents || [];
+    if(stu.length) return stu.includes(currentStudent.id);   // 개별 공지 — 나한테 온 것만
     const grades = a.targetGrades || [];
     const weekdays = a.targetWeekdays || [];
     const schools = a.targetSchools || [];
@@ -2570,14 +2576,29 @@ function renderAnnounceBanner(){
     if(weekdays.length && !weekdays.some(d => mySchedule[d])) return false;
     if(schools.length && !schools.includes((currentStudent.school || '').trim())) return false;
     return true;
-  }).sort((a,b) => b.createdAt - a.createdAt);
+  }).sort((a,b) => b.createdAt - a.createdAt).slice(0, 12);
 
   if(!list.length){ box.innerHTML = ''; return; }
 
-  box.innerHTML = list.map(a => {
+  const one = a => {
     const date = new Date(a.createdAt).toLocaleDateString('ko-KR', { month:'numeric', day:'numeric' });
-    return `<div class="announce-item">${escapeHtml(a.message)}<div class="date">${date}</div></div>`;
-  }).join('');
+    return `${escapeHtml(a.message)}<div class="date">${date}</div>`;
+  };
+  const rest = list.slice(1);
+  box.innerHTML =
+    `<div class="announce-item new"><span class="an-nb">새 공지</span>${one(list[0])}</div>` +
+    (rest.length
+      ? `<div class="an-more" onclick="toggleOldAnnounce()"><span>지난 공지 ${rest.length}개</span><i id="anMoreArw">${anOldOpen ? '▴' : '▾'}</i></div>
+         <div id="anOldBox" style="${anOldOpen ? '' : 'display:none;'}">${rest.map(a => `<div class="announce-item old">${one(a)}</div>`).join('')}</div>`
+      : '');
+}
+let anOldOpen = false;
+function toggleOldAnnounce(){
+  anOldOpen = !anOldOpen;
+  const b = document.getElementById('anOldBox');
+  const w = document.getElementById('anMoreArw');
+  if(b) b.style.display = anOldOpen ? '' : 'none';
+  if(w) w.textContent = anOldOpen ? '▴' : '▾';
 }
 
 tryAutoLogin();
