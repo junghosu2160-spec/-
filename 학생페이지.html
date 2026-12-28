@@ -1591,7 +1591,7 @@ function slotLine(s){
   }
   const full = s.now >= s.cap;
   const seat = full
-    ? `<span class="seat">꽉 참 · 신청하면 대기</span>`
+    ? `<span class="seat">꽉 참 · 신청하면 선생님 승인</span>`
     : `<span class="seat">자리 ${s.cap - s.now}개</span>`;
   return `<div class="slot ${reqToTime === s.time ? 'on' : ''} ${full ? 'over' : ''}" onclick="pickReqTime('${s.time}')"><span>${s.time}</span>${seat}</div>`;
 }
@@ -1660,7 +1660,7 @@ function renderReqPanel(){
       <button class="nbtn" onclick="submitRequest()" ${!reqToTime ? 'disabled' : ''}>이 날로 수업 잡기</button>
       ${!reqToTime ? '<div class="note gy" style="margin-top:7px;">위에서 <b>올 시간</b>을 먼저 눌러주세요.</div>' : ''}
       <button class="nbtn g" style="margin-top:6px;" onclick="closeReqPanel()">취소</button>
-      <div class="note amb" style="margin-top:8px;"><b>선착순</b>이에요. 꽉 찼으면 <b>대기</b>로 걸리고, 빈자리가 나면 순서대로 자동 확정돼요.</div>
+      <div class="note amb" style="margin-top:8px;"><b>선착순</b>이에요. 자리가 다 찼으면 <b>선생님께 신청</b>이 가고, 선생님이 받아주시면 확정돼요.</div>
     </div>`;
 }
 
@@ -1672,7 +1672,8 @@ function submitRequest(){
   const needOk = (reqMode === 'move') && (moveTargetState(reqToDate) === 'needok');
 
   const finish = (gotSeat, seatErr) => {
-    const status = needOk ? 'pending' : (gotSeat ? 'confirmed' : 'waiting');
+    const full = !needOk && !gotSeat;                 // 그 시간 자리가 다 찼다
+    const status = (needOk || full) ? 'pending' : 'confirmed';
 
     const payload = {
       type: reqMode,
@@ -1693,7 +1694,7 @@ function submitRequest(){
       payload.ym = ymOf(reqToDate);
     }
     if(needOk) payload.needApproval = true;
-    if(seatErr) payload.seatError = String((seatErr && seatErr.message) || seatErr);
+    if(full){ payload.needApproval = true; payload.fullSeat = true; }
 
     const ref = db.ref('absenceRequests').push();
     ref.set(payload).then(() => {
@@ -1701,11 +1702,11 @@ function submitRequest(){
         db.ref('slotPlan/' + reqFromDate + '/' + payload.fromTime + '/now')
           .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
       }
-      alert(status === 'pending'
-        ? `선생님께 신청을 보냈어요. 확인하시면 확정돼요.`
-        : status === 'confirmed'
-          ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
-          : `자리가 꽉 차서 대기로 신청했어요. 자리가 나면 순서대로 확정돼요.`);
+      alert(status === 'confirmed'
+        ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
+        : full
+          ? `그 시간은 자리가 다 찼어요.\n선생님께 신청을 보냈어요 — 선생님이 받아주시면 확정돼요.`
+          : `선생님께 신청을 보냈어요. 확인하시면 확정돼요.`);
       closeReqPanel();
     }).catch(err => {
       alert('❗ 신청이 저장되지 않았어요.\n\n' + String((err && err.message) || err)
