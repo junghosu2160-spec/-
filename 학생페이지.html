@@ -1698,10 +1698,6 @@ function submitRequest(){
 
     const ref = db.ref('absenceRequests').push();
     ref.set(payload).then(() => {
-      if(reqMode === 'move' && status === 'confirmed'){
-        db.ref('slotPlan/' + reqFromDate + '/' + payload.fromTime + '/now')
-          .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
-      }
       alert(status === 'confirmed'
         ? `${mdLabel(reqToDate)} ${reqToTime} 으로 확정됐어요!`
         : full
@@ -1714,15 +1710,12 @@ function submitRequest(){
     });
   };
 
-  if(needOk){ finish(false); return; }            // 승인 건은 자리를 미리 잡지 않는다
+  if(needOk){ finish(false); return; }            // 승인 건은 자리를 보지 않는다
 
-  db.ref('slotPlan/' + reqToDate + '/' + reqToTime).transaction(cur => {
-    if(!cur) return;                              // 자리표가 없으면 중단 → 대기
-    const cap = cur.cap || 0, now = cur.now || 0;
-    if(now >= cap) return;                        // 꽉 참 → 중단 → 대기
-    cur.now = now + 1;
-    return cur;                                   // 자리 확보
-  }, (err, committed) => finish(!err && committed, err));
+  /* 자리 수는 자리표를 '읽어서' 판단한다. 자리표의 now 는 원장님 프로그램이
+     확정된 신청까지 넣어 다시 계산하므로 학생이 직접 고칠 필요가 없다. */
+  const sl = slotsOn(reqToDate).find(x => x.time === reqToTime);
+  finish(!!sl && (sl.now || 0) < (sl.cap || 0));
 }
 
 function cancelMyRequest(id){
@@ -1730,10 +1723,6 @@ function cancelMyRequest(id){
   if(!r) return;
   if(!confirm('이 신청을 취소할까요?')) return;
   db.ref('absenceRequests/' + id).update({ status: 'canceled', canceledAt: Date.now() });
-  if(r.status === 'confirmed'){
-    db.ref('slotPlan/' + r.toDate + '/' + r.toTime + '/now')
-      .transaction(n => (typeof n === 'number' && n > 0) ? n - 1 : n);
-  }
 }
 
 /* ===== 수업 & 숙제 ===== */
