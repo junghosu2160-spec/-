@@ -8346,15 +8346,25 @@ function makeupTimeOptionsHtml(dateVal, selectedTime){
   const slots = slotsOnDate(dateVal).sort((a,b) => a.time.localeCompare(b.time));
   const slotTimes = new Set(slots.map(s => s.time));
   const ref = weekdayHeadcountRef(dateVal);
-  const regularTimes = Object.keys(ref).filter(t => !slotTimes.has(t)).sort();
+  // 보강 자리표(요일 기본값·날짜별)에 열어둔 시간도 함께 보여준다 — 그 시간에 정규로 다니는 학생이 없어도 보강은 받을 수 있다
+  let openTimes = [];
+  try{ openTimes = slotTimesOfDate(dateVal) || []; }catch(e){ openTimes = []; }
+  const regularTimes = [...new Set([...Object.keys(ref), ...openTimes])]
+    .filter(t => t && !slotTimes.has(t)).sort();
 
   const slotOptions = slots.map(s => {
     const remain = s.capacity - slotBookedCountAdmin(s.id);
     return `<option value="${escapeHtml(s.time)}" ${selectedTime===s.time?'selected':''}>${escapeHtml(s.time)} (보강자리 ${remain}개 남음)</option>`;
   }).join('');
-  const regularOptions = regularTimes.map(t =>
-    `<option value="${escapeHtml(t)}" ${selectedTime===t?'selected':''}>${escapeHtml(t)} (정규수업 시간)</option>`
-  ).join('');
+  const regularOptions = regularTimes.map(t => {
+    const isRegular = Object.prototype.hasOwnProperty.call(ref, t);
+    let open = 0;
+    try{ open = slotOpenAt(dateVal, t) || 0; }catch(e){ open = 0; }
+    const label = isRegular
+      ? (open > 0 ? `정규수업 시간 · 보강 ${open}자리` : '정규수업 시간')
+      : (open > 0 ? `보강 ${open}자리` : '열어둔 시간');
+    return `<option value="${escapeHtml(t)}" ${selectedTime===t?'selected':''}>${escapeHtml(t)} (${label})</option>`;
+  }).join('');
 
   const blank = `<option value="" ${selectedTime?'':'selected'}>시간 미정 (나중에 설정)</option>`;
   const opts = slotOptions + regularOptions;
