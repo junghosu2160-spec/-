@@ -573,6 +573,22 @@
   .pact.ing{color:#2C5FA8; background:#EAF2FF; border-radius:7px; padding:5px 9px;
     font-weight:800; cursor:default; text-decoration:none;}
 
+  /* 내 신청 — 취소를 눈에 띄게 */
+  .hint2{font-size:11px; font-weight:700; color:var(--color-text-muted); margin-left:7px;}
+  .hbar{font-size:12px; font-weight:800; color:#2C5FA8; background:#EAF2FF;
+    border-radius:9px; padding:8px 11px; margin-bottom:9px;}
+  .h2{display:flex; align-items:center; gap:10px; padding:11px 12px;
+    border:1px solid #E7E2F0; border-radius:11px; margin-bottom:7px; background:#fff;}
+  .h2.past{opacity:.5;}
+  .h2l{flex:1; min-width:0;}
+  .h2a{font-size:13px; color:#111;}
+  .h2b{font-size:11.5px; color:var(--color-text-muted); margin-top:3px;}
+  .h2r{display:flex; align-items:center; gap:7px; flex-shrink:0;}
+  .xbtn{font-size:12px; font-weight:800; color:#C2342B; background:#fff;
+    border:1.5px solid #F0A9A4; border-radius:8px; padding:7px 13px; cursor:pointer;}
+  .xbtn:active{background:#FDEBEA;}
+  .hsep{font-size:11px; font-weight:800; color:#9AA2AE; margin:12px 0 7px 2px;}
+
   /* 수업 구간 줄 — 한 줄로 */
   .spanhd .sh-t{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .spanhd .sh-t b{font-size:12.5px; letter-spacing:-.2px;}
@@ -670,7 +686,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">신청 내역</div>
+      <div class="card-title">내 신청 <span class="hint2">앞으로 올 날은 취소할 수 있어요</span></div>
       <div id="reqHistoryList"></div>
     </div>
     </div><!-- /pane-cal -->
@@ -2368,7 +2384,9 @@ function renderRequestHistory(){
   if(!box) return;
   const list = myReqs().sort((a,b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   if(!list.length){ box.innerHTML = `<p class="hint">신청 내역이 없어요.</p>`; return; }
-  box.innerHTML = list.slice(0, 12).map(r => {
+  const canCancelOf = r => (r.status === 'confirmed' || r.status === 'waiting' || r.status === 'pending')
+                            && String(r.toDate) > todayStr();
+  const one = (r, past) => {
     const what = r.type === 'pick'
       ? `수업 · <b>${mdShort(r.toDate, r.toTime)}</b>`
       : `${mdShort(r.fromDate, r.fromTime)} → <b>${mdShort(r.toDate, r.toTime)}</b>`;
@@ -2378,12 +2396,17 @@ function renderRequestHistory(){
       : r.status === 'waiting' ? '<span class="hb wait">자리 대기</span>'
       : r.status === 'rejected' ? '<span class="hb off">거절</span>'
       : '<span class="hb off">취소</span>';
-    const canCancel = (r.status === 'confirmed' || r.status === 'waiting' || r.status === 'pending') && String(r.toDate) > todayStr();
-    return `<div class="hist">
-      <div><div>${what}</div>${why ? `<div class="t">${escapeHtml(why)}</div>` : ''}</div>
-      <div style="display:flex;align-items:center;gap:7px;">${badge}${canCancel ? `<span class="pact" onclick="cancelMyRequest('${r.id}')">취소</span>` : ''}</div>
+    return `<div class="h2 ${past ? 'past' : 'live'}">
+      <div class="h2l"><div class="h2a">${what}</div>${why ? `<div class="h2b">${escapeHtml(why)}</div>` : ''}</div>
+      <div class="h2r">${badge}${!past && canCancelOf(r) ? `<button type="button" class="xbtn" onclick="cancelMyRequest('${r.id}')">취소</button>` : ''}</div>
     </div>`;
-  }).join('');
+  };
+
+  const live = list.filter(canCancelOf);
+  const past = list.filter(r => !canCancelOf(r)).slice(0, 8);
+  box.innerHTML =
+    (live.length ? `<div class="hbar">앞으로 올 신청 <b>${live.length}건</b></div>` + live.map(r => one(r, false)).join('') : '')
+    + (past.length ? `<div class="hsep">지난 신청</div>` + past.map(r => one(r, true)).join('') : '');
 }
 
 /* ===== 내 성적 ===== */
