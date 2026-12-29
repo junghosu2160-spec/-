@@ -1104,7 +1104,9 @@ function attachListeners(){
 }
 
 /* ===== 날짜 · 내 시간표 ===== */
-const RECORD_FROM = '2027-01-01';          // 이 날짜부터의 출결만 학생에게 보여준다
+const RECORD_FROM = '2026-12-01';          // 이 날짜부터의 출결만 학생에게 보여준다
+const HOMEWORK_FROM = '2027-01-01';        // 숙제 도장판은 예전대로 1월부터
+const CAL_MIN_YM = '2026-12';              // 달력에서 이 달보다 앞으로는 절대 못 간다
 const BOOKS = ['개념원리','RPM','쎈','프린트'];
 const BOOK_CLASS = { '개념원리':'bk1', 'RPM':'bk2', '쎈':'bk3', '프린트':'bk4' };
 const BOOK_ICON  = { '개념원리':'b1', 'RPM':'b2', '쎈':'b3', '프린트':'b4' };
@@ -1369,7 +1371,7 @@ function shiftCalMonth(delta){
   if(m < 0){ m = 11; y--; }
   if(m > 11){ m = 0; y++; }
   const target = ymOfCal(y, m);
-  if(!isAdminView && target < thisYm()) return;              // 지난달 잠금 (원장님 화면은 제한 없음)
+  if(!isAdminView && target < CAL_MIN_YM) return;            // 2026-12 이전은 절대 못 본다 (원장님 화면은 제한 없음)
   if(reqMode === 'move' && reqFromDate){                     // 옮기는 중엔 앞 달 ~ 다음 달까지
     const base = ymOf(reqFromDate);
     if(target < prevYm(base) || target > nextYm(base)) return;
@@ -1397,7 +1399,7 @@ function renderAttCalendar(){
   const baseYm = moving ? ymOf(reqFromDate) : null;
   if(prev){
     // 옮기는 중엔 '앞 달'까지 갈 수 있다 — 1월 수업을 12월에 미리 듣기
-    prev.disabled = (!isAdminView && curYm <= thisYm()) || (moving && curYm <= prevYm(baseYm));
+    prev.disabled = (!isAdminView && curYm <= CAL_MIN_YM) || (moving && curYm <= prevYm(baseYm));
     prev.classList.toggle('hl', !!moving && curYm === baseYm && !prev.disabled);
   }
   if(next){
@@ -1989,17 +1991,17 @@ function renderStampCard(){
   const box = document.getElementById('stampCard');
   if(!box || !currentStudent) return;
   box.style.display = '';
-  if(!isAdminView && todayStr() < RECORD_FROM){
+  if(!isAdminView && todayStr() < HOMEWORK_FROM){
     box.innerHTML = `
       <div class="stwait">
         <span class="big">\u{1F3C5}</span>
-        <b>숙제 도장판은 ${mdShort(RECORD_FROM)}부터 시작해요</b>
+        <b>숙제 도장판은 ${mdShort(HOMEWORK_FROM)}부터 시작해요</b>
         <span class="s">그때부터 수업 사이 숙제를 다 하면<br>도장이 하나씩 찍혀요</span>
       </div>`;
     return;
   }
   const ym = ymNow();
-  const keys = spanKeysOfMonth(ym).filter(k => isAdminView || k >= RECORD_FROM);
+  const keys = spanKeysOfMonth(ym).filter(k => isAdminView || k >= HOMEWORK_FROM);
   if(!keys.length){ box.style.display = 'none'; return; }
 
   const states = keys.map(stampStateOf);
