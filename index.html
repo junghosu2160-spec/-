@@ -7082,7 +7082,7 @@ function clearHolidayAbsences(date){
 
 function markAllElementaryAbsent(date){
   const weekday = weekdayLabelOf(date);
-  const scheduledElem = students.filter(s => (s.grade || '').startsWith('초') && getEffectiveDayTime(s, weekday, date));
+  const scheduledElem = students.filter(s => isElemOn(s, date) && getEffectiveDayTime(s, weekday, date));
   if(!scheduledElem.length){ alert('이 날짜에 등원 예정인 초등부 학생이 없어요.'); return; }
   if(!confirm(`이 날짜(${weekday}요일)에 등원 예정인 초등부 ${scheduledElem.length}명을 전부 결석 처리할까요?`)) return;
   scheduledElem.forEach(s => {
@@ -7140,7 +7140,7 @@ function elementaryCardHtml(s, date){
 }
 
 function renderElementaryBundleHtml(list, date){
-  const allElem = students.filter(s => (s.grade || '').startsWith('초'));
+  const allElem = students.filter(s => isElemOn(s, date));
   if(!allElem.length) return '';
   // 보강관리 명단은 "오늘 등원 예정" 필터와 무관하게 학원 전체 초등부 학생을 대상으로 함
   elemMakeupPanelStudentIds = allElem.map(s => s.id);
@@ -7329,8 +7329,8 @@ function renderAttendance(){
     });
 
     // 초등부는 타임대와 무관하게 별도 묶음으로 완전히 분리
-    const elementaryList = visible.filter(s => (s.grade || '').startsWith('초'));
-    let nonElementary = visible.filter(s => !(s.grade || '').startsWith('초'));
+    const elementaryList = visible.filter(s => isElemOn(s, date));
+    let nonElementary = visible.filter(s => !isElemOn(s, date));
 
     // 타임 칩으로 특정 시간대만 골랐으면 그 시간에 해당하는 학생만 (초등 제외 대상만 적용)
     if(attTimeFilter !== 'ALL'){
@@ -7463,7 +7463,7 @@ function renderWeeklyAbsentList(){
     // (원래 결석 쪽에서 makeupNoShow로 이미 "다시 잡아야 함" 상태로 처리됨)
     .filter(a => !makeupSchedules.some(m => m.studentId === a.studentId && m.date === a.date))
     .map(a => ({ ...a, stu: studentById(a.studentId) }))
-    .filter(a => a.stu && !(a.stu.grade || '').startsWith('초')) // 초등부는 보강관리 팝업에서 따로 관리하므로 제외
+    .filter(a => a.stu && !isElemOn(a.stu, a.date)) // 그날 초등부로 세는 학생은 보강관리 팝업에서 따로 관리
     .map(a => {
       const makeup = makeupSchedules.find(m => m.studentId === a.studentId && m.note === `${a.date} 결석 보강`);
       // 보강 날짜가 이미 지났는데 그날 출석/지각 기록이 없다면 = 안 온 것 → 다시 잡을 수 있게 미예약 상태로 취급
