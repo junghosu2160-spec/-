@@ -1491,7 +1491,10 @@ function renderAttCalendar(){
     const ym = calYm();
     const mv = myMovesOfMonth(ym).length;
     const leftPick = pickEligible(ym) ? Math.max(0, pickQuotaOfMonth(ym) - myPicksOfMonth(ym).length) : 0;
-    sum.innerHTML = `출석 <b>${attCount}/${planCount + leftPick}회</b>　이번 달 변경 <b>${mv}/${MONTHLY_FREE_LIMIT}</b>`;
+    /* 분모는 '그 달에 받기로 한 횟수'(기준 횟수 + 시험보강)로 고정한다.
+       달력에 잡힌 날 수를 세면 달마다 요일이 많고 적어 8회 학생이 10회로 보였다. */
+    const planned = monthBaseOfYm(ym);
+    sum.innerHTML = `출석 <b>${attCount}/${planned}회</b>　이번 달 변경 <b>${mv}/${MONTHLY_FREE_LIMIT}</b>`;
   }
   renderPickBar();
   renderMoveBar();
