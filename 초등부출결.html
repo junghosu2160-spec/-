@@ -669,6 +669,18 @@ function getTodayRecord(studentId){
 function isElementary(student){
   return (student.grade || '').startsWith('초');
 }
+/* 방학 기간 안인가 */
+function isVacationDate(s, dateStr){
+  return !!(dateStr && s.vacFrom && s.vacUntil && dateStr >= s.vacFrom && dateStr <= s.vacUntil);
+}
+/* 오늘 초등부 출결 명단에 넣을 학생인가
+   — 방학 동안 '중등부'로 체크된 초등생은 그 기간에만 빠진다 (방학이 끝나면 저절로 돌아옴)
+   — 한 달 멘트 명단(mcStudents)은 그대로 초등부 전원을 쓴다 */
+function isElemToday(student){
+  if(!isElementary(student)) return false;
+  if(student.vacMiddle && isVacationDate(student, todayStr())) return false;
+  return true;
+}
 
 function tickDate(){
   const d = new Date();
@@ -849,7 +861,7 @@ function renderList(){
   const today = todayStr();
   const weekday = weekdayLabelOf(today);
 
-  const elementaryStudents = students.filter(isElementary);
+  const elementaryStudents = students.filter(isElemToday);
 
   let list;
   if(keyword){
